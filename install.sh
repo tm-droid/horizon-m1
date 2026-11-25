@@ -7,6 +7,7 @@
 # shows no "unidentified developer" warning. Run the same line again to update; worlds are kept.
 # Optional: HM1_LOOK=1|2 HM1_MODE=1|2 HM1_NAME=<player> answer the installer's questions,
 # HM1_ASK=1 asks them again on an update, HM1_START=1 starts the game at the end,
+# HM1_PROFILE=instance|default picks where it installs (new installs: their own "Horizon M1" launcher instance),
 # HM1_ZIP=<path to a downloaded Horizon-M1 zip> skips the download.
 # The zip comes from releases/latest/download (fixed file names, no API rate limit); the GitHub API is only a fallback.
 set -eu

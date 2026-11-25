@@ -2,9 +2,11 @@
 # Start the Horizon M1 build offline (no Microsoft sign-in), as the name picked in the installer.
 # Singleplayer, LAN and offline-mode servers only. Log: ~/Library/Application Support/horizon/logs/play-offline.out
 set -eu
-L="$HOME/Library/Application Support/horizon-launcher"
-G="$HOME/Library/Application Support/horizon"
+L="${HORIZON_LAUNCHER_HOME:-$HOME/Library/Application Support/horizon-launcher}"
+G="${HORIZON_HOME:-$HOME/Library/Application Support/horizon}"
 M="$L/horizon-m1"
+# An install in its own launcher instance plays in that instance's folder (what `play --instance` would use).
+[[ "$(cat "$M/profile.txt" 2>/dev/null)" == instance && -s "$M/instance.txt" ]] && G="$G/instances/$(cat "$M/instance.txt")"
 VER=$(<"$M/version.txt")
 NAME=$(<"$M/player.txt")
 V="$L/versions/$VER"

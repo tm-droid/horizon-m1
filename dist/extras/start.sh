@@ -54,6 +54,16 @@ check_update
 MODE=$(cat "$M/mode.txt" 2>/dev/null) || { [[ -e "$M/player.txt" ]] && MODE=offline || MODE=microsoft; }
 if [[ "$MODE" == offline ]]; then
   "$M/play-offline.sh" || true    # it shows its own alert on failure
+elif [[ "$(cat "$M/profile.txt" 2>/dev/null)" == instance && -s "$M/instance.txt" ]]; then
+  # Horizon M1's own launcher instance: start it directly, whatever instance the launcher has selected.
+  CLI="${HM1_CLI:-$APP/Contents/MacOS/horizon-launcher}"
+  mkdir -p "$M"
+  nohup "$CLI" play --instance "$(cat "$M/instance.txt")" >"$M/play.out" 2>&1 &
+  P=$!
+  disown
+  sleep 4
+  # Stopped within seconds: not signed in, or the instance is gone. Show the launcher instead.
+  kill -0 $P 2>/dev/null || { osascript -e 'display alert "Horizon M1" message "Horizon could not start. The launcher opens: sign in, pick the Horizon M1 instance and press Play."' >/dev/null 2>&1; open "$APP"; }
 else
   open "$APP"
 fi

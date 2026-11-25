@@ -3,6 +3,10 @@
 # Installs the Horizon launcher and the M1-tuned Horizon build, then sets up either a
 # Microsoft account (normal) or an offline player (no sign-in). Running it again updates: it keeps the
 # answers given last time (HM1_ASK=1 asks again). HM1_START=1 starts the game at the end.
+# New installs play in their own launcher instance, "Horizon M1" (own worlds, options, packs and mods; the
+# default Horizon instance and the launcher's global settings stay as they are). An install made before that
+# keeps playing in the default instance until it is run again with HM1_PROFILE=instance. HM1_TEST=1 (tests):
+# no running-game check, no opening apps.
 set -eu
 
 HERE="${0:A:h}"
@@ -15,6 +19,7 @@ GDIR="${HORIZON_HOME:-$HOME/Library/Application Support/horizon}"
 APP="${HM1_APP:-/Applications/Horizon.app}"
 CLI="${HM1_CLI:-$APP/Contents/MacOS/horizon-launcher}"
 M1DIR="$LDIR/horizon-m1"
+INSTNAME="Horizon M1"
 
 say() { print -P "%B==>%b $*"; }
 HELP="Need help? Message whoever sent you Horizon, or open an issue: https://github.com/tm-droid/horizon-m1/issues"
@@ -26,10 +31,11 @@ print -P "%BHorizon M1 installer%b  (build $SHORT)\n"
 
 [[ "$(uname -m)" == arm64 ]] || die "This build is for Apple Silicon Macs (M1/M2/M3/M4) only."
 [[ -d "$HERE/Horizon.app" && -d "$HERE/game/$TAG" && -d "$HERE/game/$BASE" ]] || die "Run this from inside the unzipped \"Horizon M1\" folder."
-game_up() { pgrep -qx horizon-client; }
+game_up() { [[ -z "${HM1_TEST:-}" ]] && pgrep -qx horizon-client; }
 # Any launcher process whatever its arguments: an open window keeps its settings in memory and writes them
 # back later, undoing the version picked below. Not `horizon-launcher mcp`, the server agents use: it keeps none.
-launcher_up() { pgrep -lf 'MacOS/horizon-launcher' | grep -qv 'horizon-launcher mcp$'; }
+launcher_up() { [[ -z "${HM1_TEST:-}" ]] && pgrep -lf 'MacOS/horizon-launcher' | grep -qv 'horizon-launcher mcp$'; }
+launch() { [[ -n "${HM1_TEST:-}" ]] || open "$@"; }
 # An update started from the Horizon M1 app may begin while the app, launcher or game is still quitting:
 # wait up to 30 s (for the app's process first, when it passed HM1_WAIT_PID), then refuse.
 if [[ -n "${HM1_WAIT_PID:-}" ]]; then
@@ -95,13 +101,36 @@ JS
   rc=$?; rm -f "$f"; return $rc
 }
 
-# Copies $1 to $GDIR/$2 only if the player has no such file, and notes it in added.txt for the uninstaller.
+# Instance mode: the look step below rewrites options.txt and horizon-graphics.txt, files this installer added. Their
+# note is renewed when the player had not changed them, so the uninstaller still sees them as unchanged.
+sha_of() { shasum -a 256 < "$1" | awk '{print $1}'; }
+noted_sha() { sed -n "s/^\\([0-9a-f]*\\)  $1\$/\\1/p" "$M1DIR/$ADDLOG.sha" 2>/dev/null | tail -1; }
+
+# One field ($2: id, name, home or version; empty when none) of the launcher instance whose id or name is $1.
+inst_field() {
+  local f out
+  f=$(mktemp) || return 1
+  "$CLI" instance --json list >"$f" 2>/dev/null || { rm -f "$f"; return 1; }
+  out=$(/usr/bin/osascript -l JavaScript - "$f" "$1" "$2" <<'JS'
+ObjC.import('Foundation');
+function run(argv) {
+  const l = JSON.parse($.NSString.stringWithContentsOfFileEncodingError(argv[0], $.NSUTF8StringEncoding, null).js);
+  const q = argv[1].toLowerCase(), i = l.find(i => i.id == argv[1]) || l.find(i => i.name.toLowerCase() == q);
+  return i && i[argv[2]] ? String(i[argv[2]]) : '';
+}
+JS
+  ); rm -f "$f"; print -r -- "$out"
+}
+
+# Copies $1 to $WORK/$2 (the game folder, or the instance's folder in instance mode) only if the player has no
+# such file, and notes it in $ADDLOG.txt for the uninstaller. cp -c clones on APFS: no second copy on disk.
+WORK=$GDIR; ADDLOG=added
 add_file() {
-  [[ -e "$GDIR/$2" ]] && return 0
-  mkdir -p "$GDIR/${2:h}" && cp "$1" "$GDIR/$2" || return 1
-  print -r -- "$2" >> "$M1DIR/added.txt"
+  [[ -e "$WORK/$2" ]] && return 0
+  mkdir -p "$WORK/${2:h}" && { cp -c "$1" "$WORK/$2" 2>/dev/null || cp "$1" "$WORK/$2"; } || return 1
+  print -r -- "$2" >> "$M1DIR/$ADDLOG.txt"
   # "<sha256>  <path>": the uninstaller trashes a file only while it still has this hash (the player edits settings).
-  print -r -- "$(shasum -a 256 < "$GDIR/$2" | awk '{print $1}')  $2" >> "$M1DIR/added.sha"
+  print -r -- "$(shasum -a 256 < "$WORK/$2" | awk '{print $1}')  $2" >> "$M1DIR/$ADDLOG.sha"
 }
 
 # Answers from the last run. An update with all of them asks nothing.
@@ -111,6 +140,16 @@ SAVED_LOOK=$(cat "$M1DIR/look.txt" 2>/dev/null || true)
 case "$SAVED_LOOK" in full|1|2) SAVED_LOOK=1 ;; plain|3) SAVED_LOOK=2 ;; *) SAVED_LOOK= ;; esac
 SAVED_MODE=$(cat "$M1DIR/mode.txt" 2>/dev/null || true)
 SAVED_NAME=$(cat "$M1DIR/player.txt" 2>/dev/null || true)
+# Where the build is installed: instance (own launcher instance) or default (the player's Horizon instance, with
+# the launcher's global settings switched to the M1 build, as installs up to daily7-fix5 did). An install that
+# predates profile.txt keeps playing in the default instance; HM1_PROFILE=instance moves it.
+SAVED_PROFILE=$(cat "$M1DIR/profile.txt" 2>/dev/null || true)
+if [[ -n "${HM1_PROFILE:-}" ]]; then PROFILE=$HM1_PROFILE
+elif [[ -n "$SAVED_PROFILE" ]]; then PROFILE=$SAVED_PROFILE
+elif [[ -n "$PREV" ]]; then PROFILE=default
+else PROFILE=instance; fi
+[[ "$PROFILE" == (instance|default) ]] || die "HM1_PROFILE must be instance or default."
+[[ "$SAVED_PROFILE" == instance && "$PROFILE" == default ]] && die "This Horizon M1 plays in its own instance. To go back to the default instance, run the uninstaller first."
 UPDATE=0
 if [[ -z "${HM1_ASK:-}" && -n "$SAVED_LOOK" && ( "$SAVED_MODE" == microsoft || ( "$SAVED_MODE" == offline && -n "$SAVED_NAME" ) ) ]]; then
   UPDATE=1
@@ -218,18 +257,51 @@ if [[ ! -e "$PREPARED" ]]; then
   [[ -e "$PREPARED" ]] && say "Reused the game files your previous Horizon build prepared"
 fi
 
-# 3. Select it and stop auto-updates from replacing or pruning it
-"$CLI" settings selected-version "$TAG" >/dev/null || die "The launcher refused the build. Send the text above to whoever gave you this."
-"$CLI" settings install-new-versions off >/dev/null || die "The launcher refused the install-new-versions setting."
-"$CLI" settings prune-old-versions off >/dev/null || die "The launcher refused the prune-old-versions setting."
-# Play starts the selected instance's pinned version before the launcher's selection, so pin Horizon's own
-# instance to this build and make Play start it. A pin from before (or another selected instance) would
-# otherwise keep playing another version.
-"$CLI" instance version horizon "$TAG" >/dev/null || die "The launcher refused to pin Horizon to the build."
-"$CLI" instance select horizon >/dev/null || die "The launcher refused to select the Horizon instance."
-PLAYS=$(instances || true)
-[[ "$PLAYS" == "horizon $TAG" ]] || die "The launcher does not play $SHORT after setup (it reports: ${PLAYS:-nothing})."
-say "Selected $TAG in the launcher"
+# 3. Make Play start it.
+NEWINST=0
+if [[ "$PROFILE" == instance ]]; then
+  # Its own launcher instance: its own worlds, options, packs and mods in instances/<id>/ of the game folder, pinned
+  # to this build. The launcher's global settings (selected version, auto-install, pruning) and the player's default
+  # Horizon instance are not touched: pruning keeps every build an instance is pinned to. Never `instance select`
+  # (that is global); the Horizon M1 app starts it with `play --instance`.
+  "$CLI" instance --help >/dev/null 2>&1 || die "The Horizon launcher on this Mac has no instances. Update it, then run this again."
+  INSTID=$(cat "$M1DIR/instance.txt" 2>/dev/null || true)
+  if [[ -n "$INSTID" && -z "$(inst_field "$INSTID" id)" ]]; then   # the player deleted it in the launcher
+    INSTID=; rm -f "$M1DIR/instance.txt" "$M1DIR/added-inst.txt" "$M1DIR/added-inst.sha"
+  fi
+  if [[ -z "$INSTID" ]]; then
+    INSTID=$(inst_field "$INSTNAME" id)
+    if [[ -n "$INSTID" ]]; then
+      # The player already has an instance of that name: use it, and the uninstaller will not delete it.
+      grep -q '^m1instance=' "$M1DIR/before.txt" 2>/dev/null || print "m1instance=1" >> "$M1DIR/before.txt"
+    else
+      "$CLI" instance create "$INSTNAME" >/dev/null || die "The launcher could not make the $INSTNAME instance."
+      INSTID=$(inst_field "$INSTNAME" id); NEWINST=1
+    fi
+    [[ -n "$INSTID" ]] || die "The launcher does not list the $INSTNAME instance."
+    print -r -- "$INSTID" > "$M1DIR/instance.txt"
+  fi
+  # An install that played in the default instance before leaves its launcher-wide settings for the uninstaller to restore.
+  [[ -z "$SAVED_PROFILE" && -n "$PREV" ]] && : > "$M1DIR/settings-changed"
+  "$CLI" instance version "$INSTID" "$TAG" >/dev/null || die "The launcher refused to pin $INSTNAME to the build."
+  [[ "$(inst_field "$INSTID" version)" == "$TAG" ]] || die "The launcher does not pin $INSTNAME to $SHORT."
+  WORK=$(inst_field "$INSTID" home); ADDLOG=added-inst
+  [[ -n "$WORK" ]] || die "The launcher reports no folder for $INSTNAME."
+  say "Pinned the $INSTNAME instance to $TAG (your default Horizon instance and the launcher's settings are untouched)"
+else
+  : > "$M1DIR/settings-changed"
+  "$CLI" settings selected-version "$TAG" >/dev/null || die "The launcher refused the build. Send the text above to whoever gave you this."
+  "$CLI" settings install-new-versions off >/dev/null || die "The launcher refused the install-new-versions setting."
+  "$CLI" settings prune-old-versions off >/dev/null || die "The launcher refused the prune-old-versions setting."
+  # Play starts the selected instance's pinned version before the launcher's selection, so pin Horizon's own
+  # instance to this build and make Play start it. A pin from before (or another selected instance) would
+  # otherwise keep playing another version.
+  "$CLI" instance version horizon "$TAG" >/dev/null || die "The launcher refused to pin Horizon to the build."
+  "$CLI" instance select horizon >/dev/null || die "The launcher refused to select the Horizon instance."
+  PLAYS=$(instances || true)
+  [[ "$PLAYS" == "horizon $TAG" ]] || die "The launcher does not play $SHORT after setup (it reports: ${PLAYS:-nothing})."
+  say "Selected $TAG in the launcher"
+fi
 # Old M1 builds this installer put in take about 1 GB each. Keep this one, its base release and the one it
 # replaces (a fallback: Settings > selected version in the launcher). Never a build the player made.
 typeset -U KEEP; KEEP=()
@@ -241,10 +313,25 @@ for t in ${(f)"$(cat "$M1DIR/versions.txt" 2>/dev/null || true)"}; do
 done
 print -rl -- $KEEP > "$M1DIR/versions.txt"
 
-# 4. The author's settings tuned for an 8 GB M1: video, controls, mod keys and mod configs.
-#    Each file is added only if the player has none yet, so their own settings are never replaced.
-mkdir -p "$GDIR/config"
-if [[ ! -e "$GDIR/horizon-graphics.txt" ]]; then
+# 4. The author's settings tuned for an 8 GB M1: video, controls, mod keys and mod configs, in $WORK (the
+#    instance's folder, or the game folder in default mode). Each file is added only if it is not there yet,
+#    so the player's own settings are never replaced.
+mkdir -p "$WORK/config"
+if (( NEWINST )); then
+  # The launcher copied the default instance's options.txt into the new instance. Start from the author's instead,
+  # with the player's own key binds, and copy the player's server list.
+  rm -f "$WORK/options.txt"
+  SEED=$(mktemp)
+  if [[ -f "$GDIR/options.txt" ]] && grep -q '^key_' "$GDIR/options.txt"; then
+    awk -F: 'NR==FNR { if ($1 ~ /^key_/) k[$1]=$0; next } ($1 in k) { print k[$1]; delete k[$1]; next } { print } END { for (x in k) print k[x] }' \
+      "$GDIR/options.txt" "$HERE/extras/settings/options.txt" > "$SEED"
+  else
+    cp "$HERE/extras/settings/options.txt" "$SEED"
+  fi
+  add_file "$SEED" options.txt; rm -f "$SEED"
+  [[ -f "$GDIR/servers.dat" ]] && add_file "$GDIR/servers.dat" servers.dat
+fi
+if [[ ! -e "$WORK/horizon-graphics.txt" ]]; then
   add_file "$HERE/extras/horizon-graphics.txt" horizon-graphics.txt
   say "Added M1 graphics settings"
 fi
@@ -254,7 +341,7 @@ done
 (cd "$HERE/extras/settings/config" && find . -type f ! -name .DS_Store) | while IFS= read -r f; do
   add_file "$HERE/extras/settings/config/${f#./}" "config/${f#./}" || true
 done
-# A small minimap (64 instead of the mod's default 128), only if the player has no minimap settings yet.
+# A small minimap (64 instead of the mod's default 128), only if there are no minimap settings yet.
 add_file "$HERE/extras/minimap/settings.ini" horizon-mods/.horizon-mod-data/minimap_worldmap_waypoints_reworked/settings.ini
 
 # 5. The Horizon M1 app's script (update check, then start) and the offline helper, always installed so
@@ -263,6 +350,7 @@ for f in start.sh play-offline.sh; do
   cp "$HERE/extras/$f" "$M1DIR/$f" && chmod +x "$M1DIR/$f" || die "Could not copy $f."
 done
 print "$TAG" > "$M1DIR/version.txt"
+print "$PROFILE" > "$M1DIR/profile.txt"
 rm -f "$M1DIR/skipped.txt" "$M1DIR/update.command"
 
 # "Horizon M1" in Launchpad (~/Applications), for both Microsoft and offline players. Replaces the older
@@ -287,14 +375,20 @@ REPLY="${HM1_LOOK:-}"
 [[ "$REPLY" == 1 ]] || REPLY=2
 if [[ "$REPLY" == 1 ]]; then print full; else print plain; fi > "$M1DIR/look.txt"
 if [[ "$REPLY" == 1 ]]; then
-  mkdir -p "$GDIR/resourcepacks" "$GDIR/shaderpacks"
+  mkdir -p "$WORK/resourcepacks" "$WORK/shaderpacks"
   for f in "$HERE/extras/resourcepacks/"*.zip(N) "$HERE/extras/shaderpacks/"*(N.); do
     add_file "$f" "${f:h:t}/${f:t}" || true
   done
   SHADER=$(cd "$HERE/extras/shaderpacks" && command ls *.zip | head -1)
   # JavaScript for Automation, built into macOS. (/usr/bin/python3 is only a stub that pops up a
   # "install developer tools" dialog on Macs without the Xcode Command Line Tools.)
-  /usr/bin/osascript -l JavaScript - "$HERE/extras/pack-order.json" "$GDIR" "$SHADER" <<'JS' >/dev/null || die "Could not write the game settings."
+  OURS=()
+  if [[ "$PROFILE" == instance ]]; then
+    for f in options.txt horizon-graphics.txt; do
+      [[ -f "$WORK/$f" && "$(noted_sha "$f")" == "$(sha_of "$WORK/$f")" ]] && OURS+=("$f")
+    done
+  fi
+  /usr/bin/osascript -l JavaScript - "$HERE/extras/pack-order.json" "$WORK" "$SHADER" <<'JS' >/dev/null || die "Could not write the game settings."
 ObjC.import('Foundation');
 function run(argv) {
   const [orderF, gd, shader] = argv;
@@ -320,6 +414,9 @@ function run(argv) {
   return '';
 }
 JS
+  for f in $OURS; do
+    [[ "$(noted_sha "$f")" == "$(sha_of "$WORK/$f")" ]] || print -r -- "$(sha_of "$WORK/$f")  $f" >> "$M1DIR/$ADDLOG.sha"
+  done
   say "Installed the look (resource packs + $SHADER)"
 fi
 
@@ -439,11 +536,11 @@ rm -f $3.partial; print -u2 "   Failed: $2"; exit 1'
     print -P "%F{green}%BDone.%b%f Next time, open %BHorizon M1%b from Launchpad to play as $NAME"
     print "  (or Finder > Go > Home > Applications). It shows no window of its own: the game opens after a few seconds."
     print "  It checks for new Horizon M1 builds once a day and asks before updating."
-    if [[ -n "${HM1_START:-}" ]]; then
-      open "$OAPP"
+    if [[ -n "${HM1_START:-}" || -n "${HM1_TEST:-}" ]]; then
+      launch "$OAPP"
     else
       ask "Start it now? (y/n)"
-      [[ "$REPLY" == [yY]* ]] && open "$OAPP"
+      [[ "$REPLY" == [yY]* ]] && launch "$OAPP"
     fi
     ;;
   *)
@@ -451,10 +548,26 @@ rm -f $3.partial; print -u2 "   Failed: $2"; exit 1'
     say "Making the 'Horizon M1' app (you will find it in Launchpad)"
     make_app
     print ""
+    if (( UPDATE )) && [[ "$PROFILE" == instance ]]; then
+      print -P "%F{green}%BUpdated to $SHORT.%b%f Horizon M1 starts now. Next time, open it from Launchpad."
+      launch "$OAPP"
+      print "You can close this window."
+      exit 0
+    fi
     if (( UPDATE )); then
       print -P "%F{green}%BUpdated to $SHORT.%b%f The Horizon launcher opens now: press Play."
       print "  Next time, open Horizon M1 from Launchpad."
-      open "$APP"
+      launch "$APP"
+      print "You can close this window."
+      exit 0
+    fi
+    if [[ "$PROFILE" == instance ]]; then
+      print -P "%F{green}%BDone.%b%f Horizon M1 has its own instance in the launcher; your Horizon instance is untouched."
+      print "  The launcher opens now:"
+      print "  1. Sign in with the Microsoft account that owns Minecraft: Java Edition."
+      print "  2. Pick the $INSTNAME instance and press Play. The first start prepares the game (a few minutes)."
+      print "  Next time, open Horizon M1 from Launchpad: it checks for updates, then starts the game."
+      launch "$APP"
       print "You can close this window."
       exit 0
     fi
@@ -465,7 +578,7 @@ rm -f $3.partial; print -u2 "   Failed: $2"; exit 1'
     print "  Do not press Install on a newer release unless you want to leave the M1 build."
     print "  Want more mods or packs? See \"Add your own mods and packs\" in the guide:"
     print "  https://github.com/tm-droid/horizon-m1#add-your-own-mods-and-packs"
-    open "$APP"
+    launch "$APP"
     ;;
 esac
 print "You can close this window."
