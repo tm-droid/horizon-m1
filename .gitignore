@@ -29,6 +29,7 @@ __pycache__/
 /outputs/horizon-converter/*/
 /outputs/horizon-compatibility/*/
 **/*.noindex/
+/outputs/bench-2026-11-10/work.noindex/
 **/*.app/
 **/mod-src/
 **/src-pristine/
