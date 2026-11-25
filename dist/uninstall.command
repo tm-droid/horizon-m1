@@ -5,17 +5,18 @@
 # are undone. Your worlds are kept unless you say otherwise.
 set -eu
 
-LDIR="$HOME/Library/Application Support/horizon-launcher"
-GDIR="$HOME/Library/Application Support/horizon"
-APP="/Applications/Horizon.app"
-CLI="$APP/Contents/MacOS/horizon-launcher"
+# HM1_APP / HM1_CLI / HORIZON_LAUNCHER_HOME / HORIZON_HOME point the uninstaller at other places (for tests).
+LDIR="${HORIZON_LAUNCHER_HOME:-$HOME/Library/Application Support/horizon-launcher}"
+GDIR="${HORIZON_HOME:-$HOME/Library/Application Support/horizon}"
+APP="${HM1_APP:-/Applications/Horizon.app}"
+CLI="${HM1_CLI:-$APP/Contents/MacOS/horizon-launcher}"
 M1DIR="$LDIR/horizon-m1"
 ask() { print -n "$1 "; read -r REPLY || { print "\nInput closed."; exit 1; }; }
 # macOS 15+ has /usr/bin/trash; older macOS asks Finder (it may ask once to allow Terminal to control Finder).
 trash() {
   [[ -e "$1" ]] || return 0
-  if [[ -x /usr/bin/trash ]]; then /usr/bin/trash "$1"
-  else osascript -e "tell application \"Finder\" to delete (POSIX file \"$1\" as alias)" >/dev/null; fi
+  if [[ -x /usr/bin/trash ]]; then /usr/bin/trash "$1" || { print "  could not move to Trash: $1"; return 0; }
+  else osascript -e "tell application \"Finder\" to delete (POSIX file \"$1\" as alias)" >/dev/null || { print "  could not move to Trash: $1"; return 0; }; fi
   print "  moved to Trash: $1"
 }
 
@@ -24,6 +25,10 @@ print -P "%BHorizon M1 uninstaller%b\n"
 # Any launcher process but `horizon-launcher mcp` (the server agents use), whatever its arguments.
 if pgrep -qx horizon-client || pgrep -lf 'MacOS/horizon-launcher' | grep -qv 'horizon-launcher mcp$'; then
   print "Quit Horizon (the game and the launcher) first, then run this again."; ask "Press Return to close."; exit 1
+fi
+if [[ -e "$M1DIR/install.lock" ]]; then
+  zmodload zsh/system
+  zsystem flock -t 0 -f LOCKFD "$M1DIR/install.lock" || { print "A Horizon M1 install is running. Wait for it to finish, then run this again."; ask "Press Return to close."; exit 1; }
 fi
 if [[ ! -d "$M1DIR" && ! -d "$HOME/Applications/Horizon M1.app" && ! -d "$HOME/Applications/Horizon Offline.app" ]]; then
   print "Horizon M1 is not installed here. Nothing changed."; exit 0
@@ -39,9 +44,26 @@ typeset -U MINE
 MINE=(${(f)"$(cat "$M1DIR/versions.txt" "$M1DIR/version.txt" 2>/dev/null || true)"})
 HAD=(${=B[versions]:-})
 MINE=(${MINE:|HAD})
+typeset -U ADDED
 ADDED=(${(f)"$(cat "$M1DIR/added.txt" 2>/dev/null || true)"})
+# The installer noted a SHA-256 for every file it added ("<sha256>  <path>", added.sha). Only a file that still
+# has it is ours to trash: the player edits settings files, and those stay. A file with no note (an older
+# installer) goes only if it is a resource pack or shader, never a settings file.
+typeset -A SUM
+if [[ -r "$M1DIR/added.sha" ]]; then
+  while IFS= read -r line; do [[ -z "$line" ]] || SUM[(e)${line#*  }]=${line%% *}; done < "$M1DIR/added.sha"
+fi
+TRASH=(); KEPT=()
+for f in $ADDED; do
+  [[ -f "$GDIR/$f" ]] || continue
+  if [[ -n "${SUM[(e)$f]:-}" ]]; then
+    [[ "$(shasum -a 256 < "$GDIR/$f" | awk '{print $1}')" == "${SUM[(e)$f]}" ]] && TRASH+=("$f") || KEPT+=("$f")
+  elif [[ "$f" == (resourcepacks|shaderpacks)/* ]]; then TRASH+=("$f")
+  else KEPT+=("$f")
+  fi
+done
 # A copy: the helper folder may be in the Trash by the time it is read.
-ADDF=$(mktemp); trap 'rm -f "$ADDF"' EXIT; print -rl -- $ADDED > "$ADDF"
+ADDF=$(mktemp); trap 'rm -f "$ADDF"' EXIT; print -rl -- $TRASH > "$ADDF"
 
 # ALL=1: the player had no Horizon before Horizon M1, so the launcher and its folder go too.
 ALL=0
@@ -50,15 +72,18 @@ if [[ "${B[known]:-0}" == 1 ]]; then
   GHAD=${B[gdir]:-1}
 else
   print "This Horizon M1 was installed by an older installer, which kept no record of what you had before."
-  ask "Did you use Horizon (the launcher or its game) before installing Horizon M1? (y/n)"
-  [[ "$REPLY" == [yY]* ]] || ALL=1
+  while true; do
+    ask "Did you use Horizon (the launcher or its game) before installing Horizon M1? Type y or n:"
+    [[ "$REPLY" == [yYnN] ]] && break
+  done
+  [[ "$REPLY" == [yY] ]] || ALL=1
   GHAD=$(( 1 - ALL ))
   print ""
 fi
 
 print "This moves to the Trash:"
 if (( ALL )); then
-  print "  /Applications/Horizon.app, ~/Applications/Horizon M1.app,"
+  print "  $APP, ~/Applications/Horizon M1.app,"
   print "  and the launcher folder with the installed builds."
 else
   print "  ~/Applications/Horizon M1.app and the Horizon M1 helper folder"
@@ -66,7 +91,7 @@ else
     if [[ -d "$LDIR/versions/$t" ]]; then print "  the build $t"; fi
   done
   [[ "${B[minecraft]:-1}" == 0 && -d "$LDIR/minecraft" ]] && print "  the Minecraft files Horizon M1 downloaded"
-  [[ "${B[app]:-1}" == 0 ]] && print "  /Applications/Horizon.app"
+  [[ "${B[app]:-1}" == 0 ]] && print "  $APP"
   print "You had Horizon before, so your launcher, its other versions and your accounts stay,"
   print "and its settings go back to what they were."
 fi
@@ -115,9 +140,13 @@ if [[ "$GHAD" == 0 ]]; then
   else
     print "  kept: $GDIR"
   fi
-elif (( ${#ADDED} )); then
-  print "Horizon M1 added ${#ADDED} files to your game folder (resource packs, the shader, settings files)."
-  ask "Move those to the Trash? Your worlds and your own files stay. (y/n)"
+elif (( ${#TRASH} + ${#KEPT} )); then
+  print "Horizon M1 added ${#TRASH} files to your game folder that are still unchanged (resource packs, the shader, settings files)."
+  if (( ${#KEPT} )); then
+    print "These ${#KEPT} files stay, because you changed them (or Horizon M1 has no record of them):"
+    for f in $KEPT; do print "  $f"; done
+  fi
+  ask "Move the ${#TRASH} unchanged files to the Trash? Your worlds and your own files stay. (y/n)"
   if [[ "$REPLY" == [yY]* ]]; then
     # Take the removed packs out of the enabled list. If the shader is Horizon M1's, put back the one picked
     # before Horizon M1 (none when there was none).
@@ -139,8 +168,8 @@ function run(argv) {
   return '';
 }
 JS
-    for f in $ADDED; do trash "$GDIR/$f" >/dev/null; done
-    print "  moved ${#ADDED} files to the Trash"
+    for f in $TRASH; do trash "$GDIR/$f" >/dev/null; done
+    print "  moved ${#TRASH} files to the Trash"
   else
     print "  kept: $GDIR"
   fi

@@ -46,6 +46,13 @@ jobs:
           bad=$(git grep -I -l -E '[A-Za-z0-9._%+-]+@(gmail|outlook|hotmail|icloud|yahoo|proton)\.' || true)
           [ -z "$bad" ] || { echo "Email address in:"; echo "$bad"; exit 1; }
 
+      - name: No tokens or play-offline output tracked
+        run: |
+          bad=$(git ls-files | grep -E '(^|/)play-offline\.out$' || true)
+          [ -z "$bad" ] || { echo "Personal files tracked:"; echo "$bad"; exit 1; }
+          bad=$(git grep -I -l -E '(ghp_|gho_|ghs_|github_pat_)[A-Za-z0-9_]{20,}|"(access_token|refresh_token)"[[:space:]]*:[[:space:]]*"[A-Za-z0-9._-]{20,}"|-----BEGIN [A-Z ]*PRIVATE KEY-----' || true)
+          [ -z "$bad" ] || { echo "Token or key in:"; echo "$bad"; exit 1; }
+
   tests:
     runs-on: ubuntu-latest
     steps:

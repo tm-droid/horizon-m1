@@ -101,15 +101,15 @@ for pat in accounts.json servers.dat latest.log play-offline.out '*.log'; do
   hits=$(find "$ST" -name "$pat" | head -5); [[ -z "$hits" ]] || { echo "FORBIDDEN FILE: $hits"; FAIL=1; }
 done
 NEEDLES=("$USER" "$(id -F 2>/dev/null || echo __none__)")
-[[ -r "$L/accounts.json" ]] && NEEDLES+=($(/usr/bin/python3 -c 'import json,sys;a=json.load(open(sys.argv[1]));print(" ".join(a.get("offline") or []))' "$L/accounts.json"))
+[[ -r "$L/accounts.json" ]] && NEEDLES+=($(/usr/bin/python3 -c 'import json,sys;a=json.load(open(sys.argv[1]));print(" ".join(a.get("offline") or []))' "$L/accounts.json" || true))
 for n in $NEEDLES; do
   [[ ${#n} -ge 3 ]] || continue
-  t=$(grep -rIil -- "$n" "$ST" | head -5 || true)
+  t=$(grep -rIilF -- "$n" "$ST" | head -5 || true)
   [[ -z "$t" ]] || { echo "PERSONAL STRING in text files: $t"; FAIL=1; }
-  b=$(grep -rail -- "$n" "$ST" | wc -l | tr -d ' ')
+  b=$(grep -railF -- "$n" "$ST" | wc -l | tr -d ' ')
   (( b == 0 )) || { echo "PERSONAL STRING in $b binary file(s)"; FAIL=1; }
 done
-grep -rIEl '[A-Za-z0-9._%+-]+@(gmail|outlook|hotmail|icloud|yahoo)\.' "$ST" | head -3 | sed 's/^/EMAIL in: /' | grep . && FAIL=1
+grep -rIEl '[A-Za-z0-9._%+-]+@(gmail|outlook|hotmail|icloud|yahoo|proton)\.' "$ST" | head -3 | sed 's/^/EMAIL in: /' | grep . && FAIL=1
 # Zipped packs hide their text from grep: scan inside every zip too.
 # Third-party LICENSE files carry their authors' emails, so inside zips look for this user's own email only.
 /usr/bin/python3 - "$ST" $NEEDLES "$(git config user.email 2>/dev/null || echo __none__)" <<'PY2' || FAIL=1

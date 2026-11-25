@@ -38,14 +38,32 @@ for k, v in (("__SHORT__", short), ("__TAG__", tag), ("__SHA__", sha), ("__CHANG
 open(dst, "w").write(t)
 PY
 
-CMD=(gh release create "$REL" "$OUT/Horizon-M1.zip" "$OUT/Horizon-M1.zip.sha256" "$OUT/horizon-m1.json"
-     -R tm-droid/horizon-m1 --title "Horizon M1 $SHORT" --notes-file "$NOTES" --latest)
-print "\nNotes: $NOTES\nCommand: ${(q)CMD}"
+REPO=tm-droid/horizon-m1
+ASSETS=("$OUT/Horizon-M1.zip" "$OUT/Horizon-M1.zip.sha256" "$OUT/horizon-m1.json")
+# A draft is invisible to releases/latest, so a failed upload never leaves players with a release without its zip.
+CMD=(gh release create "$REL" "${ASSETS[@]}" -R $REPO --draft --title "Horizon M1 $SHORT" --notes-file "$NOTES")
+print "\nNotes: $NOTES\nCommand: ${(q)CMD}\nThen: download every asset, compare SHA-256, and only then publish it as the latest release."
 (( DRY )) && { print "dry run: nothing uploaded"; exit 0; }
 print -n "Publish $REL now? Type y: "; read -r a
 [[ "$a" == y ]] || { print "Not published."; exit 0; }
-"${CMD[@]}"
-# Check what players will get: the latest manifest must name this build.
-sleep 3
-curl -fsSL https://github.com/tm-droid/horizon-m1/releases/latest/download/horizon-m1.json | grep -q "\"$TAG\"" \
-  && print "OK: latest release is $REL" || print -u2 "warning: releases/latest does not serve $TAG yet"
+"${CMD[@]}" || die "upload failed; a draft may be left: gh release delete $REL -R $REPO --cleanup-tag"
+RID=$(gh api "repos/$REPO/releases" --paginate --jq ".[] | select(.tag_name == \"$REL\" and .draft) | .id" | head -1)
+[[ -n "$RID" ]] || die "draft $REL not found after upload"
+# Download each uploaded asset back (drafts are only reachable through the API) and compare SHA-256 with the local file.
+CHK=$(mktemp -d); trap 'rm -rf "$CHK"' EXIT
+for f in "${ASSETS[@]}"; do
+  AID=$(gh api "repos/$REPO/releases/$RID" --jq ".assets[] | select(.name == \"${f:t}\") | .id")
+  [[ -n "$AID" ]] || die "asset ${f:t} missing from the draft (left as a draft: gh release delete $REL -R $REPO --cleanup-tag)"
+  gh api -H "Accept: application/octet-stream" "repos/$REPO/releases/assets/$AID" > "$CHK/${f:t}" || die "could not download ${f:t} back"
+  [[ "$(shasum -a 256 < "$CHK/${f:t}")" == "$(shasum -a 256 < "$f")" ]] \
+    || die "${f:t} differs from what was uploaded; the release stays a draft (gh release delete $REL -R $REPO --cleanup-tag)"
+  print "verified ${f:t}"
+done
+gh api -X PATCH "repos/$REPO/releases/$RID" -F draft=false -f make_latest=true >/dev/null || die "could not publish the draft $REL"
+# Check what players will get: the latest manifest must name this build (the CDN can lag a little).
+for i in {1..10}; do
+  curl -fsSL https://github.com/$REPO/releases/latest/download/horizon-m1.json | grep -q "\"$TAG\"" \
+    && { print "OK: latest release is $REL"; exit 0; }
+  sleep 3
+done
+print -u2 "warning: releases/latest does not serve $TAG yet"

@@ -9,10 +9,11 @@ HERE="${0:A:h}"
 TAG="__TAG__"
 SHORT="__SHORT__"                # TAG without the commit and hash: what players see (daily7-fix3)
 BASE="__BASE__"                  # the Horizon release the M1 build is patched on; prepare needs it
-LDIR="$HOME/Library/Application Support/horizon-launcher"
-GDIR="$HOME/Library/Application Support/horizon"
-APP="/Applications/Horizon.app"
-CLI="$APP/Contents/MacOS/horizon-launcher"
+# HM1_APP / HM1_CLI / HORIZON_LAUNCHER_HOME / HORIZON_HOME point the installer at other places (for tests).
+LDIR="${HORIZON_LAUNCHER_HOME:-$HOME/Library/Application Support/horizon-launcher}"
+GDIR="${HORIZON_HOME:-$HOME/Library/Application Support/horizon}"
+APP="${HM1_APP:-/Applications/Horizon.app}"
+CLI="${HM1_CLI:-$APP/Contents/MacOS/horizon-launcher}"
 M1DIR="$LDIR/horizon-m1"
 
 say() { print -P "%B==>%b $*"; }
@@ -25,10 +26,58 @@ print -P "%BHorizon M1 installer%b  (build $SHORT)\n"
 
 [[ "$(uname -m)" == arm64 ]] || die "This build is for Apple Silicon Macs (M1/M2/M3/M4) only."
 [[ -d "$HERE/Horizon.app" && -d "$HERE/game/$TAG" && -d "$HERE/game/$BASE" ]] || die "Run this from inside the unzipped \"Horizon M1\" folder."
-pgrep -qx horizon-client && die "Horizon is running. Quit the game first."
+game_up() { pgrep -qx horizon-client; }
 # Any launcher process whatever its arguments: an open window keeps its settings in memory and writes them
 # back later, undoing the version picked below. Not `horizon-launcher mcp`, the server agents use: it keeps none.
-pgrep -lf 'MacOS/horizon-launcher' | grep -qv 'horizon-launcher mcp$' && die "The Horizon launcher is open. Quit it (Cmd+Q) first."
+launcher_up() { pgrep -lf 'MacOS/horizon-launcher' | grep -qv 'horizon-launcher mcp$'; }
+# An update started from the Horizon M1 app may begin while the app, launcher or game is still quitting:
+# wait up to 30 s (for the app's process first, when it passed HM1_WAIT_PID), then refuse.
+if [[ -n "${HM1_WAIT_PID:-}" ]]; then
+  for i in {1..60}; do kill -0 "$HM1_WAIT_PID" 2>/dev/null || break; sleep 0.5; done
+fi
+for i in {1..60}; do
+  game_up || launcher_up || break
+  (( i == 1 )) && say "Waiting for Horizon to quit"
+  sleep 0.5
+done
+game_up && die "Horizon is running. Quit the game first."
+launcher_up && die "The Horizon launcher is open. Quit it (Cmd+Q) first."
+
+# Free KiB where $1 lives, counting APFS purgeable space (df does not); falls back to df.
+free_kb() {
+  local b; b=$(/usr/bin/osascript -l JavaScript -e 'ObjC.import("Foundation");
+    function run(a){const k="NSURLVolumeAvailableCapacityForImportantUsageKey";
+    const d=$.NSURL.fileURLWithPath(a[0]).resourceValuesForKeysError($([k]),null);
+    return d.isNil()?"":String(ObjC.unwrap(d.objectForKey(k)))}' "$1" 2>/dev/null)
+  if [[ "$b" == <-> ]]; then print $(( b / 1024 )); else df -k "$1" | awk 'NR==2 {print $4}'; fi
+}
+# Needs the zip (HM1_ZIP_KB, set by install.sh), twice the unzipped size, 1 GB margin and $1 KiB extra.
+need_disk() {
+  local ext need free
+  ext=$(du -sk "$HERE" | awk '{print $1}')
+  need=$(( ${HM1_ZIP_KB:-0} + 2 * ext + 1024 * 1024 + ${1:-0} ))
+  free=$(free_kb "$HOME")
+  (( free >= need )) || die "Not enough free disk space: about $(( need / 1048576 + 1 )) GB needed, $(( free / 1048576 )) GB free. Free some up, then run this again."
+}
+
+# Restores the old launcher app if this run stops between the two renames of the swap, and drops leftovers.
+SWAP_OLD=
+cleanup() {
+  local rc=$?
+  [[ -n "$SWAP_OLD" && -d "$SWAP_OLD" && ! -e "$APP" ]] && mv "$SWAP_OLD" "$APP"
+  rm -rf "$APP.new"
+  return $rc
+}
+trap cleanup EXIT
+trap 'exit 130' INT; trap 'exit 143' TERM; trap 'exit 129' HUP
+
+# One installer at a time (two would race on versions.txt, added.txt and the .partial folders). The kernel
+# drops the lock when this script ends, however it ends. The fd stays open for the whole run.
+[[ -e "$LDIR" ]] && LDIR_HAD=1 || LDIR_HAD=0   # before.txt records whether the launcher folder existed before us
+mkdir -p "$M1DIR"
+zmodload zsh/system
+: >> "$M1DIR/install.lock"
+zsystem flock -t 0 -f LOCKFD "$M1DIR/install.lock" || die "Another Horizon M1 install or update is running. Wait for it to finish, then run this again."
 
 # The launcher's instances as "<id of the one Play starts> <version Horizon's own instance is pinned to, or ->".
 instances() {
@@ -49,7 +98,10 @@ JS
 # Copies $1 to $GDIR/$2 only if the player has no such file, and notes it in added.txt for the uninstaller.
 add_file() {
   [[ -e "$GDIR/$2" ]] && return 0
-  mkdir -p "$GDIR/${2:h}" && cp "$1" "$GDIR/$2" && print -r -- "$2" >> "$M1DIR/added.txt"
+  mkdir -p "$GDIR/${2:h}" && cp "$1" "$GDIR/$2" || return 1
+  print -r -- "$2" >> "$M1DIR/added.txt"
+  # "<sha256>  <path>": the uninstaller trashes a file only while it still has this hash (the player edits settings).
+  print -r -- "$(shasum -a 256 < "$GDIR/$2" | awk '{print $1}')  $2" >> "$M1DIR/added.sha"
 }
 
 # Answers from the last run. An update with all of them asks nothing.
@@ -80,7 +132,7 @@ if [[ ! -e "$M1DIR/before.txt" ]]; then
     have() { [[ -e "$1" ]] && print 1 || print 0; }
     B="known=1
 app=$(have "$APP")
-ldir=$(have "$LDIR")
+ldir=$LDIR_HAD
 gdir=$(have "$GDIR")
 minecraft=$(have "$LDIR/minecraft")
 shader=$(sed -n 's/^pickedShaderPack://p' "$GDIR/horizon-graphics.txt" 2>/dev/null | head -1)
@@ -100,6 +152,7 @@ pin=${INST#* }"
   print -r -- "$B" > "$M1DIR/before.txt"
 fi
 mkdir -p "$M1DIR"
+need_disk 0
 # The versions this installer put in (the uninstaller removes only these). An older install noted none:
 # its current build is surely ours.
 [[ -e "$M1DIR/versions.txt" || -z "$PREV" ]] || print -r -- "$PREV" > "$M1DIR/versions.txt"
@@ -107,19 +160,38 @@ mkdir -p "$M1DIR"
 say "Clearing the download quarantine on this folder"
 xattr -dr com.apple.quarantine "$HERE" 2>/dev/null || true
 
-# 1. Launcher app
-if [[ -d "$APP" ]]; then
+# 1. Launcher app. Copied next to the target first, then swapped in by two renames (the old one is the backup
+#    until the new one is in place), so a failed copy never leaves /Applications without a working launcher.
+#    `mv new Horizon.app` onto an existing folder would nest it, hence the rename of the old one first.
+install_app() {
+  local new="$APP.new" old="$APP.old"
+  [[ -d "$old" && ! -e "$APP" ]] && mv "$old" "$APP"   # an earlier run stopped between the two renames
+  rm -rf "$new" "$old"
+  ditto "$HERE/Horizon.app" "$new" || { rm -rf "$new"; return 1; }
+  [[ -x "$new/Contents/MacOS/horizon-launcher" ]] || { rm -rf "$new"; return 1; }
+  if [[ -e "$APP" ]]; then
+    SWAP_OLD=$old
+    mv "$APP" "$old" || { SWAP_OLD=; rm -rf "$new"; return 1; }
+  fi
+  if ! mv "$new" "$APP"; then
+    [[ -n "$SWAP_OLD" ]] && mv "$old" "$APP"
+    SWAP_OLD=; rm -rf "$new"; return 1
+  fi
+  rm -rf "$old"; SWAP_OLD=
+}
+# The app counts as installed only when its program is there (a half-copied folder is replaced).
+if [[ -x "$CLI" ]]; then
   OLD=$(defaults read "$APP/Contents/Info.plist" CFBundleShortVersionString 2>/dev/null || echo 0)
-  NEW=$(defaults read "$HERE/Horizon.app/Contents/Info.plist" CFBundleShortVersionString)
+  NEW=$(defaults read "$HERE/Horizon.app/Contents/Info.plist" CFBundleShortVersionString) || die "The Horizon launcher in this folder is damaged. Download Horizon M1 again."
   if [[ "$(printf '%s\n%s\n' "$OLD" "$NEW" | sort -V | tail -1)" == "$OLD" ]]; then
     say "Horizon launcher $OLD is already installed (keeping it)"
   else
     say "Updating the Horizon launcher $OLD -> $NEW"
-    rm -rf "$APP"; ditto "$HERE/Horizon.app" "$APP"
+    install_app || die "Could not update ${APP:h}/Horizon.app (the old one is untouched). Drag Horizon.app there by hand, then run this again."
   fi
 else
-  say "Installing the Horizon launcher to /Applications"
-  ditto "$HERE/Horizon.app" "$APP" || die "Could not copy to /Applications. Drag Horizon.app there by hand, then run this again."
+  say "Installing the Horizon launcher to ${APP:h}"
+  install_app || die "Could not copy to ${APP:h}. Drag Horizon.app there by hand, then run this again."
 fi
 xattr -dr com.apple.quarantine "$APP" 2>/dev/null || true
 
@@ -131,8 +203,8 @@ for t in "$BASE" "$TAG"; do
   else
     say "Installing $t"
     rm -rf "$LDIR/versions/$t.partial"
-    ditto "$HERE/game/$t" "$LDIR/versions/$t.partial"
-    mv "$LDIR/versions/$t.partial" "$LDIR/versions/$t"
+    ditto "$HERE/game/$t" "$LDIR/versions/$t.partial" || { rm -rf "$LDIR/versions/$t.partial"; die "Could not copy $t (disk full?)."; }
+    mv "$LDIR/versions/$t.partial" "$LDIR/versions/$t" || die "Could not install $t."
     print -r -- "$t" >> "$M1DIR/versions.txt"
   fi
   # The launcher's own "installed completely" marker: it lists only versions that have it.
@@ -148,8 +220,8 @@ fi
 
 # 3. Select it and stop auto-updates from replacing or pruning it
 "$CLI" settings selected-version "$TAG" >/dev/null || die "The launcher refused the build. Send the text above to whoever gave you this."
-"$CLI" settings install-new-versions off >/dev/null
-"$CLI" settings prune-old-versions off >/dev/null
+"$CLI" settings install-new-versions off >/dev/null || die "The launcher refused the install-new-versions setting."
+"$CLI" settings prune-old-versions off >/dev/null || die "The launcher refused the prune-old-versions setting."
 # Play starts the selected instance's pinned version before the launcher's selection, so pin Horizon's own
 # instance to this build and make Play start it. A pin from before (or another selected instance) would
 # otherwise keep playing another version.
@@ -188,7 +260,7 @@ add_file "$HERE/extras/minimap/settings.ini" horizon-mods/.horizon-mod-data/mini
 # 5. The Horizon M1 app's script (update check, then start) and the offline helper, always installed so
 #    the player can switch later.
 for f in start.sh play-offline.sh; do
-  cp "$HERE/extras/$f" "$M1DIR/$f"; chmod +x "$M1DIR/$f"
+  cp "$HERE/extras/$f" "$M1DIR/$f" && chmod +x "$M1DIR/$f" || die "Could not copy $f."
 done
 print "$TAG" > "$M1DIR/version.txt"
 rm -f "$M1DIR/skipped.txt" "$M1DIR/update.command"
@@ -325,6 +397,7 @@ rm -f $3.partial; print -u2 "   Failed: $2"; exit 1'
       pin=$(mojang_json lock "$LDIR/versions/$TAG/research-lock.json") || return 1
       v=${pin% *}; sha=${pin#* }
       mkdir -p "$LDIR/minecraft" || return 1
+      (( $(free_kb "$LDIR/..") >= 600 * 1024 + 1024 * 1024 )) || { print "   Not enough free disk space for Minecraft (about 2 GB needed). Free some up, then type d again."; return 1; }
       print "   Downloading Minecraft $v from Mojang (about 560 MB)"
       print "$sha https://piston-meta.mojang.com/v1/packages/$sha/$v.json versions/$v/$v.json" | mojang_get || return 1
       list=$(mojang_json game "$LDIR/minecraft/versions/$v/$v.json") || return 1
