@@ -33,6 +33,20 @@ jobs:
             '{"tag": "native-x-m1-daily9-abc", "short": "daily9", "base": "b", "sha256": "0", "size": 1}')
           [ "$out" = "native-x-m1-daily9-abc daily9" ] || { echo "got: $out"; exit 1; }
 
+  installer-tests:
+    # The installer, updater and uninstaller against throwaway Macs (folders under /private/tmp), with a stub of the
+    # launcher CLI: no Horizon.app on the runner, no network, no game. Run locally: zsh tests/installer/run.zsh
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: zsh syntax of the tests
+        run: |
+          for f in tests/installer/*.zsh; do zsh -n "$f" && echo "ok  $f"; done
+      - name: Installer scenarios (s1 profiles, a to i)
+        env:
+          HM1_TEST_STUB: "1"
+        run: zsh tests/installer/run.zsh
+
   privacy:
     runs-on: ubuntu-latest
     steps:

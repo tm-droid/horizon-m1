@@ -1,78 +1,18 @@
 #!/bin/zsh
-# Installer profile test: "Horizon M1" in its own launcher instance (HM1_PROFILE=instance) versus the player's
+# Installer profile test (also run by run.zsh): "Horizon M1" in its own launcher instance (HM1_PROFILE=instance) versus the player's
 # default instance (HM1_PROFILE=default). Runs only in throwaway folders under /private/tmp, with the real launcher
-# binary (read and exec only) and a fake build; never starts the game. Usage: tests/installer/s1_instance_test.zsh
+# binary (read and exec only; the stub launcher when it is missing) and a fake build; never starts the game. Usage: tests/installer/s1_instance_test.zsh
 # Prints PASS/FAIL per check and INFO rows for the comparison. Exit 1 on any FAIL.
 # A fake release folder stands in for dist/package.sh's zip: package.sh reads the live launcher folder and copies
 # about 1 GB, and the structural test needs only the same layout.
 set -u
 REPO="${HM1_REPO:-${0:A:h:h:h}}"
 ROOT="${HM1_TEST_ROOT:-/private/tmp/claude-503/s1/inst-test}"
-[[ "$ROOT" == /private/tmp/*/* ]] || { print "refusing: ROOT must be under /private/tmp"; exit 2; }
-REAL_APP=/Applications/Horizon.app
-[[ -x "$REAL_APP/Contents/MacOS/horizon-launcher" ]] || { print "no launcher at $REAL_APP"; exit 2; }
-FAILS=0
-ok()    { print "PASS  $1"; }
-bad()   { print "FAIL  $1"; FAILS=$((FAILS+1)); }
-check() { local d=$1; shift; if "$@"; then ok "$d"; else bad "$d"; fi }
-info()  { print "INFO  $*"; }
-
-rm -rf "$ROOT"; mkdir -p "$ROOT"
-TAG1=native-abc1234-m1-daily7-fix8-aaaa; TAG2=native-abc1234-m1-daily7-fix9-bbbb; BASE=native-abc1234
-
-mkpkg() {   # <tag> <short> <dir>
-  local tag=$1 short=$2 d="$3/Horizon M1"
-  mkdir -p "$d/game/$tag/.local/horizon-client/26.3" "$d/game/$BASE" "$d/extras/settings/config" "$d/extras/minimap" "$d/extras/resourcepacks" "$d/extras/shaderpacks" "$d/LICENSES"
-  cp -c -R "$REAL_APP" "$d/Horizon.app" 2>/dev/null || cp -R "$REAL_APP" "$d/Horizon.app"
-  for t in $tag $BASE; do print '#!/bin/sh' > "$d/game/$t/horizon-client"; chmod +x "$d/game/$t/horizon-client"; done
-  print x > "$d/game/$tag/.local/horizon-client/26.3/f"
-  printf 'fov:70\nkey_key.jump:key.keyboard.space\nkey_key.sneak:key.keyboard.left.shift\nrenderDistance:6\n' > "$d/extras/settings/options.txt"
-  print 'a:1' > "$d/extras/settings/horizon-mods.txt"; print '{}' > "$d/extras/settings/config/m.json"
-  print 'pickedShaderPack:' > "$d/extras/horizon-graphics.txt"; print 'zoom=1' > "$d/extras/minimap/settings.ini"
-  dd if=/dev/urandom of="$d/extras/resourcepacks/A.zip" bs=1m count=12 2>/dev/null
-  dd if=/dev/urandom of="$d/extras/resourcepacks/B.zip" bs=1m count=12 2>/dev/null
-  dd if=/dev/urandom of="$d/extras/shaderpacks/S.zip" bs=1m count=2 2>/dev/null; print 's=1' > "$d/extras/shaderpacks/S.zip.txt"
-  print '["vanilla","file/A.zip","file/B.zip"]' > "$d/extras/pack-order.json"
-  cp "$REPO/dist/extras/start.sh" "$REPO/dist/extras/play-offline.sh" "$d/extras/"
-  sed -e "s/__TAG__/$tag/" -e "s/__BASE__/$BASE/" -e "s/__SHORT__/$short/" "$REPO/dist/install.command" > "$d/Install Horizon M1.command"
-  cp "$REPO/dist/uninstall.command" "$d/Uninstall Horizon M1.command"
-}
+source "$REPO/tests/installer/lib.zsh"   # fixtures shared with run.zsh: mkpkg, mkplayer, run_inst, run_uninst, hl, ...
+setup_root
 mkpkg $TAG1 daily7-fix8 "$ROOT/p1"
 mkpkg $TAG2 daily7-fix9 "$ROOT/p2"
 P1="$ROOT/p1/Horizon M1"; P2="$ROOT/p2/Horizon M1"
-
-hl() { HOME="$H" HORIZON_LAUNCHER_HOME="$L" HORIZON_HOME="$G" "$APP/Contents/MacOS/horizon-launcher" "$@"; }
-# A player who already uses Horizon: launcher app, an old build selected and pinned, a world, key binds, servers, an own pack.
-mkplayer() {   # <name>  (sets H L G APP)
-  local b="$ROOT/$1"
-  H="$b/home"; L="$H/Library/Application Support/horizon-launcher"; G="$H/Library/Application Support/horizon"; APP="$b/Applications/Horizon.app"
-  mkdir -p "$H/Applications" "$L/versions/old-build" "$G/saves/World1" "$G/resourcepacks" "${APP:h}"
-  touch "$L/versions/old-build/.installed"
-  cp -c -R "$REAL_APP" "$APP" 2>/dev/null || cp -R "$REAL_APP" "$APP"
-  printf 'key_key.jump:key.keyboard.j\nfov:90\nresourcePacks:["vanilla","file/Mine.zip"]\n' > "$G/options.txt"
-  print -n 'servers-dat-bytes' > "$G/servers.dat"; print x > "$G/saves/World1/level.dat"; print x > "$G/resourcepacks/Mine.zip"
-  print 'name:Playerone' > "$G/horizon-player.txt"
-  hl settings selected-version old-build >/dev/null; hl instance version horizon old-build >/dev/null
-}
-run_inst() {   # <pkg> [VAR=value...]: the installer in the throwaway home, offline player Tester1
-  local pkg=$1; shift
-  env HOME="$H" HORIZON_LAUNCHER_HOME="$L" HORIZON_HOME="$G" HM1_APP="$APP" HM1_TEST=1 HM1_LOOK=1 HM1_MODE=2 HM1_NAME=Tester1 "$@" \
-    zsh "$pkg/Install Horizon M1.command" </dev/null >"$ROOT/last-install.log" 2>&1
-}
-run_uninst() {   # <pkg> <answers...>: one answer per prompt
-  local pkg=$1; shift
-  print -l -- "$@" | env HOME="$H" HORIZON_LAUNCHER_HOME="$L" HORIZON_HOME="$G" HM1_APP="$APP" HM1_TEST=1 HM1_TRASH_DIR="$ROOT/trash" \
-    zsh "$pkg/Uninstall Horizon M1.command" >"$ROOT/last-uninstall.log" 2>&1
-}
-# The launcher folder as files with content hashes and as folders; the leases folder is the launcher's own noise.
-ldir_state() {   # <outprefix>
-  (cd "$L" && find . -type f ! -name .DS_Store ! -path './run-leases/*' | sort | while IFS= read -r f; do print "$(shasum -a 256 < "$f" | cut -c1-16) $f"; done) > "$1.files"
-  (cd "$L" && find . -mindepth 1 -type d ! -path './run-leases*' | sort) > "$1.dirs"
-}
-same_ldir() { diff "$1.files" "$2.files" >/dev/null && diff "$1.dirs" "$2.dirs" >/dev/null; }
-inst_block() { hl instance --json list | sed -n "/\"id\": \"$1\",/,/^  }/p" | sed 's/^  },$/  }/'; }
-inst_pin() { inst_block "$1" | sed -n 's/^ *"version": "\(.*\)",$/\1/p'; }
-kb() { du -sk "$1" | awk '{print $1}'; }
 
 # =============================== A: instance mode, a player who already has Horizon
 mkplayer A
@@ -150,8 +90,7 @@ run_uninst "$P2" y y
 check "C uninstall after the move restores the launcher's global settings" test "$(hl settings)" = "$(cat $ROOT/C.settings.before)" -a ! -e "$G/instances/horizon-m1"
 
 # =============================== D: a Mac with no Horizon at all
-H="$ROOT/D/home"; L="$H/Library/Application Support/horizon-launcher"; G="$H/Library/Application Support/horizon"; APP="$ROOT/D/Applications/Horizon.app"
-mkdir -p "$H" "${APP:h}"
+mkclean D
 run_inst "$P1"; rc=$?
 check "D fresh Mac: installs in instance mode" test $rc -eq 0 -a "$(cat "$L/horizon-m1/profile.txt")" = instance -a -f "$G/instances/horizon-m1/options.txt"
 check "D fresh Mac: nothing in the game folder but instances/" test "$(find "$G" -mindepth 1 -maxdepth 1 ! -name instances | wc -l | tr -d ' ')" = 0

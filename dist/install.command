@@ -6,7 +6,7 @@
 # New installs play in their own launcher instance, "Horizon M1" (own worlds, options, packs and mods; the
 # default Horizon instance and the launcher's global settings stay as they are). An install made before that
 # keeps playing in the default instance until it is run again with HM1_PROFILE=instance. HM1_TEST=1 (tests):
-# no running-game check, no opening apps.
+# no running-game check (unless HM1_TEST_PROCS=1), no opening apps. HM1_WAIT_SECS: how long to wait for Horizon to quit (30).
 set -eu
 
 HERE="${0:A:h}"
@@ -31,17 +31,17 @@ print -P "%BHorizon M1 installer%b  (build $SHORT)\n"
 
 [[ "$(uname -m)" == arm64 ]] || die "This build is for Apple Silicon Macs (M1/M2/M3/M4) only."
 [[ -d "$HERE/Horizon.app" && -d "$HERE/game/$TAG" && -d "$HERE/game/$BASE" ]] || die "Run this from inside the unzipped \"Horizon M1\" folder."
-game_up() { [[ -z "${HM1_TEST:-}" ]] && pgrep -qx horizon-client; }
+game_up() { [[ -z "${HM1_TEST:-}" || -n "${HM1_TEST_PROCS:-}" ]] && pgrep -qx horizon-client; }
 # Any launcher process whatever its arguments: an open window keeps its settings in memory and writes them
 # back later, undoing the version picked below. Not `horizon-launcher mcp`, the server agents use: it keeps none.
-launcher_up() { [[ -z "${HM1_TEST:-}" ]] && pgrep -lf 'MacOS/horizon-launcher' | grep -qv 'horizon-launcher mcp$'; }
+launcher_up() { [[ -z "${HM1_TEST:-}" || -n "${HM1_TEST_PROCS:-}" ]] && pgrep -lf 'MacOS/horizon-launcher' | grep -qv 'horizon-launcher mcp$'; }
 launch() { [[ -n "${HM1_TEST:-}" ]] || open "$@"; }
 # An update started from the Horizon M1 app may begin while the app, launcher or game is still quitting:
 # wait up to 30 s (for the app's process first, when it passed HM1_WAIT_PID), then refuse.
 if [[ -n "${HM1_WAIT_PID:-}" ]]; then
-  for i in {1..60}; do kill -0 "$HM1_WAIT_PID" 2>/dev/null || break; sleep 0.5; done
+  for i in {1..$(( ${HM1_WAIT_SECS:-30} * 2 ))}; do kill -0 "$HM1_WAIT_PID" 2>/dev/null || break; sleep 0.5; done
 fi
-for i in {1..60}; do
+for i in {1..$(( ${HM1_WAIT_SECS:-30} * 2 ))}; do
   game_up || launcher_up || break
   (( i == 1 )) && say "Waiting for Horizon to quit"
   sleep 0.5
@@ -65,6 +65,8 @@ need_disk() {
   free=$(free_kb "$HOME")
   (( free >= need )) || die "Not enough free disk space: about $(( need / 1048576 + 1 )) GB needed, $(( free / 1048576 )) GB free. Free some up, then run this again."
 }
+
+need_disk 0   # before anything is written: a refusal leaves no trace
 
 # Restores the old launcher app if this run stops between the two renames of the swap, and drops leftovers.
 SWAP_OLD=
@@ -151,7 +153,8 @@ else PROFILE=instance; fi
 [[ "$PROFILE" == (instance|default) ]] || die "HM1_PROFILE must be instance or default."
 [[ "$SAVED_PROFILE" == instance && "$PROFILE" == default ]] && die "This Horizon M1 plays in its own instance. To go back to the default instance, run the uninstaller first."
 UPDATE=0
-if [[ -z "${HM1_ASK:-}" && -n "$SAVED_LOOK" && ( "$SAVED_MODE" == microsoft || ( "$SAVED_MODE" == offline && -n "$SAVED_NAME" ) ) ]]; then
+# incomplete: an earlier run stopped before it finished (the player quit at the Minecraft prompt): ask again.
+if [[ -z "${HM1_ASK:-}" && ! -e "$M1DIR/incomplete" && -n "$SAVED_LOOK" && ( "$SAVED_MODE" == microsoft || ( "$SAVED_MODE" == offline && -n "$SAVED_NAME" ) ) ]]; then
   UPDATE=1
   : ${HM1_LOOK:=$SAVED_LOOK}
   [[ "$SAVED_MODE" == offline ]] && { : ${HM1_MODE:=2}; : ${HM1_NAME:=$SAVED_NAME}; } || : ${HM1_MODE:=1}
@@ -160,6 +163,7 @@ if [[ -z "${HM1_ASK:-}" && -n "$SAVED_LOOK" && ( "$SAVED_MODE" == microsoft || (
   print "Updating${PREV:+ from ${${PREV##*-m1-}%-*}}. Keeping your choices: $LOOKNAME look, $WHO."
   print "(To change them, run the installer with HM1_ASK=1.)\n"
 fi
+: > "$M1DIR/incomplete"   # removed when the install is complete
 
 # What the player had before Horizon M1, written once by the first install (updates keep it), so the
 # uninstaller removes only what Horizon M1 added and gives back the player's own launcher setup.
@@ -191,7 +195,6 @@ pin=${INST#* }"
   print -r -- "$B" > "$M1DIR/before.txt"
 fi
 mkdir -p "$M1DIR"
-need_disk 0
 # The versions this installer put in (the uninstaller removes only these). An older install noted none:
 # its current build is surely ours.
 [[ -e "$M1DIR/versions.txt" || -z "$PREV" ]] || print -r -- "$PREV" > "$M1DIR/versions.txt"
@@ -388,10 +391,13 @@ if [[ "$REPLY" == 1 ]]; then
       [[ -f "$WORK/$f" && "$(noted_sha "$f")" == "$(sha_of "$WORK/$f")" ]] && OURS+=("$f")
     done
   fi
-  /usr/bin/osascript -l JavaScript - "$HERE/extras/pack-order.json" "$WORK" "$SHADER" <<'JS' >/dev/null || die "Could not write the game settings."
+  # An update of a full look leaves the player's pack list and shader choice alone (they turn packs off); new
+  # pack files are still added above, and the player enables them in the game.
+  KEEPLOOK=0; [[ -n "$PREV" && "$SAVED_LOOK" == 1 && "$REPLY" == 1 ]] && KEEPLOOK=1
+  /usr/bin/osascript -l JavaScript - "$HERE/extras/pack-order.json" "$WORK" "$SHADER" "$KEEPLOOK" <<'JS' >/dev/null || die "Could not write the game settings."
 ObjC.import('Foundation');
 function run(argv) {
-  const [orderF, gd, shader] = argv;
+  const [orderF, gd, shader, keep] = argv;
   const read = p => { const s = $.NSString.stringWithContentsOfFileEncodingError(p, $.NSUTF8StringEncoding, null); return s.isNil() ? null : s.js; };
   const write = (p, t) => { if (!$(t).writeToFileAtomicallyEncodingError(p, true, $.NSUTF8StringEncoding, null)) throw new Error('cannot write ' + p); };
   const full = JSON.parse(read(orderF));
@@ -409,8 +415,10 @@ function run(argv) {
     if (i >= 0) lines[i] = key + ':' + value; else lines.push(key + ':' + value);
     write(path, lines.join('\n') + '\n');
   };
-  put(gd + '/options.txt', 'resourcePacks', JSON.stringify(packs), ['incompatibleResourcePacks:[]']);
-  put(gd + '/horizon-graphics.txt', 'pickedShaderPack', shader, []);
+  const graphics = read(gd + '/horizon-graphics.txt');
+  const picked = graphics === null ? undefined : graphics.split(/\r?\n/).find(l => l.startsWith('pickedShaderPack:'));
+  if (keep != '1' || !line) put(gd + '/options.txt', 'resourcePacks', JSON.stringify(packs), ['incompatibleResourcePacks:[]']);
+  if (keep != '1' || picked === undefined) put(gd + '/horizon-graphics.txt', 'pickedShaderPack', shader, []);
   return '';
 }
 JS
@@ -529,6 +537,7 @@ rm -f $3.partial; print -u2 "   Failed: $2"; exit 1'
         "$CLI" settings minecraft-dir "$DIR" >/dev/null || print "That folder was refused."
       fi
     done
+    rm -f "$M1DIR/incomplete"
 
     say "Making the 'Horizon M1' app (you will find it in Launchpad)"
     make_app
@@ -545,6 +554,7 @@ rm -f $3.partial; print -u2 "   Failed: $2"; exit 1'
     ;;
   *)
     print microsoft > "$M1DIR/mode.txt"
+    rm -f "$M1DIR/incomplete"
     say "Making the 'Horizon M1' app (you will find it in Launchpad)"
     make_app
     print ""
