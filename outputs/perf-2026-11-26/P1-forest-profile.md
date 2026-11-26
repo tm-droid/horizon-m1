@@ -17,3 +17,12 @@ Footprint at 30 s: 1113 MB. About 1 GB of it is graphics (IOAccelerator 580 + 78
 => The map mod is the largest steady CPU cost the game itself creates (heat on a fanless Air).
 Next A/Bs (cooled, n >= 3): map mod off; leafCulling solid / hidden; Metal System Trace for the GPU split.
 Not verified: whether the main-thread __open_nocancel calls happen every frame (file opens on the render thread are suspicious).
+
+## Render-thread `__open_nocancel` (traced 2026-11-26 from the same trace)
+Every frame, `game_dir()` = `std::env::current_dir()` (macOS getcwd opens "." each call): via `native_data_dir`
+(`native_setting` <- `native_hud`, `reworked_maps::frame/draw`) and `shader_packs_dir` (`shader_pack_inputs` <- `render_frame`).
+`native_setting` also `read_to_string`s a settings file per HUD call. Share of main-thread samples: current_dir 13.7%,
+native_setting 6.1%. Absolute: main busy ~11% of wall time, so ~0.19 ms/frame (~1.5% of one core): no fps change while
+GPU-bound. Fork f1bb66f still has `game_dir() = current_dir()` (interface/options.rs:106). Backlog: cache the game dir
+(launch_options.rs:145 sets cwd once at startup; tests change cwd, so cache per process start or keep a test path) and
+cache mod settings in memory.
