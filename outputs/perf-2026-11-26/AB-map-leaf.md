@@ -22,3 +22,14 @@ Verdict (rule: median of >= 3, >= 2% gain, nothing > 2% worse):
   Clean re-run queued: base vs solid, AB BA AB, n=3, nothing else running (abs.log).
 - hidden also changes the look: needs a visual OK even if it wins.
 - forest load_ms is noisy (base 5.9-26.4 s); no claim from it.
+
+## Clean re-run: base vs solid (abs, 2026-11-26 15:45-16:14, nothing else running, AB BA AB, n=3)
+
+| arm | forest avg | forest 1% low | village avg | village 1% low | cpu_p50 ms |
+|---|---|---|---|---|---|
+| base (1,4,5) | 87.9 | 49.3 | 134.7 | 50.9 | 1.09-1.71 |
+| solid (2,3,6) | 96.2 (+9.4%) | 51.3 (+4.1%) | 135.1 (+0.3%) | 55.1 (+8.3%) | 1.14-1.53 |
+
+Games 4-6 ran on battery (unplugged 16:02-16:36); their numbers match the AC games, so they are kept.
+Verdict: solid ADOPT (nothing worse, forest +9.4% avg). Visually lossless by design (only enclosed leaves become opaque); in-game
+visual check at the fix6 install before it stays on. The earlier 1% low loss was background CPU load in games 3-6 of the first A/B.
