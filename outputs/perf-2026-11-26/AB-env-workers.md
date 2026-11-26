@@ -12,12 +12,12 @@ Same protocol as AB-map-leaf.md (RD 8, 1080p, forest + village, cooled 240 s, in
 - nocull: REJECT. No avg gain, +2.8% RAM; village low +8.4% is inside the noise range of g0 (46-54).
 - vis: REJECT. Forest 1% low -12.4%, no avg gain. The game log did not confirm the visibility buffer was active.
 
-## Mesh workers (abw, 18:19-19:10, w3 n=3, w4/w5 n=2 at time of writing)
+## Mesh workers (abw, 18:19-19:10, n=3 each)
 | arm | forest avg | forest 1% low | village avg | village 1% low | footprint MB |
 |---|---|---|---|---|---|
 | w3 | 88.0 | 51.4 | 134.1 | 51.1 | 1142 |
-| w4 | 88.0 (0.0%) | 52.9 (+3.0%) | 134.3 (+0.1%) | 50.2 (-1.8%) | 1144 |
-| w5 | 87.5 (-0.5%) | 47.0 (-8.5%) | 132.0 (-1.6%) | 48.2 (-5.8%) | 1187 (+3.9%) |
+| w4 | 87.8 (-0.2%) | 51.8 (+0.8%) | 133.8 (-0.3%) | 51.9 (+1.7%) | 1138 |
+| w5 | 87.6 (-0.5%) | 48.7 (-5.3%) | 132.3 (-1.4%) | 47.1 (-7.7%) | 1184 (+3.7%) |
 
 - No worker count beats w3 by the 2% rule. Keep the current setting.
 - forest.load_ms is slow (~19 s) in the first game of every A/B session regardless of arm; not attributed to any arm.
