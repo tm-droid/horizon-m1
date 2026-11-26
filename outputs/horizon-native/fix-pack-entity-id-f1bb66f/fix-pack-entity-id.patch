@@ -1,0 +1,31 @@
+From 9fef44245157df88d2d5a02c2955fcd04170b48b Mon Sep 17 00:00:00 2001
+From: tm-droid <155957055+tm-droid@users.noreply.github.com>
+Date: Wed, 25 Nov 2026 19:26:30 +0800
+Subject: [PATCH] fix-pack-entity-id
+
+---
+ crates/horizon-client/src/game.rs | 6 ++++++
+ 1 file changed, 6 insertions(+)
+
+diff --git a/crates/horizon-client/src/game.rs b/crates/horizon-client/src/game.rs
+index 6ce6a66..d2c27ef 100644
+--- a/crates/horizon-client/src/game.rs
++++ b/crates/horizon-client/src/game.rs
+@@ -8527,8 +8527,14 @@ impl Game<'_> {
+         // summoned outside the End (the server's AddEntity) is shown too.
+         if !title {
+             let dragon = entities.len();
++            // The dragon draws after the stage spans `entity_geometry` ends on (`DESTROY`), so
++            // it needs its own span or a pack's crack program draws its body.
++            self.mark_entity(entities.len(), "minecraft:ender_dragon");
+             self.dragon_geometry(camera, alpha, &mut entities, &mut additive);
++            self.mark_entity(entities.len(), "minecraft:dragon_fireball");
+             self.dragon_fireball_geometry(camera, alpha, &mut entities);
++            // What follows (End crystals, outlines) kept the `DESTROY` span before.
++            self.mark_stage(entities.len(), "DESTROY");
+             self.lit_entity(dragon..entities.len());
+         }
+         pr.lap("pr_dragon_bolts");
+-- 
+2.54.0 (Apple Git-157)
+

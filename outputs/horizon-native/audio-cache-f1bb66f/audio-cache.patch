@@ -1,0 +1,25 @@
+From dbc8289d6355c044baf094544920acd3fe744882 Mon Sep 17 00:00:00 2001
+From: tm-droid <155957055+tm-droid@users.noreply.github.com>
+Date: Wed, 25 Nov 2026 19:24:39 +0800
+Subject: [PATCH] audio-cache
+
+---
+ crates/horizon-client-render/src/audio.rs | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/crates/horizon-client-render/src/audio.rs b/crates/horizon-client-render/src/audio.rs
+index 2a9f0ce..496c330 100644
+--- a/crates/horizon-client-render/src/audio.rs
++++ b/crates/horizon-client-render/src/audio.rs
+@@ -458,7 +458,7 @@ struct SoundCache {
+     bytes: usize,
+     clock: u64,
+ }
+-const CACHE_BYTES: usize = 64 << 20;
++const CACHE_BYTES: usize = 24 << 20;
+ impl SoundCache {
+     fn get(&mut self, key: &str) -> Option<Samples> {
+         self.clock += 1;
+-- 
+2.54.0 (Apple Git-157)
+

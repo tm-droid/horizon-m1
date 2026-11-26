@@ -1,0 +1,110 @@
+From 13f8fab45bc8208f0dd3e3e88d1e648de8daf492 Mon Sep 17 00:00:00 2001
+From: tm-droid <155957055+tm-droid@users.noreply.github.com>
+Date: Wed, 25 Nov 2026 19:24:59 +0800
+Subject: [PATCH] fullbright-shaderpack
+
+---
+ crates/horizon-client-render/src/gfx.rs               |  5 ++++-
+ crates/horizon-client-render/src/gfx/pack_atlas.rs    |  2 +-
+ crates/horizon-client-render/src/gfx/pack_entities.rs |  2 +-
+ crates/horizon-client-render/src/gfx/pack_uniforms.rs | 11 ++++++++++-
+ crates/horizon-shaders/src/translate/mod.rs           |  5 +++++
+ 5 files changed, 21 insertions(+), 4 deletions(-)
+
+diff --git a/crates/horizon-client-render/src/gfx.rs b/crates/horizon-client-render/src/gfx.rs
+index 937088d..8362df2 100644
+--- a/crates/horizon-client-render/src/gfx.rs
++++ b/crates/horizon-client-render/src/gfx.rs
+@@ -11833,7 +11833,10 @@ impl Renderer {
+                 depth,
+                 &view_target,
+                 frame,
+-                &frame.pack,
++                &pack_uniforms::PackInputs {
++                    fullbright: self.fullbright,
++                    ..frame.pack
++                },
+                 size,
+                 [self.config.width, self.config.height],
+                 pages,
+diff --git a/crates/horizon-client-render/src/gfx/pack_atlas.rs b/crates/horizon-client-render/src/gfx/pack_atlas.rs
+index d54aa49..365f489 100644
+--- a/crates/horizon-client-render/src/gfx/pack_atlas.rs
++++ b/crates/horizon-client-render/src/gfx/pack_atlas.rs
+@@ -835,7 +835,7 @@ impl PackAtlas {
+              hz_uv_scale = hz_origin.w > 0.0 ? uintBitsToFloat(floatBitsToUint(hz_origin.w) & 0xff800000u) : fract(abs(hz_origin.w));\n    \
+              hz_mid = vec2(0.5);\n    \
+              hz_MultiTexCoord0 = vec4((hz_cell + clamp(vec2(hz_v_uv) * hz_uv_scale, 0.0, 1.0)) * hz_scale, 0.0, 1.0);\n    \
+-             hz_MultiTexCoord1 = vec4(float(hz_v_light.y), float(hz_v_light.x), 0.0, 1.0);\n    \
++             hz_MultiTexCoord1 = vec4(max(float(hz_v_light.y), 240.0 * hz_fullbright), float(hz_v_light.x), 0.0, 1.0);\n    \
+              hz_MultiTexCoord2 = hz_MultiTexCoord1;\n    \
+              hz_Color = vec4(hz_v_color.rgb, {color_a});\n    \
+              hz_Normal = vec3(0.0, 1.0, 0.0);\n    \
+diff --git a/crates/horizon-client-render/src/gfx/pack_entities.rs b/crates/horizon-client-render/src/gfx/pack_entities.rs
+index 0859958..077e4f2 100644
+--- a/crates/horizon-client-render/src/gfx/pack_entities.rs
++++ b/crates/horizon-client-render/src/gfx/pack_entities.rs
+@@ -84,7 +84,7 @@ pub fn inputs() -> horizon_shaders::GbuffersInputs {
+          }}\n    \
+          hz_Vertex = vec4(hz_v_pos, 1.0);\n    \
+          hz_MultiTexCoord0 = vec4(hz_v_uv, 0.0, 1.0);\n    \
+-         hz_MultiTexCoord1 = vec4(float(hz_v_light.y), float(hz_v_light.x), 0.0, 1.0);\n    \
++         hz_MultiTexCoord1 = vec4(max(float(hz_v_light.y), 240.0 * hz_fullbright), float(hz_v_light.x), 0.0, 1.0);\n    \
+          hz_MultiTexCoord2 = hz_MultiTexCoord1;\n    \
+          hz_Color = hz_v_color;\n",
+         p0 = corner(0, "pos"),
+diff --git a/crates/horizon-client-render/src/gfx/pack_uniforms.rs b/crates/horizon-client-render/src/gfx/pack_uniforms.rs
+index 1c84f91..96eadad 100644
+--- a/crates/horizon-client-render/src/gfx/pack_uniforms.rs
++++ b/crates/horizon-client-render/src/gfx/pack_uniforms.rs
+@@ -48,6 +48,9 @@ pub struct PackInputs {
+     pub hide_gui: bool,
+     /// The brightness option, 0..1.
+     pub brightness: f32,
++    /// Horizon Extras' fullbright: terrain and entity block light reads 240 in gbuffers
++    /// programs (`hz_fullbright`) and `nightVision` is at least 1.
++    pub fullbright: bool,
+     /// The biome at the camera (3.4): registry id, `CAT_*`, `PPT_*`, temperature, downfall.
+     pub biome: i32,
+     pub biome_category: i32,
+@@ -357,6 +360,7 @@ pub const NAMES: &[&str] = &[
+     "logicalHeightLimit",
+     "hasSkylight",
+     "hasCeiling",
++    "hz_fullbright",
+     "cloudTime",
+     // Horizon's own: Horizon Extras' dynamic lights (`dynamic_light.rs`), nearest first: how
+     // many, and each one's camera-relative position and light level (zeros past the count).
+@@ -993,7 +997,12 @@ impl FrameUniforms {
+                 "entityColor" => Value::f(&[0.0; 4]),
+                 "isEyeInWater" => Value::i(&[inputs.eye_in]),
+                 "blindness" => Value::f(&[inputs.blindness]),
+-                "nightVision" => Value::f(&[frame.night_vision]),
++                "nightVision" => Value::f(&[if inputs.fullbright {
++                    frame.night_vision.max(1.0)
++                } else {
++                    frame.night_vision
++                }]),
++                "hz_fullbright" => Value::f(&[f32::from(inputs.fullbright)]),
+                 "darknessFactor" => Value::f(&[frame.darkness.0]),
+                 "darknessLightFactor" => Value::f(&[frame.darkness.1]),
+                 "screenBrightness" => Value::f(&[inputs.brightness]),
+diff --git a/crates/horizon-shaders/src/translate/mod.rs b/crates/horizon-shaders/src/translate/mod.rs
+index 1ebc247..b875569 100644
+--- a/crates/horizon-shaders/src/translate/mod.rs
++++ b/crates/horizon-shaders/src/translate/mod.rs
+@@ -390,6 +390,11 @@ fn translate(
+             }
+         }
+     }
++    // The game's own vertex prelude may read `hz_fullbright` (Horizon Extras' fullbright, forced
++    // block light): it joins the block whether or not the pack declares it.
++    if gbuffers.is_some_and(|g| g.body.contains("hz_fullbright")) {
++        uniforms.insert("hz_fullbright".to_owned(), "float".to_owned());
++    }
+     // A game-given attribute may read the previous frame's matrices (`at_velocity`): they join
+     // the block when the pack declares that attribute, whether or not it declares them.
+     if let Some(inputs) = gbuffers {
+-- 
+2.54.0 (Apple Git-157)
+

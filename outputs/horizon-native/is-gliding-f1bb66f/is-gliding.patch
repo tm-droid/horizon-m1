@@ -1,0 +1,33 @@
+From 3b8b28db337a1593e07369fde435f30b0bc68805 Mon Sep 17 00:00:00 2001
+From: tm-droid <155957055+tm-droid@users.noreply.github.com>
+Date: Wed, 25 Nov 2026 19:24:50 +0800
+Subject: [PATCH] is-gliding
+
+---
+ crates/horizon-client/src/mobs/cem_anim.rs | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/crates/horizon-client/src/mobs/cem_anim.rs b/crates/horizon-client/src/mobs/cem_anim.rs
+index ddbb2bc..8db8b57 100644
+--- a/crates/horizon-client/src/mobs/cem_anim.rs
++++ b/crates/horizon-client/src/mobs/cem_anim.rs
+@@ -70,6 +70,7 @@ params! {
+     "is_holding_item_left" => HoldingLeft, "is_paused" => Paused, "is_hovered" => Hovered,
+     "is_player_first_person" => FirstPerson, "is_player_third_person" => ThirdPerson,
+     "is_player_third_person_reversed" => ThirdPersonReversed,
++    "is_gliding" => Gliding,
+ }
+ 
+ /// What every entity of a frame shares, set once per frame by the game.
+@@ -695,6 +696,8 @@ fn params(m: &Mob, s: &State, frame: &Frame, rule_index: f32, slots: &mut [f32])
+             }),
+             Tamed => flag(m.extra.tame),
+             Sprinting => flag(m.extra.sprinting),
++            // `LivingEntity.isFallFlying`: elytra gliding (FA reads it as `is_gliding`).
++            Gliding => flag(m.extra.fall_flying),
+             Sneaking => flag(m.extra.crouching),
+             // A player's `isBlocking`: the item in use blocks attacks.
+             Blocking => flag(m.extra.use_animation == UseAnimation::Block),
+-- 
+2.54.0 (Apple Git-157)
+

@@ -1,0 +1,25 @@
+From ece5a26213646328aafd7fba045b2f2fc49ae87b Mon Sep 17 00:00:00 2001
+From: tm-droid <155957055+tm-droid@users.noreply.github.com>
+Date: Wed, 25 Nov 2026 19:25:08 +0800
+Subject: [PATCH] fullbright-inputs
+
+---
+ crates/horizon-client/src/game/interface/shader_packs.rs | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/crates/horizon-client/src/game/interface/shader_packs.rs b/crates/horizon-client/src/game/interface/shader_packs.rs
+index f0d88ba..6e265b2 100644
+--- a/crates/horizon-client/src/game/interface/shader_packs.rs
++++ b/crates/horizon-client/src/game/interface/shader_packs.rs
+@@ -602,6 +602,8 @@ impl Game<'_> {
+             blindness: f32::from(u8::from(self.potions.effects.get("blindness").is_some())),
+             eye_light: [i32::from(light & 15), i32::from(light >> 4)],
+             hide_gui: self.ui.hide_gui,
++            // Set per frame by the renderer from Horizon Extras' fullbright (gfx.rs, post.run).
++            fullbright: false,
+             brightness: self.settings.gamma,
+             biome: info.map_or(-1, |b| {
+                 let names = world_biomes!(self).list.iter().map(|b| b.name.as_str());
+-- 
+2.54.0 (Apple Git-157)
+

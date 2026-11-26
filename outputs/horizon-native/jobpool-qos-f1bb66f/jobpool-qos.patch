@@ -1,0 +1,78 @@
+From 08999e894b7bcf4307d75e25f4ed44c9966934b6 Mon Sep 17 00:00:00 2001
+From: tm-droid <155957055+tm-droid@users.noreply.github.com>
+Date: Wed, 25 Nov 2026 19:24:37 +0800
+Subject: [PATCH] jobpool-qos
+
+---
+ crates/horizon-client/src/lan/chunks.rs |  1 +
+ crates/horizon-threads/src/jobs.rs      |  2 +-
+ crates/horizon-threads/src/lib.rs       | 28 +++++++++++++++++++++++++
+ 3 files changed, 30 insertions(+), 1 deletion(-)
+
+diff --git a/crates/horizon-client/src/lan/chunks.rs b/crates/horizon-client/src/lan/chunks.rs
+index 61eee87..e2c88d8 100644
+--- a/crates/horizon-client/src/lan/chunks.rs
++++ b/crates/horizon-client/src/lan/chunks.rs
+@@ -844,6 +844,7 @@ fn warm_pool() -> Option<&'static WarmPool> {
+                 std::thread::Builder::new()
+                     .name(format!("horizon-chunk-encode-{i}"))
+                     .spawn(move || {
++                        horizon_threads::pool_helper_current();
+                         let mut done = 0;
+                         let mut release_seen = horizon_threads::release_seen();
+                         loop {
+diff --git a/crates/horizon-threads/src/jobs.rs b/crates/horizon-threads/src/jobs.rs
+index 4ddd7f9..f346d68 100644
+--- a/crates/horizon-threads/src/jobs.rs
++++ b/crates/horizon-threads/src/jobs.rs
+@@ -230,7 +230,7 @@ impl Pool {
+             horizon_guest_stack::builder()
+                 .name(format!("{name}-{i}"))
+                 .spawn(move || {
+-                    crate::behind_server();
++                    crate::pool_helper_current();
+                     work(&worker, i);
+                 })
+                 .map(|_| ())
+diff --git a/crates/horizon-threads/src/lib.rs b/crates/horizon-threads/src/lib.rs
+index 8fa164e..3c81e67 100644
+--- a/crates/horizon-threads/src/lib.rs
++++ b/crates/horizon-threads/src/lib.rs
+@@ -430,6 +430,34 @@ fn idle_sched_param() -> libc::sched_param {
+     param
+ }
+ 
++/// Called by a general job-pool worker and by a LAN chunk-encode thread as it
++/// starts: the other bulk helpers (meshing, lighting, chunk encoding) that the
++/// render thread must never wait behind. Like `behind_server` it only acts after
++/// `put_helpers_behind`. On Linux and Android that is `behind_server`. On macOS
++/// `behind` does nothing, and a thread started from the render thread inherits its
++/// user-interactive quality of service, so the helpers competed with it for the
++/// four performance cores. They now drop to user-initiated at the lowest relative
++/// priority: below the render, server and remote-chunk threads, above the default
++/// and utility classes, and still free to use performance cores (utility would
++/// steer them to the efficiency cores and slow chunk loading). Windows is unchanged.
++/// Whether the OS took it.
++pub fn pool_helper_current() -> bool {
++    HELPERS_BEHIND.load(Ordering::Relaxed) && pool_helper()
++}
++
++#[cfg(target_vendor = "apple")]
++fn pool_helper() -> bool {
++    // SAFETY: sets the calling thread's own QoS class; no pointers.
++    unsafe {
++        libc::pthread_set_qos_class_self_np(libc::qos_class_t::QOS_CLASS_USER_INITIATED, -15) == 0
++    }
++}
++
++#[cfg(not(target_vendor = "apple"))]
++fn pool_helper() -> bool {
++    behind()
++}
++
+ #[cfg(any(target_os = "linux", target_os = "android"))]
+ fn behind() -> bool {
+     // SAFETY: these read and set the calling thread's own nice value or
+-- 
+2.54.0 (Apple Git-157)
+
