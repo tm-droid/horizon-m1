@@ -5,7 +5,7 @@ caveCulling:true
 entityCulling:off
 entityCullingPrecheck:64
 particleCulling:off
-leafCulling:off
+leafCulling:solid
 blockEntityCacheShulkerBoxes:false
 blockEntityCacheSigns:true
 blockEntityCacheDecoratedPots:false
