@@ -14,6 +14,11 @@ Map-render samples (`sample` at 75 s, frames in the map mod's render): 2-3 with 
 
 Verdict (rule: median of >= 3, >= 2% gain, nothing > 2% worse):
 - mapoff: ADOPT. +2.2/+2.5% avg, forest 1% low +13.5%, village 1% low -1.9% (inside the 2% limit). The map mod is replaced by horizon-waypoints anyway.
-- solid: REJECT as is. Forest avg +11.7%, but 1% lows -20% / -24% in both scenes: more stutter. Suspect: leaf face culling makes chunk meshing slower, so mesh rebuilds hitch during flight. Investigate before retrying.
-- hidden: REJECT. Same 1% low loss (-17% / -3.5%), and it changes the look (needs a visual OK).
+- solid / hidden: INCONCLUSIVE (first verdict "reject" withdrawn). Per-run data: the 1% low loss is only in games 3-6
+  (solid forest lows 31.3 / 34.8, cpu_p50 2.2-2.7 ms vs base 1.1-1.6), which ran while another agent was editing and dry-running
+  builds. In the clean late games, solid #11 forest 96.0 avg / 53.8 low, cpu_p50 1.12 ms; hidden #12 101.7 / 54.4: the best lows of
+  any arm. A code audit found no leaf-culling path that could cause render-thread spikes (meshing is on workers; no extra remesh).
+  One code-level cost: on Metal, mixed opaque+cutout sections get two draw passes (more CPU draw records per frame).
+  Clean re-run queued: base vs solid, AB BA AB, n=3, nothing else running (abs.log).
+- hidden also changes the look: needs a visual OK even if it wins.
 - forest load_ms is noisy (base 5.9-26.4 s); no claim from it.
