@@ -1,0 +1,257 @@
+diff --git a/crates/horizon-client/src/game/packs.rs b/crates/horizon-client/src/game/packs.rs
+--- a/crates/horizon-client/src/game/packs.rs
++++ b/crates/horizon-client/src/game/packs.rs
+@@ -51,16 +51,22 @@
+     open_folder(Path::new(uri));
+ }
+ /// The resource root to load from, given the vanilla root, the selection and
+-/// a server's packs, which go on top (`Pack.Position.TOP`, fixed).
++/// a server's packs, which go on top (`Pack.Position.TOP`, fixed). The flag
++/// says whether any of those packs may replace leaf models, which decides
++/// whether leaf culling stays on.
+ pub fn startup_root(
+     vanilla: &Path,
+     selected: &[String],
+     server: &[Pack],
+-) -> std::io::Result<PathBuf> {
++) -> std::io::Result<(PathBuf, bool)> {
+     let all = packs::discover(vanilla, &packs_dir());
+     let mut enabled = packs::enabled(&all, selected);
+     enabled.extend_from_slice(server);
+-    packs::resource_root(vanilla, &enabled, &cache_dir())
++    let replaces_leaves = packs::replaces_leaf_models(&enabled);
++    Ok((
++        packs::resource_root(vanilla, &enabled, &cache_dir())?,
++        replaces_leaves,
++    ))
+ }
+ fn info(p: &Pack) -> PackInfo {
+     let built_in = !p.id.starts_with("file/");
+@@ -327,6 +333,7 @@
+     pub(super) fn apply_staged_pack(&mut self, staged: StagedPack) -> horizon_client::Result<()> {
+         let StagedPack {
+             root,
++            leaf_models_replaced,
+             gui,
+             pack,
+             textures,
+@@ -449,8 +456,9 @@
+         self.refresh_remote_language();
+         self.audio.reload_with(&root, sounds);
+         self.clear_lod();
+-        // A pack that may replace leaf models falls back to `Off` before the
++        // A pack that replaces leaf models falls back to `Off` before the
+         // reload marks every section dirty.
++        horizon_client::packs::set_leaf_models_replaced(leaf_models_replaced);
+         self.streaming.leaf_culling = self.effective_leaf_culling();
+         let context = self.worker_context();
+         self.streaming.reload_resources(&mut self.world, context);
+@@ -496,7 +504,7 @@
+     japanese: bool,
+     progress: &super::Progress,
+ ) -> horizon_client::Result<StagedPack> {
+-    let root = startup_root(vanilla_root, selected, server)?;
++    let (root, leaf_models_replaced) = startup_root(vanilla_root, selected, server)?;
+     let root = super::mods::content_root(&root, mods_enabled, dev_mods);
+     progress.set(1);
+     // The world's models and sprites and the GUI atlas read the same root and nothing of
+@@ -552,6 +560,7 @@
+     progress.set(3);
+     Ok(StagedPack {
+         root,
++        leaf_models_replaced,
+         gui,
+         pack,
+         textures,
+@@ -567,6 +576,8 @@
+ /// it on the render thread).
+ pub(super) struct StagedPack {
+     pub root: PathBuf,
++    /// Whether a pack in it may replace leaf models (leaf culling stays off).
++    pub leaf_models_replaced: bool,
+     pub gui: UiResources,
+     pub pack: PackResources,
+     pub textures: PreparedTextures,
+diff --git a/crates/horizon-client/src/game/startup_menu.rs b/crates/horizon-client/src/game/startup_menu.rs
+--- a/crates/horizon-client/src/game/startup_menu.rs
++++ b/crates/horizon-client/src/game/startup_menu.rs
+@@ -366,11 +366,13 @@
+         .name("resource-loader".into())
+         .spawn(move || {
+             let mut pack_error = None;
+-            let root = packs::startup_root(&vanilla_root, &settings.resource_packs, &[])
+-                .unwrap_or_else(|error| {
+-                    pack_error = Some(error.to_string());
+-                    vanilla_root.clone()
+-                });
++            let (root, leaf_models_replaced) =
++                packs::startup_root(&vanilla_root, &settings.resource_packs, &[])
++                    .unwrap_or_else(|error| {
++                        pack_error = Some(error.to_string());
++                        (vanilla_root.clone(), false)
++                    });
++            horizon_client::packs::set_leaf_models_replaced(leaf_models_replaced);
+             let root = mods::content_root(&root, &settings.mods.enabled, &dev_mods);
+             let result = load_resources(
+                 root,
+diff --git a/crates/horizon-client/src/game.rs b/crates/horizon-client/src/game.rs
+--- a/crates/horizon-client/src/game.rs
++++ b/crates/horizon-client/src/game.rs
+@@ -21130,12 +21130,16 @@
+         return run_loading(options, early_settings, vanilla_root, None, started);
+     }
+     let mut pack_error = None;
+-    options.resources = packs::startup_root(&vanilla_root, &early_settings.resource_packs, &[])
+-        .unwrap_or_else(|e| {
+-            log::warn!("Horizon: resource packs not applied: {e}");
+-            pack_error = Some(e.to_string());
+-            vanilla_root.clone()
+-        });
++    let (resources, leaf_models_replaced) =
++        packs::startup_root(&vanilla_root, &early_settings.resource_packs, &[]).unwrap_or_else(
++            |e| {
++                log::warn!("Horizon: resource packs not applied: {e}");
++                pack_error = Some(e.to_string());
++                (vanilla_root.clone(), false)
++            },
++        );
++    horizon_client::packs::set_leaf_models_replaced(leaf_models_replaced);
++    options.resources = resources;
+     options.resources = mods::content_root(
+         &options.resources,
+         &early_settings.mods.enabled,
+diff --git a/crates/horizon-client-render/src/graphics.rs b/crates/horizon-client-render/src/graphics.rs
+--- a/crates/horizon-client-render/src/graphics.rs
++++ b/crates/horizon-client-render/src/graphics.rs
+@@ -635,10 +635,22 @@
+             .chain(server_packs)
+             .all(|id| id == "vanilla")
+     }
+-    /// The leaf culling the mesher may apply. A pack that can replace leaf
++    /// The leaf culling the mesher may apply. A pack that replaces leaf
+     /// models falls back to `Off`, which draws exactly vanilla's leaves.
+     pub fn leaf_culling_effective(&self, resource_packs: &[String]) -> LeafCullingMode {
+-        if self.vanilla_models(resource_packs) {
++        self.leaf_culling_given(
++            self.vanilla_models(resource_packs),
++            crate::packs::leaf_models_replaced(),
++        )
++    }
++    /// `leaf_culling` unless a non-vanilla pack replaces leaf models. Texture,
++    /// colour and connected-texture packs leave leaf geometry as vanilla's.
++    pub fn leaf_culling_given(
++        &self,
++        vanilla_models: bool,
++        leaf_models_replaced: bool,
++    ) -> LeafCullingMode {
++        if vanilla_models || !leaf_models_replaced {
+             self.leaf_culling
+         } else {
+             LeafCullingMode::Off
+@@ -650,11 +662,10 @@
+         resource_packs: impl IntoIterator<Item = &'a str>,
+         server_packs: impl IntoIterator<Item = &'a str>,
+     ) -> LeafCullingMode {
+-        if self.vanilla_models_with_server_packs(resource_packs, server_packs) {
+-            self.leaf_culling
+-        } else {
+-            LeafCullingMode::Off
+-        }
++        self.leaf_culling_given(
++            self.vanilla_models_with_server_packs(resource_packs, server_packs),
++            crate::packs::leaf_models_replaced(),
++        )
+     }
+ }
+ #[derive(Clone, Debug, PartialEq)]
+@@ -1355,6 +1366,34 @@
+             LeafCullingMode::Off
+         );
+         assert_eq!(g.leaf_culling_effective(&[]), LeafCullingMode::Hollow);
++    }
++
++    #[test]
++    fn packs_that_keep_leaf_models_keep_leaf_culling() {
++        let g = Graphics {
++            leaf_culling: LeafCullingMode::Hollow,
++            ..Graphics::default()
++        };
++        assert_eq!(g.leaf_culling_given(false, false), LeafCullingMode::Hollow);
++        assert_eq!(g.leaf_culling_given(false, true), LeafCullingMode::Off);
++        assert_eq!(g.leaf_culling_given(true, true), LeafCullingMode::Hollow);
++        // Not measured yet: the conservative answer.
++        assert!(crate::packs::leaf_models_replaced());
++    }
++
++    #[test]
++    fn leaf_model_files_are_told_from_texture_files() {
++        use crate::packs::is_leaf_model_file as leaf;
++        assert!(leaf("assets/minecraft/models/block/oak_leaves.json"));
++        assert!(leaf("assets/minecraft/models/block/azalea_leaves.json"));
++        assert!(leaf("assets/minecraft/models/block/leaves.json"));
++        assert!(leaf("assets/minecraft/blockstates/pale_oak_leaves.json"));
++        assert!(leaf("assets/minecraft/models/block/cube_all.json"));
++        assert!(!leaf("assets/minecraft/models/block/stone.json"));
++        assert!(!leaf("assets/minecraft/models/item/oak_leaves.json"));
++        assert!(!leaf("assets/minecraft/textures/block/oak_leaves.png"));
++        assert!(!leaf("assets/minecraft/optifine/colormap/oak_leaves.png"));
++        assert!(!leaf("assets/minecraft/optifine/ctm/leaves/leaves.properties"));
+     }
+ 
+     #[test]
+diff --git a/crates/horizon-client-render/src/packs.rs b/crates/horizon-client-render/src/packs.rs
+--- a/crates/horizon-client-render/src/packs.rs
++++ b/crates/horizon-client-render/src/packs.rs
+@@ -12,7 +12,52 @@
+     collections::{BTreeMap, BTreeSet},
+     fs, io,
+     path::{Path, PathBuf},
++    sync::atomic::{AtomicBool, Ordering},
+ };
++
++/// Whether the applied packs may replace leaf models. Starts `true` (unknown:
++/// culling stays off) until a pack load measures it; see [`replaces_leaf_models`].
++static LEAF_MODELS_REPLACED: AtomicBool = AtomicBool::new(true);
++/// The applied packs' [`replaces_leaf_models`] answer, set when they load.
++pub fn leaf_models_replaced() -> bool {
++    LEAF_MODELS_REPLACED.load(Ordering::Relaxed)
++}
++pub fn set_leaf_models_replaced(replaced: bool) {
++    LEAF_MODELS_REPLACED.store(replaced, Ordering::Relaxed);
++}
++/// Whether a pack file changes how leaves are shaped: a block model or
++/// blockstate with `leaves` in its name, or a parent every leaf model inherits
++/// (`block/cube_all`, `block/cube`, `block/block`). Textures, colormaps and
++/// connected-texture rules leave the geometry alone.
++pub(crate) fn is_leaf_model_file(name: &str) -> bool {
++    let Some((_, path)) = name
++        .strip_prefix("assets/")
++        .and_then(|rest| rest.split_once('/'))
++    else {
++        return false;
++    };
++    let Some(path) = path.strip_suffix(".json") else {
++        return false;
++    };
++    if let Some(stem) = path.strip_prefix("blockstates/") {
++        return stem.contains("leaves");
++    }
++    path.strip_prefix("models/block/").is_some_and(|stem| {
++        stem.contains("leaves") || matches!(stem, "cube_all" | "cube" | "block")
++    })
++}
++/// Whether any of `packs` (server packs included) may replace a leaf model,
++/// by the files they provide and the vanilla files their filters hide. A pack
++/// that cannot be read counts as replacing. Reads file names only, so call it
++/// once per pack load, not per frame.
++pub fn replaces_leaf_models(packs: &[Pack]) -> bool {
++    packs.iter().any(|p| {
++        p.filter.iter().any(|f| {
++            f.blocks("assets/minecraft/models/block/oak_leaves.json")
++                || f.blocks("assets/minecraft/blockstates/oak_leaves.json")
++        }) || pack_files(p).map_or(true, |files| files.keys().any(|n| is_leaf_model_file(n)))
++    })
++}
+ 
+ /// SharedConstants resource pack format of 26.3 (major, minor).
+ pub const RESOURCE_FORMAT: (i64, i64) = horizon_core::version::RESOURCE_PACK_FORMAT;
