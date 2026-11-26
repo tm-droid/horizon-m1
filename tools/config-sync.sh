@@ -9,7 +9,7 @@ GAME="$HOME/Library/Application Support/horizon"
 LAUNCHER="$HOME/Library/Application Support/horizon-launcher"
 DEST="$REPO/config"
 
-FILES_GAME="horizon-graphics.txt options.txt horizon-mods.txt horizon-player.txt"
+FILES_GAME="horizon-graphics.txt options.txt horizon-mods.txt horizon-player.txt horizon-extras.txt"
 FILES_LAUNCHER="settings.json instances.json"
 
 case "${1:-}" in

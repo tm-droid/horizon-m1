@@ -1,0 +1,2 @@
+mouseTweaks:true
+autoReconnect:true
