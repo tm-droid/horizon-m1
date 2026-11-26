@@ -46,6 +46,7 @@ MODS = [
     ("dynamic_fps_for_rust", "Lyvt-Dev__dynamic-fps-for-rust/mixins/dynamic_fps_for_rust", "Lyvt-Dev/dynamic-fps-for-rust"),
     ("crosshair_indicator", "CayMac97__crosshair-indicator/mixins/crosshair_indicator", "CayMac97/crosshair-indicator"),
     ("dynamiclights", "DeportedToHell__MCRE-Mods/dynamiclights/mixins/dynamiclights", "DeportedToHell/MCRE-Mods"),
+    ("waypoints", "Nirokx__horizon-waypoints/mixins/waypoints", "Nirokx/horizon-waypoints@40c5644"),
     ("cem_alias", None, "local: outputs/horizon-native/cem-alias-fdc87ae"),
 ]
 
