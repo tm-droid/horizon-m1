@@ -1,0 +1,182 @@
+diff --git a/client.rs b/client.rs
+index 1468cf7..760131c 100644
+--- a/client.rs
++++ b/client.rs
+@@ -2595,7 +2595,10 @@ pub(super) fn frame(game: &mut Game<'_>, elapsed: Duration) {
+         }
+     }
+     let mut current_view = None;
+-    if let Some(renderer) = game.renderer.as_ref() {
++    // A disabled minimap is never drawn (hud() checks `enabled`), so do not
++    // ask the worker to rasterise it. The world map (large) always renders.
++    let wanted = large || settings.enabled;
++    if let Some(renderer) = game.renderer.as_ref().filter(|_| wanted) {
+         let viewport = HudBatch::new([renderer.config.width, renderer.config.height]);
+         let rect = rectangle(viewport.width, viewport.height);
+         let (width, height, span) = if large {
+diff --git a/runtime.rs b/runtime.rs
+index caa1bb3..fac2cec 100644
+--- a/runtime.rs
++++ b/runtime.rs
+@@ -2287,8 +2287,30 @@ pub mod maps {
+             mpsc,
+         },
+         thread::{self, JoinHandle},
++        time::{Duration, Instant},
+     };
+ 
++    /// The minimap is re-rasterised on the CPU at most this often (~30 Hz).
++    /// Without it, a moving camera or every arriving chunk re-renders the
++    /// whole image once per game frame.
++    const MINIMAP_INTERVAL: Duration = Duration::from_millis(33);
++
++    /// Map rendering is background work: let macOS keep it off the cores the
++    /// render and mesh threads need.
++    fn background_qos() {
++        #[cfg(target_os = "macos")]
++        {
++            unsafe extern "C" {
++                fn pthread_set_qos_class_self_np(qos_class: u32, relative_priority: i32) -> i32;
++            }
++            const QOS_CLASS_UTILITY: u32 = 0x11;
++            // SAFETY: plain libSystem call on the current thread; failure is harmless.
++            unsafe {
++                pthread_set_qos_class_self_np(QOS_CLASS_UTILITY, 0);
++            }
++        }
++    }
++
+     #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+     pub enum Layer {
+         Surface,
+@@ -3156,6 +3178,7 @@ pub mod maps {
+                     .collect(),
+             }
+         }
++        #[cfg_attr(not(test), allow(dead_code))] // render() uses lod_column; tests pin the semantics.
+         fn lod_pixel(&self, dimension: Dimension, layer: Layer, block: [i32; 2]) -> Option<&[u8]> {
+             if layer != Layer::Surface || self.lod_tiles.is_empty() {
+                 return None;
+@@ -3177,6 +3200,32 @@ pub mod maps {
+             }
+             None
+         }
++        /// The LOD tiles `lod_pixel` would probe for any block of `chunk`, finest
++        /// first. Every level is at least 16 blocks and chunk-aligned, so the
++        /// keys are the same for all 256 blocks of the chunk.
++        fn lod_column(
++            &self,
++            dimension: Dimension,
++            layer: Layer,
++            chunk: (i32, i32),
++        ) -> Vec<(LodKey, &Tile)> {
++            if layer != Layer::Surface || self.lod_tiles.is_empty() {
++                return Vec::new();
++            }
++            (0..=22)
++                .filter_map(|level| {
++                    let size = 16_i64 << level;
++                    let key = LodKey {
++                        x: (i64::from(chunk.0) * 16).div_euclid(size) as i32,
++                        z: (i64::from(chunk.1) * 16).div_euclid(size) as i32,
++                        level,
++                    };
++                    self.lod_tiles
++                        .get(&(dimension, key))
++                        .map(|(_, tile)| (key, tile.as_ref()))
++                })
++                .collect()
++        }
+         fn gpu_atlas_fits(&self, view: &View) -> bool {
+             let region = view.atlas_region();
+             let fine = self
+@@ -3297,6 +3346,7 @@ pub mod maps {
+             let mut tile: Option<((i32, i32), Option<&Tile>)> = None;
+             let mut north: Option<((i32, i32), Option<&Tile>)> = None;
+             let mut west: Option<((i32, i32), Option<&Tile>)> = None;
++            let mut lod: Option<((i32, i32), Vec<(LodKey, &Tile)>)> = None;
+             for y in 0..height {
+                 let dz = (y as f64 + 0.5 - half_z) * step_z;
+                 let (tilt_x, tilt_z) = (dz * sin, dz * cos);
+@@ -3324,7 +3374,23 @@ pub mod maps {
+                     let i = (y * width + x) * 4;
+                     let local = (bz.rem_euclid(16) * 16 + bx.rem_euclid(16)) as usize;
+                     let Some(current) = current else {
+-                        if let Some(color) = self.lod_pixel(view.dimension, view.layer, [bx, bz]) {
++                        if lod.as_ref().is_none_or(|(key, _)| *key != chunk) {
++                            lod = Some((chunk, self.lod_column(view.dimension, view.layer, chunk)));
++                        }
++                        // Same result as `lod_pixel(.., [bx, bz])`, without its
++                        // up to 23 map lookups per pixel.
++                        let mut found = None;
++                        for (key, tile) in lod.as_ref().map_or(&[][..], |(_, c)| c.as_slice()) {
++                            let Some(cell) = key.cell([bx, bz]) else { break };
++                            let Some(pixel) = tile.pixels.get(cell * 4..cell * 4 + 4) else {
++                                break;
++                            };
++                            if pixel[3] != 0 {
++                                found = Some(pixel);
++                                break;
++                            }
++                        }
++                        if let Some(color) = found {
+                             pixels[i..i + 4].copy_from_slice(color);
+                             known += 1;
+                         }
+@@ -3456,13 +3522,35 @@ pub mod maps {
+             let worker = thread::Builder::new()
+                 .name("map-terrain".into())
+                 .spawn(move || {
++                    background_qos();
+                     let mut cache = Cache::default();
+                     let mut current = 0;
+                     let mut serial = 0;
+                     let mut atlas: Option<AtlasCache> = None;
+-                    while let Ok(first) = rx.recv() {
+-                        let mut jobs = vec![first];
+-                        jobs.extend(rx.try_iter().take(7));
++                    // A minimap render held back by MINIMAP_INTERVAL; the loop
++                    // wakes for it when the interval ends even if no job arrives.
++                    let mut deferred = false;
++                    let mut last_minimap: Option<Instant> = None;
++                    loop {
++                        let mut jobs = Vec::with_capacity(8);
++                        let wait = last_minimap
++                            .filter(|_| deferred)
++                            .map(|at| MINIMAP_INTERVAL.saturating_sub(at.elapsed()));
++                        match wait {
++                            Some(wait) => match rx.recv_timeout(wait) {
++                                Ok(job) => jobs.push(job),
++                                Err(mpsc::RecvTimeoutError::Timeout) => {}
++                                Err(mpsc::RecvTimeoutError::Disconnected) => break,
++                            },
++                            None => match rx.recv() {
++                                Ok(job) => jobs.push(job),
++                                Err(_) => break,
++                            },
++                        }
++                        jobs.extend(rx.try_iter().take(8 - jobs.len()));
++                        // Taken here so an early `continue` below never leaves it set
++                        // (that would spin on a zero timeout).
++                        let was_deferred = std::mem::take(&mut deferred);
+                         let mut changed = false;
+                         if current != active.load(Ordering::Acquire) {
+                             cache = Cache::default();
+@@ -3544,9 +3632,16 @@ pub mod maps {
+                             .unwrap_or_else(|e| e.into_inner())
+                             .as_ref()
+                             .is_some_and(|f: &Arc<Frame>| f.view == view);
+-                        if same && !changed {
++                        if same && !changed && !was_deferred {
+                             continue;
+                         }
++                        if !view.large {
++                            if last_minimap.is_some_and(|at| at.elapsed() < MINIMAP_INTERVAL) {
++                                deferred = true;
++                                continue;
++                            }
++                            last_minimap = Some(Instant::now());
++                        }
+                         serial += 1;
+                         let frame = if view.large && cache.gpu_atlas_fits(&view) {
+                             let key = (view.session, view.dimension, view.layer, cache.clock);

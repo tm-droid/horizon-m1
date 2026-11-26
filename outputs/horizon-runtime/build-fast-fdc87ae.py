@@ -110,6 +110,8 @@ def main():
     ap.add_argument("--tag", required=True)
     ap.add_argument("--per-mod", action="store_true", help="apply each mod alone first (diagnostics)")
     ap.add_argument("--profile", default="fast", help="cargo profile; 'm1' = release + thin LTO, cgu=1, no incremental")
+    ap.add_argument("--mod-patch", action="append", default=[], metavar="MOD=NAME",
+                    help="apply NATIVE/NAME-fdc87ae/NAME.patch to that mod's bundle (repeatable)")
     ap.add_argument("--rustflags", default=None, help="RUSTFLAGS for cargo, e.g. '-C target-cpu=apple-m1'")
     a = ap.parse_args()
     global STACK
@@ -145,6 +147,10 @@ def main():
         print(f"patch {n}: ok", flush=True)
     patched_digest = tree_digest(work)
     (work / ".horizon-revision").write_text(REVISION)
+    mod_patches = {}
+    for spec in a.mod_patch:
+        mid, name = spec.split("=", 1)
+        mod_patches.setdefault(mid, []).append(name)
     mods_ok, mods_fail, bundles = [], [], lab / "bundles"
     bundles.mkdir()
     if not a.no_mods:
@@ -155,6 +161,14 @@ def main():
             dst = bundles / mid
             shutil.copytree(src, dst)
             repin(dst / "horizon-mixin.toml", mid)
+            for name in mod_patches.get(mid, []):
+                # NATIVE/<name>-fdc87ae/<name>.patch, paths relative to the bundle dir
+                pp = NATIVE / f"{name}-fdc87ae" / f"{name}.patch"
+                r = subprocess.run(["git", "apply", "--verbose", str(pp)], cwd=dst, capture_output=True, text=True,
+                                   env={**clean_env(), "GIT_CEILING_DIRECTORIES": str(dst.parent)})
+                if r.returncode != 0 or "Skipped" in r.stderr:
+                    sys.exit(f"mod patch {name} did not apply to {mid}: {r.stderr[-400:]}")
+                print(f"mod patch {name} -> {mid}: ok", flush=True)
             if not a.per_mod:
                 mods_ok.append(mid); continue
             one = lab / "one-mods"
