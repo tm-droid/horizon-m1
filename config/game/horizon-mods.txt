@@ -3,3 +3,4 @@ mod.minimap_worldmap_waypoints_reworked:false
 key.fullbright_horizon.toggle:key.keyboard.j
 key.toggle_sprint.toggle_sneak:key.keyboard.right.shift
 key.zoom.zoom:key.keyboard.c
+key.toggle_sprint.toggle_sprint:key.keyboard.unknown

@@ -41,7 +41,7 @@ hdrKey:key.keyboard.unknown
 batteryMode:false
 shadowCache:false
 graphicsApi:auto
-pickedShaderPack:MakeUp-UltraFast-9.6.zip
+pickedShaderPack:MakeUp-UltraFast-9.6a.zip
 batchTranslucent:true
 hdrSmoothGradients:true
 gpuCulling:false
