@@ -1,0 +1,145 @@
+diff --git a/crates/horizon-client-render/src/gfx.rs b/crates/horizon-client-render/src/gfx.rs
+index 11b38f8..2b2651a 100644
+--- a/crates/horizon-client-render/src/gfx.rs
++++ b/crates/horizon-client-render/src/gfx.rs
+@@ -11521,22 +11521,18 @@ impl Renderer {
+                 timing.as_mut(),
+             );
+         }
+-        if !frame.screen.is_empty() {
+-            let attachments = [Some(wgpu::RenderPassColorAttachment {
+-                view: view_target,
+-                resolve_target: None,
+-                depth_slice: None,
+-                ops: wgpu::Operations {
+-                    load: wgpu::LoadOp::Load,
+-                    store: wgpu::StoreOp::Store,
+-                },
+-            })];
+-            let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
+-                label: Some("Screen effects"),
+-                timestamp_writes: timing.as_mut().and_then(|t| t.writes("Screen effects")),
+-                color_attachments: &attachments,
+-                ..Default::default()
+-            });
++        let menu_blur = frame
++            .menu_blur
++            .filter(|_| self.config.usage.contains(wgpu::TextureUsages::COPY_SRC));
++        let blur_at = menu_blur.map_or(0, |_| frame.hud.blur_at);
++        let hud_size = [self.config.width, self.config.height];
++        // The screen effects draw first in the HUD's first pass when it loads the same target and
++        // has no depth buffer (their pipelines have none), and nothing draws between them: the same
++        // pixels, without a pass of their own.
++        let fold_screen = !frame.screen.is_empty()
++            && overlay.crosshair == 0
++            && HudRenderer::first_pass_has_no_depth(frame.hud, hud_size, 0..blur_at);
++        let draw_screen = |pass: &mut wgpu::RenderPass<'_>| {
+             pass.set_bind_group(0, &self.entity_group, &[]);
+             pass.set_index_buffer(self.indices.slice(..), wgpu::IndexFormat::Uint32);
+             pass.set_vertex_buffer(0, self.screen_buffer.slice(..));
+@@ -11555,7 +11551,26 @@ impl Renderer {
+                 );
+                 pass.draw_indexed(0..6, (i * 4) as i32, 0..1);
+             }
+-            drop(pass);
++        };
++        if !frame.screen.is_empty() {
++            if !fold_screen {
++                let attachments = [Some(wgpu::RenderPassColorAttachment {
++                    view: view_target,
++                    resolve_target: None,
++                    depth_slice: None,
++                    ops: wgpu::Operations {
++                        load: wgpu::LoadOp::Load,
++                        store: wgpu::StoreOp::Store,
++                    },
++                })];
++                let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
++                    label: Some("Screen effects"),
++                    timestamp_writes: timing.as_mut().and_then(|t| t.writes("Screen effects")),
++                    color_attachments: &attachments,
++                    ..Default::default()
++                });
++                draw_screen(&mut pass);
++            }
+             // A tint leaves the frame's alpha and goes over the kept world too: light sources
+             // under water still show the world, and still shine.
+             if let Some(view) = self.hdr.as_ref().and_then(|h| h.hand_light_view())
+@@ -11619,18 +11634,15 @@ impl Renderer {
+             let first = overlay.first_crosshair;
+             pass.draw(0..4, first..first + overlay.crosshair);
+         }
+-        let menu_blur = frame
+-            .menu_blur
+-            .filter(|_| self.config.usage.contains(wgpu::TextureUsages::COPY_SRC));
+-        let blur_at = menu_blur.map_or(0, |_| frame.hud.blur_at);
+         self.hud.draw_range(
+             encoder,
+             view_target,
+             &self.depth,
+             frame.hud,
+-            [self.config.width, self.config.height],
++            hud_size,
+             0..blur_at,
+             timing.as_mut(),
++            fold_screen.then_some(&draw_screen as &dyn Fn(&mut wgpu::RenderPass<'_>)),
+         );
+         if let Some(radius) = menu_blur {
+             let format = self.frame_format;
+@@ -11659,6 +11671,7 @@ impl Renderer {
+             [self.config.width, self.config.height],
+             blur_at..frame.hud.vertices.len() as u32,
+             timing.as_mut(),
++            None,
+         );
+         if overlay.real {
+             self.own_timing = timing;
+diff --git a/crates/horizon-client-render/src/hud.rs b/crates/horizon-client-render/src/hud.rs
+index 49c02cf..1f63abc 100644
+--- a/crates/horizon-client-render/src/hud.rs
++++ b/crates/horizon-client-render/src/hud.rs
+@@ -2828,8 +2828,22 @@ impl HudRenderer {
+             size,
+             0..batch.vertices.len() as u32,
+             None,
++            None,
+         );
+     }
++    /// Whether `draw_range` of `vertices` opens a first pass without a depth buffer.
++    pub fn first_pass_has_no_depth(
++        batch: &HudBatch,
++        size: [u32; 2],
++        vertices: std::ops::Range<u32>,
++    ) -> bool {
++        !vertices.is_empty()
++            && !size.contains(&0)
++            && batch
++                .runs_in(vertices)
++                .first()
++                .is_some_and(|(_, blend)| !matches!(blend, Blend::Depth(_)))
++    }
+     /// Draw part of the prepared batch, preserving its blend/depth runs.
+     #[allow(clippy::too_many_arguments)]
+     pub fn draw_range(
+@@ -2841,6 +2855,8 @@ impl HudRenderer {
+         size: [u32; 2],
+         vertices: std::ops::Range<u32>,
+         mut timing: Option<&mut crate::gfx::pack_timing::PassTiming>,
++        // Drawn first in the first pass, which `first_pass_has_no_depth` must have approved.
++        first: Option<&dyn Fn(&mut wgpu::RenderPass<'_>)>,
+     ) {
+         if vertices.is_empty() || size.contains(&0) {
+             return;
+@@ -2883,6 +2899,12 @@ impl HudRenderer {
+                 }),
+                 ..Default::default()
+             });
++            if let Some(first) = first
++                && at == 0
++                && clip.is_none()
++            {
++                first(&mut pass);
++            }
+             pass.set_bind_group(0, &self.group, &[]);
+             pass.set_vertex_buffer(0, self.buffer.slice(..));
+             if let Some(clip) = clip {
