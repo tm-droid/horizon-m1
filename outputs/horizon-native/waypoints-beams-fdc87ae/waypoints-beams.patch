@@ -1,0 +1,371 @@
+diff --git a/beams.rs b/beams.rs
+new file mode 100644
+index 0000000..0909859
+--- /dev/null
++++ b/beams.rs
+@@ -0,0 +1,19 @@
++// The beacon beam of each visible waypoint of this dimension, in its colour.
++fn waypoints_beams(
++    game: &crate::game::Game<'_>,
++    camera: [f64; 3],
++    primitives: &mut horizon_client::world_primitives::WorldPrimitives,
++) {
++    use crate::game::waypoints_mod as m;
++    if !game.native_on(m::ID) {
++        return;
++    }
++    let Some(p) = game.native_player() else {
++        return;
++    };
++    m::with(|s| {
++        s.beams(camera, p.dimension, |base, height, argb| {
++            primitives.beam(base, height, argb);
++        })
++    });
++}
+diff --git a/click.rs b/click.rs
+index 2bd9e14..90f7b12 100644
+--- a/click.rs
++++ b/click.rs
+@@ -1,14 +1,19 @@
+-// A click on the settings page: turn the labels in the world or the death
+-// waypoints on or off.
++// A click on the settings page: turn the labels in the world, the death
++// waypoints, the beams or the edge arrows on or off.
+ fn waypoints_click(game: &mut crate::game::Game<'_>, mod_id: &str, button: usize) {
+     use crate::game::waypoints_mod as m;
+-    if mod_id != m::ID || button > 1 {
++    if mod_id != m::ID || button > 3 {
+         return;
+     }
+-    let name = if button == 0 { "labels" } else { "deaths" };
++    let name = ["labels", "deaths", "beams", "arrows"][button];
+     let stored = game.native_setting(m::ID, name);
+     let on = m::with(|s| {
+-        let slot = if button == 0 { &mut s.labels } else { &mut s.deaths };
++        let slot = match button {
++            0 => &mut s.labels,
++            1 => &mut s.deaths,
++            2 => &mut s.beams,
++            _ => &mut s.arrows,
++        };
+         let on = !slot.unwrap_or_else(|| m::read_on(stored));
+         *slot = Some(on);
+         on
+diff --git a/frame.rs b/frame.rs
+index 7813db6..e2fe9e0 100644
+--- a/frame.rs
++++ b/frame.rs
+@@ -23,9 +23,13 @@ fn waypoints_frame(game: &mut crate::game::Game<'_>) {
+     };
+     let dir = game.native_data_dir(m::ID);
+     // Settings are files: they are read once, then kept.
+-    let (no_labels, no_deaths) = m::with(|s| (s.labels.is_none(), s.deaths.is_none()));
++    let (no_labels, no_deaths, no_beams, no_arrows) = m::with(|s| {
++        (s.labels.is_none(), s.deaths.is_none(), s.beams.is_none(), s.arrows.is_none())
++    });
+     let stored = no_labels.then(|| game.native_setting(m::ID, "labels")).flatten();
+     let deaths = no_deaths.then(|| game.native_setting(m::ID, "deaths")).flatten();
++    let beams = no_beams.then(|| game.native_setting(m::ID, "beams")).flatten();
++    let arrows = no_arrows.then(|| game.native_setting(m::ID, "arrows")).flatten();
+     let on = game.native_on(m::ID);
+     let dead = game.screen == crate::game::Screen::Dead;
+     let here = game.native_player().map(|p| m::Here {
+@@ -37,6 +41,8 @@ fn waypoints_frame(game: &mut crate::game::Game<'_>) {
+         s.load_world(key, dir);
+         s.labels.get_or_insert_with(|| m::read_on(stored));
+         let deaths = *s.deaths.get_or_insert_with(|| m::read_on(deaths));
++        s.beams.get_or_insert_with(|| m::read_on(beams));
++        s.arrows.get_or_insert_with(|| m::read_on(arrows));
+         s.track_death(on && deaths, dead, known, here.as_ref());
+         s.take_close()
+     });
+diff --git a/horizon-mixin.toml b/horizon-mixin.toml
+index b135d9d..9a9d819 100644
+--- a/horizon-mixin.toml
++++ b/horizon-mixin.toml
+@@ -77,6 +77,17 @@ bindings = [
+   { name = "batch", ty = "&mut horizon_client::hud::HudBatch", value = "&mut *batch" },
+ ]
+ 
++[[injection]]
++id = "beams"
++kind = "HEAD"
++target = "horizon_client::game::native_hooks::Game<'_>::native_world_primitives"
++helper = "beams.rs"
++bindings = [
++  { name = "game", ty = "&crate::game::Game<'_>", value = "&*self" },
++  { name = "camera", ty = "[f64; 3]", value = "camera" },
++  { name = "primitives", ty = "&mut horizon_client::world_primitives::WorldPrimitives", value = "&mut *primitives" },
++]
++
+ [[injection]]
+ id = "screen"
+ kind = "HEAD"
+diff --git a/hud.rs b/hud.rs
+index 33041f4..9a1ff9a 100644
+--- a/hud.rs
++++ b/hud.rs
+@@ -1,5 +1,7 @@
+ // The name and distance of each visible waypoint of this dimension, where it
+-// is in the world, seen from the camera this frame's world is drawn from.
++// is in the world, seen from the camera this frame's world is drawn from, and
++// an arrow at the screen's edge toward each one that is off screen (only while
++// playing, with no screen or menu open).
+ fn waypoints_hud(game: &mut crate::game::Game<'_>, batch: &mut horizon_client::hud::HudBatch) {
+     use crate::game::waypoints_mod as m;
+     if !game.native_on(m::ID) {
+@@ -14,9 +16,15 @@ fn waypoints_hud(game: &mut crate::game::Game<'_>, batch: &mut horizon_client::h
+     let size = [batch.width, batch.height];
+     let step = 1.0 / batch.scale;
+     let measure = |t: &str| game.native_text_width(t);
++    let arrows = game.screen == crate::game::Screen::Playing && game.native_mod_screen().is_none();
+     let draws = m::with(|s| {
+         let camera = s.label_camera(drawn, view);
+-        s.labels(camera, [p.x, p.y, p.z], p.dimension, size, step, &measure)
++        let at = [p.x, p.y, p.z];
++        let mut draws = s.labels(camera, at, p.dimension, size, step, &measure);
++        if arrows {
++            draws.extend(s.arrows(camera, at, p.dimension, size, step, &measure));
++        }
++        draws
+     });
+     for draw in draws {
+         match draw {
+diff --git a/runtime.rs b/runtime.rs
+index 9eb9f5a..385b2db 100644
+--- a/runtime.rs
++++ b/runtime.rs
+@@ -33,6 +33,26 @@ pub const PALETTE: [u32; 16] = [
+ const DEATH_COLOR: u32 = 0xFF5555;
+ const DEATH_MAX: usize = 5;
+ 
++// Beams and edge arrows. Beam colours carry an alpha that scales the
++// beacon's own; deaths use a muted dim red and half the opacity.
++const BEAM_DEATH: u32 = 0x9A4848;
++/// Hidden at or under `BEAM_NEAR_MIN` blocks, full at `BEAM_NEAR_FULL`.
++const BEAM_NEAR_MIN: f64 = 2.0;
++const BEAM_NEAR_FULL: f64 = 8.0;
++/// Full up to `BEAM_DIM_FROM`, down to `BEAM_FAR_ALPHA` at `BEAM_MAX`, gone beyond.
++const BEAM_DIM_FROM: f64 = 96.0;
++const BEAM_MAX: f64 = 512.0;
++const BEAM_FAR_ALPHA: f64 = 0.45;
++const BEAM_DEATH_ALPHA: f64 = 0.5;
++const BEAM_CEILING: i32 = 320;
++/// GUI pixels kept clear at the screen's edges; the bottom is larger for the
++/// hotbar, the status bars and the experience bar.
++const ARROW_SIDE: f32 = 18.0;
++const ARROW_TOP: f32 = 18.0;
++const ARROW_BOTTOM: f32 = 64.0;
++const ARROW_MAX: usize = 16;
++const ARROW_DEATH: u32 = 0xB86060;
++
+ const NAME_MAX: usize = 32;
+ const COORD_MAX: usize = 9;
+ const LINE: f32 = 10.0;
+@@ -235,6 +255,10 @@ pub struct State {
+     pub labels: Option<bool>,
+     /// Death waypoints on or off (Options > Mods), read once.
+     pub deaths: Option<bool>,
++    /// Beacon beams on or off (Options > Mods), read once.
++    pub beams: Option<bool>,
++    /// Edge arrows to off-screen waypoints on or off (Options > Mods), read once.
++    pub arrows: Option<bool>,
+     pub tracker: DeathTracker,
+     /// The game's view when the last label frame was drawn (`label_camera`).
+     pub seen_view: Option<Camera>,
+@@ -254,6 +278,8 @@ impl Default for State {
+             close_requested: false,
+             labels: None,
+             deaths: None,
++            beams: None,
++            arrows: None,
+             tracker: DeathTracker::default(),
+             seen_view: None,
+         }
+@@ -1005,6 +1031,98 @@ impl State {
+         draws
+     }
+ 
++    /// Calls `add(base, height, argb)` for the beam of each visible waypoint of
++    /// this dimension, seen from `camera`: nothing within a few blocks (faded in
++    /// between), dimmer far away, none past `BEAM_MAX`. Allocates nothing.
++    pub fn beams(&self, camera: [f64; 3], dimension: &str, mut add: impl FnMut([f64; 3], u32, u32)) {
++        if !self.beams.unwrap_or(true) {
++            return;
++        }
++        for w in &self.waypoints {
++            if w.hidden || w.dimension != dimension {
++                continue;
++            }
++            let base = [f64::from(w.pos[0]) + 0.5, f64::from(w.pos[1]), f64::from(w.pos[2]) + 0.5];
++            let Some(alpha) = beam_alpha(distance(camera, base), w.death) else {
++                continue;
++            };
++            let rgb = if w.death { BEAM_DEATH } else { w.color & 0xFF_FFFF };
++            let height = (BEAM_CEILING - w.pos[1]).clamp(16, 1024) as u32;
++            add(base, height, alpha << 24 | rgb);
++        }
++    }
++
++    /// Arrows at the screen's edge toward the visible waypoints of this
++    /// dimension that are off screen or behind the camera, each with its
++    /// distance. Same camera and `step` as `labels`.
++    pub fn arrows(
++        &self,
++        camera: Camera,
++        player: [f64; 3],
++        dimension: &str,
++        size: [f32; 2],
++        step: f32,
++        measure: &dyn Fn(&str) -> f32,
++    ) -> Vec<Draw> {
++        let mut draws = Vec::new();
++        if !self.arrows.unwrap_or(true) || size[0] < 160.0 || size[1] < 2.0 * ARROW_BOTTOM {
++            return draws;
++        }
++        let (f, r, u) = basis(camera.yaw, camera.pitch);
++        let t = (f64::from(camera.fov).to_radians() / 2.0).tan();
++        let aspect = f64::from(size[0]) / f64::from(size[1]);
++        let (cx, cy) = (size[0] / 2.0, size[1] / 2.0);
++        let (left, right, top, bottom) = (ARROW_SIDE, size[0] - ARROW_SIDE, ARROW_TOP, size[1] - ARROW_BOTTOM);
++        let snap = |v: f32| (v / step).round() * step;
++        let mut count = 0;
++        for w in self.waypoints.iter().filter(|w| !w.hidden && w.dimension == dimension) {
++            if count == ARROW_MAX {
++                break;
++            }
++            let c = centre(w);
++            let d = sub(c, camera.pos);
++            let (z, sx, sy) = (dot(d, f), dot(d, r), dot(d, u));
++            let (dx, dy) = if z > 0.05 {
++                let (nx, ny) = (sx / (z * t * aspect), sy / (z * t));
++                if nx.abs() <= 1.0 && ny.abs() <= 1.0 {
++                    continue; // on screen: its label shows
++                }
++                ((nx * f64::from(cx)) as f32, (-ny * f64::from(cy)) as f32)
++            } else {
++                (sx as f32, -sy as f32)
++            };
++            let len = dx.hypot(dy);
++            let (dx, dy) = if len > 1e-4 { (dx / len, dy / len) } else { (0.0, -1.0) };
++            // Where the ray from the screen's middle leaves the inset rectangle.
++            let kx = if dx > 1e-4 {
++                (right - cx) / dx
++            } else if dx < -1e-4 {
++                (left - cx) / dx
++            } else {
++                f32::INFINITY
++            };
++            let ky = if dy > 1e-4 {
++                (bottom - cy) / dy
++            } else if dy < -1e-4 {
++                (top - cy) / dy
++            } else {
++                f32::INFINITY
++            };
++            let k = kx.min(ky);
++            let at = [snap(cx + dx * k), snap(cy + dy * k)];
++            let rgb = if w.death { ARROW_DEATH } else { w.color & 0xFF_FFFF };
++            push_arrow(&mut draws, at, [dx, dy], rgb, step);
++            let text = distance_text(distance(player, c));
++            let width = measure(&text);
++            let x = if at[0] < cx { at[0] + 11.0 } else { at[0] - 11.0 - width };
++            let y = snap(at[1] - 4.0);
++            draws.push(Draw::Fill([x - 2.0, y - 2.0, width + 4.0, 12.0], LABEL_BG));
++            draws.push(Draw::Text(text, [snap(x), y], INK, true));
++            count += 1;
++        }
++        draws
++    }
++
+     /// The open screen's drawing and clickable areas, for a `size` GUI.
+     pub fn screen(
+         &mut self,
+@@ -1223,6 +1341,42 @@ pub fn read_on(stored: Option<String>) -> bool {
+     stored.is_none_or(|v| v.trim() != "false")
+ }
+ 
++/// A beam's alpha (0 to 255) `d` blocks from the camera: faded out up close,
++/// dimmed far away, none past `BEAM_MAX` or when too faint to see.
++pub fn beam_alpha(d: f64, death: bool) -> Option<u32> {
++    if d > BEAM_MAX {
++        return None;
++    }
++    let near = ((d - BEAM_NEAR_MIN) / (BEAM_NEAR_FULL - BEAM_NEAR_MIN)).clamp(0.0, 1.0);
++    let near = near * near * (3.0 - 2.0 * near);
++    let far = ((d - BEAM_DIM_FROM) / (BEAM_MAX - BEAM_DIM_FROM)).clamp(0.0, 1.0);
++    let far = 1.0 - (1.0 - BEAM_FAR_ALPHA) * far;
++    let kind = if death { BEAM_DEATH_ALPHA } else { 1.0 };
++    let alpha = (255.0 * near * far * kind).round() as u32;
++    (alpha >= 8).then_some(alpha)
++}
++
++/// A triangle of rotated squares pointing along `dir` (a unit vector in GUI
++/// pixels), centred on `at`, in `rgb` with a black outline.
++fn push_arrow(draws: &mut Vec<Draw>, at: [f32; 2], dir: [f32; 2], rgb: u32, step: f32) {
++    const LENGTH: f32 = 12.0;
++    let tip = [at[0] + dir[0] * LENGTH / 2.0, at[1] + dir[1] * LENGTH / 2.0];
++    let side = [-dir[1], dir[0]];
++    for (size, argb) in [(5.0, 0xFF00_0000), (3.0, 0xFF00_0000 | rgb)] {
++        for row in 0..6 {
++            let back = row as f32 * 2.0;
++            let half = ((back * 0.55) / 2.0) as i32;
++            for col in -half..=half {
++                let across = col as f32 * 2.0;
++                let x = tip[0] - dir[0] * back + side[0] * across;
++                let y = tip[1] - dir[1] * back + side[1] * across;
++                let snapped = |v: f32| (v / step).round() * step - size / 2.0;
++                draws.push(Draw::Fill([snapped(x), snapped(y), size, size], argb));
++            }
++        }
++    }
++}
++
+ pub fn labels_label(on: bool) -> String {
+     format!("Labels in the world: {}", if on { "ON" } else { "OFF" })
+ }
+@@ -1231,6 +1385,14 @@ pub fn deaths_label(on: bool) -> String {
+     format!("Waypoint on death: {}", if on { "ON" } else { "OFF" })
+ }
+ 
++pub fn beams_label(on: bool) -> String {
++    format!("Beams: {}", if on { "ON" } else { "OFF" })
++}
++
++pub fn arrows_label(on: bool) -> String {
++    format!("Edge arrows: {}", if on { "ON" } else { "OFF" })
++}
++
+ #[cfg(test)]
+ mod tests {
+     use super::*;
+diff --git a/settings.rs b/settings.rs
+index 3bbeb1b..6689263 100644
+--- a/settings.rs
++++ b/settings.rs
+@@ -1,4 +1,4 @@
+-// The mod's settings page: labels in the world and death waypoints on or off.
++// The mod's settings page: labels in the world, death waypoints, beams and edge arrows on or off.
+ fn waypoints_page(game: &mut crate::game::Game<'_>, mod_id: &str, buttons: &mut Vec<String>) {
+     use crate::game::waypoints_mod as m;
+     if mod_id != m::ID {
+@@ -6,10 +6,16 @@ fn waypoints_page(game: &mut crate::game::Game<'_>, mod_id: &str, buttons: &mut
+     }
+     let labels = game.native_setting(m::ID, "labels");
+     let deaths = game.native_setting(m::ID, "deaths");
+-    let (labels, deaths) = m::with(|s| {
++    let beams = game.native_setting(m::ID, "beams");
++    let arrows = game.native_setting(m::ID, "arrows");
++    let (labels, deaths, beams, arrows) = m::with(|s| {
+         let labels = *s.labels.get_or_insert_with(|| m::read_on(labels));
+-        (labels, *s.deaths.get_or_insert_with(|| m::read_on(deaths)))
++        let deaths = *s.deaths.get_or_insert_with(|| m::read_on(deaths));
++        let beams = *s.beams.get_or_insert_with(|| m::read_on(beams));
++        (labels, deaths, beams, *s.arrows.get_or_insert_with(|| m::read_on(arrows)))
+     });
+     buttons.push(m::labels_label(labels));
+     buttons.push(m::deaths_label(deaths));
++    buttons.push(m::beams_label(beams));
++    buttons.push(m::arrows_label(arrows));
+ }
