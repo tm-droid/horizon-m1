@@ -1,0 +1,43 @@
+diff --git a/crates/horizon-client/src/game.rs b/crates/horizon-client/src/game.rs
+index b1bd8f0..d3161bb 100644
+--- a/crates/horizon-client/src/game.rs
++++ b/crates/horizon-client/src/game.rs
+@@ -697,6 +697,7 @@ impl Options {
+             std::fs::create_dir_all(&dir)
+                 .and_then(|()| std::env::set_current_dir(&dir))
+                 .map_err(|e| format!("game folder {}: {e}", dir.display()))?;
++            Game::forget_game_dir();
+         }
+         // Vanilla's quick play (Main, QuickPlay.joinSingleplayerWorld): only a
+         // world that exists opens; else the title screen. --world also creates one.
+diff --git a/crates/horizon-client/src/game/options.rs b/crates/horizon-client/src/game/options.rs
+index 07086e5..1a14aec 100644
+--- a/crates/horizon-client/src/game/options.rs
++++ b/crates/horizon-client/src/game/options.rs
+@@ -98,8 +98,19 @@ impl Game<'_> {
+         horizon_client::logging::player_dir().join("options.txt")
+     }
+     /// The game folder (the working directory): what its players share, saves, packs, mods.
++    /// The game folder (the working directory). Kept after the first ask: HUD mods and the
++    /// shader-pack list ask every frame, and getcwd costs a few syscalls on macOS (13.7% of
++    /// the render thread in a forest flight). `forget_game_dir` drops it when the folder
++    /// changes. Tests change the working directory freely, so they always ask.
+     pub(super) fn game_dir() -> std::path::PathBuf {
+-        std::env::current_dir().unwrap_or_default()
++        if cfg!(test) {
++            return std::env::current_dir().unwrap_or_default();
++        }
++        let mut dir = GAME_DIR.lock().unwrap_or_else(|e| e.into_inner());
++        dir.get_or_insert_with(|| std::env::current_dir().unwrap_or_default()).clone()
++    }
++    pub(super) fn forget_game_dir() {
++        *GAME_DIR.lock().unwrap_or_else(|e| e.into_inner()) = None;
+     }
+     /// `shaderpacks/` in the game folder.
+     pub(super) fn shader_packs_dir() -> std::path::PathBuf {
+@@ -777,3 +788,5 @@ mod controller_context_tests {
+         );
+     }
+ }
++
++static GAME_DIR: std::sync::Mutex<Option<std::path::PathBuf>> = std::sync::Mutex::new(None);
