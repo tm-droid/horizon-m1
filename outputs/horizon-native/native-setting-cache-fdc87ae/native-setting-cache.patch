@@ -1,0 +1,55 @@
+diff --git a/crates/horizon-client/src/game/native_hooks.rs b/crates/horizon-client/src/game/native_hooks.rs
+index 34447bc..4ff86ee 100644
+--- a/crates/horizon-client/src/game/native_hooks.rs
++++ b/crates/horizon-client/src/game/native_hooks.rs
+@@ -11230,14 +11230,39 @@ impl Game<'_> {
+         horizon_client::native_data::built(mod_id)
+     }
+     /// A mod's setting `key` (one file per key in `native_data_dir`).
++    /// Kept in memory after the first read (HUD mods ask every frame, and a file read on the
++    /// render thread is a few syscalls): only `native_set_setting` changes it while the game
++    /// runs. Tests change the folder freely, so they always read the file.
+     pub(super) fn native_setting(&self, mod_id: &str, key: &str) -> Option<String> {
+-        let path = self.native_data_dir(mod_id).join(key);
+-        fs::read_to_string(path).ok().map(|v| v.trim().to_owned())
++        let read = || {
++            let path = self.native_data_dir(mod_id).join(key);
++            fs::read_to_string(path).ok().map(|v| v.trim().to_owned())
++        };
++        if cfg!(test) {
++            return read();
++        }
++        let mut cache = NATIVE_SETTINGS.lock().unwrap_or_else(|e| e.into_inner());
++        if let Some(hit) = cache.get(mod_id).and_then(|keys| keys.get(key)) {
++            return hit.clone();
++        }
++        let value = read();
++        cache
++            .entry(mod_id.to_owned())
++            .or_default()
++            .insert(key.to_owned(), value.clone());
++        value
+     }
+     /// Keeps a mod's setting `key`.
+     pub(super) fn native_set_setting(&self, mod_id: &str, key: &str, value: &str) {
+         let dir = self.native_data_dir(mod_id);
+         let _ = fs::create_dir_all(&dir).and_then(|()| fs::write(dir.join(key), value));
++        if let Some(keys) = NATIVE_SETTINGS
++            .lock()
++            .unwrap_or_else(|e| e.into_inner())
++            .get_mut(mod_id)
++        {
++            keys.remove(key);
++        }
+     }
+     /// The game's `config/` folder beside `options.txt`, shared by every mod
+     /// as on Fabric and NeoForge: a mod names its own files in it
+@@ -13271,3 +13296,8 @@ mod tests {
+         assert!(!mod_image_fits(2048, 1, 2048 * 4, 1024, 1024));
+     }
+ }
++
++/// `native_setting`'s values by mod id, then key (None: no such file).
++static NATIVE_SETTINGS: std::sync::Mutex<
++    std::collections::BTreeMap<String, std::collections::BTreeMap<String, Option<String>>>,
++> = std::sync::Mutex::new(std::collections::BTreeMap::new());
