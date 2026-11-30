@@ -1,5 +1,7 @@
 # M1 build profile (U4)
 
+> Invalidated by the patch-import failure documented in [U7c](../horizon-native/u7c-rebuild-diff.md). The m1prof build omitted its patch stack, so this comparison cannot measure the M1 profile's effect. The measurements and verdict below are historical evidence only. Repeat with identical verified source trees and mods before making a profile decision.
+
 ## What
 `build-fast-fdc87ae.py` gained `--profile NAME` (default `fast`, unchanged) and `--rustflags STR`.
 Profile `m1` is defined via cargo `--config` (no source edit): inherits release, lto="thin", codegen-units=1
@@ -22,7 +24,7 @@ Binary 77.1 MB vs daily7 89.7 MB (-14%).
 | packs flight | avg / 1% low / CPU / GPU | 85.8 / 31.5 / 2.35 / 13.25 | 99.6 / 31.5 / 2.42 / 11.54 |
 RSS: makeup 1335 vs 1480 MB, packs 1468 vs 1510 MB. Gates passed (all valid). Game logs: no panics/errors (only the existing missing-texture WARN).
 
-## Verdict: REJECT (by the stated rule), rerun advised
+## Withdrawn historical verdict
 Packs gains are large (+18% static, +16% flight avg, CPU/GPU ms down). But makeup flight median is
 -4.3% avg, -21% 1% low, +5.8% CPU ms: breaks the ">2% worse" veto. Caveat: makeup flight 1% low was
 19.8/19.7/25.5 across the three runs (run 3 matches daily7) and the first runs had ~1.4 GB swap in use after

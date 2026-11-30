@@ -2,7 +2,9 @@
 
 Harness: `bench.py` (tags u5a..u5d, runs 52-106), summary: `u5-analyze.py SCENARIO 'glob'...`. Medians of 3 runs unless noted. Flight = fly window; 1% low and p99 matter most. All gates passed; one run invalid (chunkUpdates=6).
 
-## Part A: base build
+## Part A: invalidated base-build comparison
+
+> The F8M candidate omitted its patch stack, as documented in [U7c](../horizon-native/u7c-rebuild-diff.md). Part A and its referenced U4 gains cannot establish an M1-profile effect. Its measurements and recommendation are retained as historical evidence. Parts B onward used F7 and are outside this retraction.
 Makeup, F7 (DAILY7) vs F8M (m1prof), interleaved x3 (runs 52-57) plus earlier runs (F7 u1-01..03, F8M u4-46..48), n=6 each:
 
 | | static avg | static 1%low | flight avg | flight 1%low | flight p99 ms | RSS MB |

@@ -27,3 +27,18 @@ Every result built with the broken script is invalid for patch-stack questions:
 - U7b d8cand/d8shadow/d8near/d8up/d8off/d8nogpua/d7n/d7r results ("D8C vs F7 packs +17%", "D7N control +17%")
   compared an unpatched tree against patched daily7; the +17% is the cost of the patch stack, not a candidate effect.
 - Redo U4 m1prof and U7b on fixed builds. U7e bisects which daily7 patches cost the shaders-off FPS.
+
+
+## Redo prerequisites checked November 30, 2026
+
+The importer still contains the ceiling and skipped-patch checks. The affected m1prof, D8 and u7cfix versions are absent from the installed versions directory, so they need corrected rebuilds.
+
+Before rerunning, recover and verify the original shader and resource-pack inputs. The paths used by bench.py, outputs/horizon-runtime/game/shaderpacks/MakeUp-UltraFast-9.6.zip and outputs/horizon-converter/2026-11-04-Tanush-f42-v3, are absent. Its disposable template world exists. The referenced daily8-mods-only.txt is also absent. Recover its mod inventory from retained build metadata or original records before choosing the same explicit mod set for both arms.
+
+For each rebuilt arm, retain the source revision, stack file and patch hashes, post-patch tree digest, mod revisions and bundle hashes, compiler version, build profile, Rust flags and final binary digest. The U4 comparison must use identical patched source and mods, with only the profile and target-CPU flags varying. The U7b comparison must use the verified baseline and intended candidate patches with the same mods and build flags.
+
+Use the corrected build-fast-fdc87ae.py and distinct redo tags. Check patch output and tree contents before compiling. Restore the identical world, shader and pack inputs, then run at least three interleaved runs per arm and the visual regression gallery. Retain run records with their build identities and reject zero-frame or invalid runs. Use explicit installed version names because the historical D7F and D8 aliases are absent from the current harness.
+
+Builds and game sessions share heavy.lock and run one at a time. Keep at least 8 GiB free before building, with the display unlocked, AC connected and competing heavy work finished for measurements. The November 26 ledger records that Horizon rendering needed a GUI terminal to present frames. Confirm presentation in a smoke run before collecting results. A successful command exit alone is insufficient.
+
+No corrected U4/U7b rebuild or benchmark was run during this documentation repair.

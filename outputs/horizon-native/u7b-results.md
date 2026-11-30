@@ -1,5 +1,7 @@
 # U7b results: daily8 candidates built and benched
 
+> Invalidated by the patch-import failure documented in [U7c](u7c-rebuild-diff.md). The candidate builds omitted their patch stacks. The measurements below are historical evidence only. Their percentages, adoption verdict and candidate-specific conclusions are withdrawn pending corrected rebuilds and reruns.
+
 Machine: M1 Air 8 GB. Bench: outputs/bench-2026-11-10/bench.py, interleaved, n=4 per build, medians. Base F7 = installed daily7.
 Runs: runs/u7a..u7f-*.json (indices 107-201).
 
@@ -33,5 +35,5 @@ Gallery (28 flagged-mob shots): 0 failures. Only visible difference vs installed
 - ab-shadow-cull-revert: GPU time unchanged (20.35 vs 20.34 ms), avg flat, flight 1%low -7.0%. Gallery 28/0 fails, shadows identical (wither floor shadow same). REJECT: no gain, so 6a8ea6fc is not the MakeUp regression.
 - ab-nearest-samplers: GPU -0.26 ms only, avg -0.7%, flight 1%low -11.1%, p99 +22.5%. Gallery 28/0, no visible sharpness change at normal view. REJECT: no gain. (Its 2 mip tests not run.)
 
-## Verdict
+## Withdrawn historical verdict
 daily8-stack.txt = daily8-cand-stack (all 9 candidates), build with `--only $(cat daily8-mods-only.txt)`. Neither A/B patch adopted. The MakeUp GPU regression since fdc87ae is not explained by shadow cull or sampler filter.
