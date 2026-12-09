@@ -1,0 +1,1428 @@
+{
+ "horizon_commit": "f1bb66f",
+ "entries": [
+  {
+   "class": "net.minecraft.client.Minecraft",
+   "methods": [
+    "tick",
+    "runTick",
+    "setScreen",
+    "stop"
+   ],
+   "hooks": [
+    "client_tick_pre",
+    "client_tick_post",
+    "render_frame_pre",
+    "client_stopping"
+   ],
+   "rust_targets": [
+    "crates/horizon-client/src/game/native_hooks"
+   ],
+   "confidence": "close",
+   "note": "frame became render_frame_pre; setScreen has no hook (`screen` is a mod block's menu screen, not this)."
+  },
+  {
+   "class": "net.minecraft.client.Minecraft",
+   "methods": [
+    "handleKeybinds"
+   ],
+   "hooks": [
+    "input_key"
+   ],
+   "rust_targets": [
+    "crates/horizon-client/src/game/native_hooks"
+   ],
+   "confidence": "partial",
+   "note": "Raw key events, not the keybind loop."
+  },
+  {
+   "class": "net.minecraft.client.renderer.GameRenderer",
+   "methods": [
+    "render",
+    "renderLevel"
+   ],
+   "hooks": [
+    "render_frame_pre",
+    "render_frame_post"
+   ],
+   "rust_targets": [
+    "crates/horizon-client/src/game/native_hooks/render_frame_pre.rs",
+    "crates/horizon-client/src/game/native_hooks"
+   ],
+   "confidence": "partial",
+   "note": ""
+  },
+  {
+   "class": "net.minecraft.client.renderer.GameRenderer",
+   "methods": [
+    "getFov"
+   ],
+   "hooks": [
+    "compute_fov"
+   ],
+   "rust_targets": [
+    "crates/horizon-client/src/game/native_hooks"
+   ],
+   "confidence": "exact",
+   "note": ""
+  },
+  {
+   "class": "net.minecraft.client.renderer.GameRenderer",
+   "methods": [
+    "bobHurt",
+    "bobView"
+   ],
+   "hooks": [
+    "camera_shake"
+   ],
+   "rust_targets": [
+    "crates/horizon-client/src/game/native_hooks"
+   ],
+   "confidence": "close",
+   "note": ""
+  },
+  {
+   "class": "net.minecraft.client.renderer.GameRenderer",
+   "methods": [
+    "renderItemInHand"
+   ],
+   "hooks": [
+    "render_hand"
+   ],
+   "rust_targets": [
+    "crates/horizon-client/src/game/native_hooks"
+   ],
+   "confidence": "close",
+   "note": "render_hand_pose is gone; render_hand covers the hand draw."
+  },
+  {
+   "class": "net.minecraft.client.renderer.LevelRenderer",
+   "methods": [
+    "renderLevel"
+   ],
+   "hooks": [
+    "world_drawn",
+    "visuals"
+   ],
+   "rust_targets": [
+    "crates/horizon-client/src/game/native_hooks/render_frame_pre.rs",
+    "crates/horizon-client/src/game/native_hooks"
+   ],
+   "confidence": "partial",
+   "note": ""
+  },
+  {
+   "class": "net.minecraft.client.renderer.LevelRenderer",
+   "methods": [
+    "renderHitOutline"
+   ],
+   "hooks": [
+    "block_highlight"
+   ],
+   "rust_targets": [
+    "crates/horizon-client/src/game/native_hooks"
+   ],
+   "confidence": "exact",
+   "note": ""
+  },
+  {
+   "class": "net.minecraft.client.renderer.FogRenderer",
+   "methods": [
+    "setupColor"
+   ],
+   "hooks": [
+    "compute_fog_color"
+   ],
+   "rust_targets": [
+    "crates/horizon-client/src/game/native_hooks"
+   ],
+   "confidence": "exact",
+   "note": ""
+  },
+  {
+   "class": "net.minecraft.client.renderer.FogRenderer",
+   "methods": [
+    "setupFog"
+   ],
+   "hooks": [
+    "render_fog"
+   ],
+   "rust_targets": [
+    "crates/horizon-client/src/game/native_hooks"
+   ],
+   "confidence": "exact",
+   "note": ""
+  },
+  {
+   "class": "net.minecraft.client.Camera",
+   "methods": [
+    "setup",
+    "getMaxZoom"
+   ],
+   "hooks": [
+    "camera_pose",
+    "camera_distance"
+   ],
+   "rust_targets": [
+    "crates/horizon-client/src/game/native_hooks"
+   ],
+   "confidence": "close",
+   "note": ""
+  },
+  {
+   "class": "net.minecraft.client.gui.Gui",
+   "methods": [
+    "render"
+   ],
+   "hooks": [
+    "gui_layer_post"
+   ],
+   "rust_targets": [
+    "crates/horizon-client/src/game/native_hooks"
+   ],
+   "confidence": "exact",
+   "note": ""
+  },
+  {
+   "class": "net.minecraft.client.gui.Gui",
+   "methods": [
+    "renderHotbar",
+    "renderCrosshair",
+    "renderEffects"
+   ],
+   "hooks": [
+    "gui_layer_pre",
+    "gui_layer_post"
+   ],
+   "rust_targets": [
+    "crates/horizon-client/src/game/native_hooks"
+   ],
+   "confidence": "close",
+   "note": "Layer based."
+  },
+  {
+   "class": "net.minecraft.client.gui.GuiGraphics",
+   "methods": [
+    "renderTooltip",
+    "renderTooltipInternal"
+   ],
+   "hooks": [
+    "tooltip",
+    "tooltip_component",
+    "tooltip_component_draw"
+   ],
+   "rust_targets": [
+    "crates/horizon-client/src/game/native_hooks"
+   ],
+   "confidence": "close",
+   "note": ""
+  },
+  {
+   "class": "net.minecraft.client.gui.GuiGraphics",
+   "methods": [
+    "renderItemDecorations"
+   ],
+   "hooks": [
+    "item_decorations"
+   ],
+   "rust_targets": [
+    "crates/horizon-client/src/game/native_hooks"
+   ],
+   "confidence": "exact",
+   "note": ""
+  },
+  {
+   "class": "net.minecraft.client.gui.screens.Screen",
+   "methods": [
+    "render"
+   ],
+   "hooks": [
+    "screen_draw",
+    "screen_render_post"
+   ],
+   "rust_targets": [
+    "crates/horizon-client/src/game/native_hooks"
+   ],
+   "confidence": "close",
+   "note": ""
+  },
+  {
+   "class": "net.minecraft.client.gui.screens.Screen",
+   "methods": [
+    "init"
+   ],
+   "hooks": [
+    "screen_init_post"
+   ],
+   "rust_targets": [
+    "crates/horizon-client/src/game/native_hooks"
+   ],
+   "confidence": "exact",
+   "note": ""
+  },
+  {
+   "class": "net.minecraft.client.gui.screens.Screen",
+   "methods": [
+    "keyPressed"
+   ],
+   "hooks": [
+    "screen_key_pressed_pre"
+   ],
+   "rust_targets": [
+    "crates/horizon-client/src/game/native_hooks"
+   ],
+   "confidence": "exact",
+   "note": ""
+  },
+  {
+   "class": "net.minecraft.client.gui.screens.Screen",
+   "methods": [
+    "mouseClicked"
+   ],
+   "hooks": [
+    "screen_mouse_button_pressed_pre"
+   ],
+   "rust_targets": [
+    "crates/horizon-client/src/game/native_hooks"
+   ],
+   "confidence": "exact",
+   "note": ""
+  },
+  {
+   "class": "net.minecraft.client.gui.screens.Screen",
+   "methods": [
+    "mouseScrolled"
+   ],
+   "hooks": [
+    "screen_mouse_scrolled_pre"
+   ],
+   "rust_targets": [
+    "crates/horizon-client/src/game/native_hooks"
+   ],
+   "confidence": "exact",
+   "note": ""
+  },
+  {
+   "class": "net.minecraft.client.gui.screens.Screen",
+   "methods": [
+    "charTyped"
+   ],
+   "hooks": [
+    "screen_char_typed_pre"
+   ],
+   "rust_targets": [
+    "crates/horizon-client/src/game/native_hooks"
+   ],
+   "confidence": "exact",
+   "note": ""
+  },
+  {
+   "class": "net.minecraft.client.gui.screens.TitleScreen",
+   "methods": [
+    "init"
+   ],
+   "hooks": [
+    "menu_button",
+    "menu_background"
+   ],
+   "rust_targets": [
+    "crates/horizon-client/src/game/native_hooks"
+   ],
+   "confidence": "partial",
+   "note": ""
+  },
+  {
+   "class": "net.minecraft.client.gui.screens.PauseScreen",
+   "methods": [
+    "createPauseMenu"
+   ],
+   "hooks": [
+    "menu_button"
+   ],
+   "rust_targets": [
+    "crates/horizon-client/src/game/native_hooks"
+   ],
+   "confidence": "partial",
+   "note": ""
+  },
+  {
+   "class": "net.minecraft.client.gui.components.toasts.ToastManager",
+   "methods": [
+    "addToast"
+   ],
+   "hooks": [
+    "toast_add"
+   ],
+   "rust_targets": [
+    "crates/horizon-client/src/game/native_hooks"
+   ],
+   "confidence": "exact",
+   "note": ""
+  },
+  {
+   "class": "net.minecraft.client.gui.components.ChatComponent",
+   "methods": [
+    "addMessage"
+   ],
+   "hooks": [
+    "client_chat_received"
+   ],
+   "rust_targets": [
+    "crates/horizon-client/src/game/native_hooks"
+   ],
+   "confidence": "close",
+   "note": ""
+  },
+  {
+   "class": "net.minecraft.client.multiplayer.ClientPacketListener",
+   "methods": [
+    "handleSystemChat",
+    "handlePlayerChat"
+   ],
+   "hooks": [
+    "client_chat_received"
+   ],
+   "rust_targets": [
+    "crates/horizon-client/src/game/native_hooks"
+   ],
+   "confidence": "close",
+   "note": ""
+  },
+  {
+   "class": "net.minecraft.client.multiplayer.ClientPacketListener",
+   "methods": [
+    "handleCustomPayload"
+   ],
+   "hooks": [
+    "client_packet"
+   ],
+   "rust_targets": [
+    "crates/horizon-client/src/game/native_hooks"
+   ],
+   "confidence": "close",
+   "note": ""
+  },
+  {
+   "class": "net.minecraft.client.multiplayer.ClientLevel",
+   "methods": [
+    "tick"
+   ],
+   "hooks": [
+    "client_tick_post"
+   ],
+   "rust_targets": [
+    "crates/horizon-client/src/game/native_hooks"
+   ],
+   "confidence": "partial",
+   "note": ""
+  },
+  {
+   "class": "net.minecraft.client.player.LocalPlayer",
+   "methods": [
+    "tick",
+    "aiStep"
+   ],
+   "hooks": [
+    "client_tick_post",
+    "movement_input"
+   ],
+   "rust_targets": [
+    "crates/horizon-client/src/game/native_hooks"
+   ],
+   "confidence": "partial",
+   "note": ""
+  },
+  {
+   "class": "net.minecraft.client.player.KeyboardInput",
+   "methods": [
+    "tick"
+   ],
+   "hooks": [
+    "movement_input"
+   ],
+   "rust_targets": [
+    "crates/horizon-client/src/game/native_hooks"
+   ],
+   "confidence": "exact",
+   "note": ""
+  },
+  {
+   "class": "net.minecraft.client.KeyboardHandler",
+   "methods": [
+    "keyPress"
+   ],
+   "hooks": [
+    "input_key"
+   ],
+   "rust_targets": [
+    "crates/horizon-client/src/game/native_hooks"
+   ],
+   "confidence": "exact",
+   "note": ""
+  },
+  {
+   "class": "net.minecraft.client.MouseHandler",
+   "methods": [
+    "onScroll"
+   ],
+   "hooks": [
+    "mouse_scrolling"
+   ],
+   "rust_targets": [
+    "crates/horizon-client/src/game/native_hooks"
+   ],
+   "confidence": "exact",
+   "note": ""
+  },
+  {
+   "class": "net.minecraft.client.MouseHandler",
+   "methods": [
+    "onPress"
+   ],
+   "hooks": [
+    "mouse_button_pre",
+    "mouse_button_post"
+   ],
+   "rust_targets": [
+    "crates/horizon-client/src/game/native_hooks"
+   ],
+   "confidence": "exact",
+   "note": ""
+  },
+  {
+   "class": "net.minecraft.client.sounds.SoundEngine",
+   "methods": [
+    "play"
+   ],
+   "hooks": [
+    "play_sound_source"
+   ],
+   "rust_targets": [
+    "crates/horizon-client-render/src/sound_engine/hooks.rs"
+   ],
+   "confidence": "exact",
+   "note": ""
+  },
+  {
+   "class": "net.minecraft.client.sounds.MusicManager",
+   "methods": [
+    "tick"
+   ],
+   "hooks": [
+    "music"
+   ],
+   "rust_targets": [
+    "crates/horizon-client/src/game/native_hooks"
+   ],
+   "confidence": "close",
+   "note": ""
+  },
+  {
+   "class": "net.minecraft.client.renderer.entity.EntityRenderer",
+   "methods": [
+    "renderNameTag"
+   ],
+   "hooks": [
+    "render_name_tag"
+   ],
+   "rust_targets": [
+    "crates/horizon-client/src/game/native_hooks"
+   ],
+   "confidence": "exact",
+   "note": ""
+  },
+  {
+   "class": "net.minecraft.client.renderer.entity.ItemFrameRenderer",
+   "methods": [
+    "render"
+   ],
+   "hooks": [
+    "render_item_in_frame"
+   ],
+   "rust_targets": [
+    "crates/horizon-client/src/game/native_hooks"
+   ],
+   "confidence": "close",
+   "note": ""
+  },
+  {
+   "class": "net.minecraft.client.renderer.ItemInHandRenderer",
+   "methods": [
+    "renderHandsWithItems",
+    "renderArmWithItem"
+   ],
+   "hooks": [
+    "render_hand"
+   ],
+   "rust_targets": [
+    "crates/horizon-client/src/game/native_hooks"
+   ],
+   "confidence": "close",
+   "note": "render_hand_pose is gone; render_hand covers the hand draw."
+  },
+  {
+   "class": "net.minecraft.client.renderer.LevelRenderer",
+   "methods": [
+    "shouldShowEntityOutlines"
+   ],
+   "hooks": [
+    "entity_outline"
+   ],
+   "rust_targets": [
+    "crates/horizon-client/src/game/native_hooks"
+   ],
+   "confidence": "close",
+   "note": ""
+  },
+  {
+   "class": "net.minecraft.client.renderer.blockentity.BlockEntityRenderDispatcher",
+   "methods": [
+    "render"
+   ],
+   "hooks": [
+    "block_entity_submit"
+   ],
+   "rust_targets": [
+    "crates/horizon-client/src/game/native_hooks"
+   ],
+   "confidence": "partial",
+   "note": ""
+  },
+  {
+   "class": "net.minecraft.client.renderer.block.model.BlockModel",
+   "methods": [
+    "bake"
+   ],
+   "hooks": [],
+   "rust_targets": [],
+   "confidence": "close",
+   "note": "No block model hook yet.",
+   "status": "missing"
+  },
+  {
+   "class": "net.minecraft.client.resources.model.ModelManager",
+   "methods": [
+    "reload"
+   ],
+   "hooks": [
+    "client_resources_reloaded"
+   ],
+   "rust_targets": [
+    "crates/horizon-client/src/game/native_hooks"
+   ],
+   "confidence": "partial",
+   "note": ""
+  },
+  {
+   "class": "net.minecraft.client.color.block.BlockColors",
+   "methods": [
+    "getColor"
+   ],
+   "hooks": [
+    "biome_colors"
+   ],
+   "rust_targets": [
+    "crates/horizon-client/src/game/native_hooks"
+   ],
+   "confidence": "partial",
+   "note": ""
+  },
+  {
+   "class": "net.minecraft.server.MinecraftServer",
+   "methods": [
+    "tickServer"
+   ],
+   "hooks": [
+    "server_tick"
+   ],
+   "rust_targets": [
+    "crates/horizon-client/src/game/native_hooks"
+   ],
+   "confidence": "exact",
+   "note": ""
+  },
+  {
+   "class": "net.minecraft.server.MinecraftServer",
+   "methods": [
+    "runServer",
+    "loadLevel"
+   ],
+   "hooks": [
+    "server_about_to_start"
+   ],
+   "rust_targets": [
+    "crates/horizon-client/src/game/native_hooks"
+   ],
+   "confidence": "close",
+   "note": ""
+  },
+  {
+   "class": "net.minecraft.server.MinecraftServer",
+   "methods": [
+    "stopServer"
+   ],
+   "hooks": [
+    "server_stopping"
+   ],
+   "rust_targets": [
+    "crates/horizon-client/src/game/native_hooks"
+   ],
+   "confidence": "exact",
+   "note": ""
+  },
+  {
+   "class": "net.minecraft.server.level.ServerLevel",
+   "methods": [
+    "tick"
+   ],
+   "hooks": [
+    "level_tick_pre",
+    "level_tick_post"
+   ],
+   "rust_targets": [
+    "crates/horizon-client/src/game/native_hooks"
+   ],
+   "confidence": "exact",
+   "note": ""
+  },
+  {
+   "class": "net.minecraft.server.level.ServerPlayer",
+   "methods": [
+    "tick"
+   ],
+   "hooks": [
+    "player_tick_pre",
+    "player_tick_post"
+   ],
+   "rust_targets": [
+    "crates/horizon-client/src/game/native_hooks"
+   ],
+   "confidence": "exact",
+   "note": ""
+  },
+  {
+   "class": "net.minecraft.server.level.ServerPlayer",
+   "methods": [
+    "die"
+   ],
+   "hooks": [
+    "player_died"
+   ],
+   "rust_targets": [
+    "crates/horizon-client/src/game/native_hooks"
+   ],
+   "confidence": "exact",
+   "note": ""
+  },
+  {
+   "class": "net.minecraft.server.level.ServerPlayer",
+   "methods": [
+    "changeDimension",
+    "teleport"
+   ],
+   "hooks": [
+    "player_changed_dimension"
+   ],
+   "rust_targets": [
+    "crates/horizon-client/src/game/native_hooks"
+   ],
+   "confidence": "close",
+   "note": ""
+  },
+  {
+   "class": "net.minecraft.server.players.PlayerList",
+   "methods": [
+    "placeNewPlayer"
+   ],
+   "hooks": [
+    "player_logged_in"
+   ],
+   "rust_targets": [
+    "crates/horizon-client/src/game/native_hooks"
+   ],
+   "confidence": "exact",
+   "note": ""
+  },
+  {
+   "class": "net.minecraft.server.players.PlayerList",
+   "methods": [
+    "remove"
+   ],
+   "hooks": [
+    "player_logged_out"
+   ],
+   "rust_targets": [
+    "crates/horizon-client/src/game/native_hooks"
+   ],
+   "confidence": "exact",
+   "note": ""
+  },
+  {
+   "class": "net.minecraft.server.players.PlayerList",
+   "methods": [
+    "respawn"
+   ],
+   "hooks": [
+    "player_respawned"
+   ],
+   "rust_targets": [
+    "crates/horizon-client/src/game/native_hooks"
+   ],
+   "confidence": "exact",
+   "note": ""
+  },
+  {
+   "class": "net.minecraft.world.entity.LivingEntity",
+   "methods": [
+    "hurtServer",
+    "hurt"
+   ],
+   "hooks": [
+    "living_incoming_damage"
+   ],
+   "rust_targets": [
+    "crates/horizon-client/src/game/native_hooks"
+   ],
+   "confidence": "exact",
+   "note": ""
+  },
+  {
+   "class": "net.minecraft.world.entity.LivingEntity",
+   "methods": [
+    "die"
+   ],
+   "hooks": [
+    "living_death"
+   ],
+   "rust_targets": [
+    "crates/horizon-client/src/game/native_hooks"
+   ],
+   "confidence": "exact",
+   "note": ""
+  },
+  {
+   "class": "net.minecraft.world.entity.Entity",
+   "methods": [
+    "tick",
+    "baseTick"
+   ],
+   "hooks": [
+    "player_tick_pre",
+    "player_tick_post"
+   ],
+   "rust_targets": [
+    "crates/horizon-client/src/game/native_hooks"
+   ],
+   "confidence": "partial",
+   "note": "No generic entity tick hook."
+  },
+  {
+   "class": "net.minecraft.world.entity.Entity",
+   "methods": [
+    "setLevel",
+    "addAdditionalSaveData"
+   ],
+   "hooks": [
+    "entity_join_level"
+   ],
+   "rust_targets": [
+    "crates/horizon-client/src/game/native_hooks"
+   ],
+   "confidence": "partial",
+   "note": ""
+  },
+  {
+   "class": "net.minecraft.world.entity.player.Player",
+   "methods": [
+    "attack"
+   ],
+   "hooks": [
+    "attack_entity"
+   ],
+   "rust_targets": [
+    "crates/horizon-client/src/game/native_hooks"
+   ],
+   "confidence": "exact",
+   "note": ""
+  },
+  {
+   "class": "net.minecraft.world.entity.player.Player",
+   "methods": [
+    "interactOn"
+   ],
+   "hooks": [
+    "entity_interact"
+   ],
+   "rust_targets": [
+    "crates/horizon-client/src/game/native_hooks"
+   ],
+   "confidence": "exact",
+   "note": ""
+  },
+  {
+   "class": "net.minecraft.world.entity.player.Player",
+   "methods": [
+    "drop"
+   ],
+   "hooks": [
+    "item_toss"
+   ],
+   "rust_targets": [
+    "crates/horizon-client/src/game/native_hooks"
+   ],
+   "confidence": "close",
+   "note": ""
+  },
+  {
+   "class": "net.minecraft.world.entity.item.ItemEntity",
+   "methods": [
+    "playerTouch"
+   ],
+   "hooks": [
+    "item_picked_up"
+   ],
+   "rust_targets": [
+    "crates/horizon-client/src/game/native_hooks"
+   ],
+   "confidence": "exact",
+   "note": ""
+  },
+  {
+   "class": "net.minecraft.world.item.Item",
+   "methods": [
+    "use"
+   ],
+   "hooks": [
+    "use_item"
+   ],
+   "rust_targets": [
+    "crates/horizon-client/src/game/native_hooks"
+   ],
+   "confidence": "exact",
+   "note": ""
+  },
+  {
+   "class": "net.minecraft.world.item.Item",
+   "methods": [
+    "useOn"
+   ],
+   "hooks": [
+    "use_item_on"
+   ],
+   "rust_targets": [
+    "crates/horizon-client/src/game/native_hooks"
+   ],
+   "confidence": "exact",
+   "note": ""
+  },
+  {
+   "class": "net.minecraft.world.item.ItemStack",
+   "methods": [
+    "getTooltipLines"
+   ],
+   "hooks": [
+    "tooltip"
+   ],
+   "rust_targets": [
+    "crates/horizon-client/src/game/native_hooks"
+   ],
+   "confidence": "close",
+   "note": ""
+  },
+  {
+   "class": "net.minecraft.world.level.block.Block",
+   "methods": [
+    "playerDestroy",
+    "destroy"
+   ],
+   "hooks": [
+    "break_block",
+    "player_destroyed_block"
+   ],
+   "rust_targets": [
+    "crates/horizon-client/src/game/native_hooks"
+   ],
+   "confidence": "close",
+   "note": ""
+  },
+  {
+   "class": "net.minecraft.world.level.block.state.BlockBehaviour",
+   "methods": [
+    "neighborChanged"
+   ],
+   "hooks": [
+    "neighbor_changed"
+   ],
+   "rust_targets": [
+    "crates/horizon-client/src/game/native_hooks"
+   ],
+   "confidence": "exact",
+   "note": ""
+  },
+  {
+   "class": "net.minecraft.world.level.block.state.BlockBehaviour",
+   "methods": [
+    "useWithoutItem",
+    "useItemOn"
+   ],
+   "hooks": [
+    "right_click_block"
+   ],
+   "rust_targets": [
+    "crates/horizon-client/src/game/native_hooks"
+   ],
+   "confidence": "close",
+   "note": ""
+  },
+  {
+   "class": "net.minecraft.world.level.Level",
+   "methods": [
+    "setBlock"
+   ],
+   "hooks": [
+    "block_changed",
+    "entity_place"
+   ],
+   "rust_targets": [
+    "crates/horizon-client/src/game/native_hooks"
+   ],
+   "confidence": "close",
+   "note": ""
+  },
+  {
+   "class": "net.minecraft.world.level.Level",
+   "methods": [
+    "explode"
+   ],
+   "hooks": [
+    "explosion_detonate"
+   ],
+   "rust_targets": [
+    "crates/horizon-client/src/game/native_hooks"
+   ],
+   "confidence": "close",
+   "note": ""
+  },
+  {
+   "class": "net.minecraft.server.level.ServerPlayerGameMode",
+   "methods": [
+    "destroyBlock"
+   ],
+   "hooks": [
+    "break_block"
+   ],
+   "rust_targets": [
+    "crates/horizon-client/src/game/native_hooks"
+   ],
+   "confidence": "exact",
+   "note": ""
+  },
+  {
+   "class": "net.minecraft.server.level.ServerPlayerGameMode",
+   "methods": [
+    "useItemOn"
+   ],
+   "hooks": [
+    "right_click_block"
+   ],
+   "rust_targets": [
+    "crates/horizon-client/src/game/native_hooks"
+   ],
+   "confidence": "exact",
+   "note": ""
+  },
+  {
+   "class": "net.minecraft.server.network.ServerGamePacketListenerImpl",
+   "methods": [
+    "handleChat"
+   ],
+   "hooks": [
+    "server_chat"
+   ],
+   "rust_targets": [
+    "crates/horizon-client/src/lan/hub/chat.rs"
+   ],
+   "confidence": "exact",
+   "note": ""
+  },
+  {
+   "class": "net.minecraft.server.network.ServerGamePacketListenerImpl",
+   "methods": [
+    "handleChatCommand"
+   ],
+   "hooks": [
+    "player_command"
+   ],
+   "rust_targets": [
+    "crates/horizon-client/src/game/native_hooks"
+   ],
+   "confidence": "close",
+   "note": ""
+  },
+  {
+   "class": "net.minecraft.commands.Commands",
+   "methods": [
+    "performCommand"
+   ],
+   "hooks": [
+    "player_command"
+   ],
+   "rust_targets": [
+    "crates/horizon-client/src/game/native_hooks"
+   ],
+   "confidence": "exact",
+   "note": ""
+  },
+  {
+   "class": "net.minecraft.commands.Commands",
+   "methods": [
+    "<init>"
+   ],
+   "hooks": [
+    "register_commands"
+   ],
+   "rust_targets": [
+    "crates/horizon-client/src/game/native_hooks"
+   ],
+   "confidence": "close",
+   "note": ""
+  },
+  {
+   "class": "net.minecraft.world.level.storage.loot.LootTable",
+   "methods": [
+    "getRandomItems"
+   ],
+   "hooks": [
+    "loot_drops"
+   ],
+   "rust_targets": [
+    "crates/horizon-client/src/game/native_hooks"
+   ],
+   "confidence": "close",
+   "note": ""
+  },
+  {
+   "class": "net.minecraft.server.packs.resources.ReloadableResourceManager",
+   "methods": [
+    "createReload"
+   ],
+   "hooks": [
+    "add_server_reload_listeners"
+   ],
+   "rust_targets": [
+    "crates/horizon-client/src/game/native_hooks"
+   ],
+   "confidence": "partial",
+   "note": ""
+  },
+  {
+   "class": "net.minecraft.world.level.chunk.LevelChunk",
+   "methods": [
+    "setBlockState"
+   ],
+   "hooks": [
+    "block_changed"
+   ],
+   "rust_targets": [
+    "crates/horizon-client/src/game/native_hooks"
+   ],
+   "confidence": "partial",
+   "note": ""
+  },
+  {
+   "class": "net.minecraft.client.OptionInstance",
+   "methods": [
+    "set"
+   ],
+   "hooks": [],
+   "rust_targets": [
+    "crates/horizon-client/src/game/native_hooks"
+   ],
+   "confidence": "partial",
+   "note": "No hook for option changes in the new hook set; OptionInstance#set has no trait-mod equivalent."
+  },
+  {
+   "class": "net.minecraft.client.Options",
+   "methods": [
+    "load",
+    "save"
+   ],
+   "hooks": [
+    "register_configs"
+   ],
+   "rust_targets": [
+    "crates/horizon-client/src/game/native_hooks"
+   ],
+   "confidence": "partial",
+   "note": ""
+  },
+  {
+   "class": "net.minecraft.client.renderer.LightTexture",
+   "methods": [
+    "updateLightTexture"
+   ],
+   "hooks": [],
+   "rust_targets": [],
+   "confidence": "close",
+   "note": "No lightmap hook; fullbright mods use native/fullbright.",
+   "status": "missing"
+  },
+  {
+   "class": "net.minecraft.client.renderer.chunk.SectionCompiler",
+   "methods": [
+    "compile"
+   ],
+   "hooks": [],
+   "rust_targets": [],
+   "confidence": "close",
+   "note": "No mesher hook; performance mixins are built in.",
+   "status": "missing"
+  },
+  {
+   "class": "net.minecraft.client.renderer.texture.TextureAtlas",
+   "methods": [
+    "upload"
+   ],
+   "hooks": [],
+   "rust_targets": [],
+   "confidence": "close",
+   "note": "No atlas hook.",
+   "status": "missing"
+  },
+  {
+   "class": "net.minecraft.world.entity.ai.goal.GoalSelector",
+   "methods": [
+    "tick"
+   ],
+   "hooks": [],
+   "rust_targets": [],
+   "confidence": "close",
+   "note": "No mob AI hook.",
+   "status": "missing"
+  },
+  {
+   "class": "net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator",
+   "methods": [
+    "fillFromNoise"
+   ],
+   "hooks": [],
+   "rust_targets": [],
+   "confidence": "close",
+   "note": "No worldgen hook.",
+   "status": "missing"
+  },
+  {
+   "class": "net.minecraft.client.gui.screens.inventory.AbstractContainerScreen",
+   "methods": [
+    "render",
+    "renderTooltip"
+   ],
+   "hooks": [
+    "screen_draw",
+    "tooltip"
+   ],
+   "rust_targets": [
+    "crates/horizon-client/src/game/native_hooks"
+   ],
+   "confidence": "close",
+   "note": ""
+  },
+  {
+   "class": "net.minecraft.client.gui.screens.inventory.InventoryScreen",
+   "methods": [
+    "init"
+   ],
+   "hooks": [
+    "screen_init_post"
+   ],
+   "rust_targets": [
+    "crates/horizon-client/src/game/native_hooks"
+   ],
+   "confidence": "close",
+   "note": ""
+  },
+  {
+   "class": "net.minecraft.client.gui.screens.ChatScreen",
+   "methods": [
+    "handleChatInput"
+   ],
+   "hooks": [
+    "client_chat"
+   ],
+   "rust_targets": [
+    "crates/horizon-client/src/game/native_hooks"
+   ],
+   "confidence": "close",
+   "note": ""
+  },
+  {
+   "class": "net.minecraft.client.gui.screens.options.OptionsScreen",
+   "methods": [
+    "init"
+   ],
+   "hooks": [
+    "menu_button"
+   ],
+   "rust_targets": [
+    "crates/horizon-client/src/game/native_hooks"
+   ],
+   "confidence": "partial",
+   "note": ""
+  },
+  {
+   "class": "net.minecraft.client.multiplayer.MultiPlayerGameMode",
+   "methods": [
+    "useItemOn",
+    "startDestroyBlock"
+   ],
+   "hooks": [
+    "right_click_block",
+    "left_click_block"
+   ],
+   "rust_targets": [
+    "crates/horizon-client/src/game/native_hooks"
+   ],
+   "confidence": "close",
+   "note": ""
+  },
+  {
+   "class": "net.minecraft.client.multiplayer.ClientLevel",
+   "methods": [
+    "setBlocksDirty"
+   ],
+   "hooks": [
+    "block_changed"
+   ],
+   "rust_targets": [
+    "crates/horizon-client/src/game/native_hooks"
+   ],
+   "confidence": "partial",
+   "note": ""
+  },
+  {
+   "class": "net.minecraft.world.entity.player.Inventory",
+   "methods": [
+    "add"
+   ],
+   "hooks": [
+    "item_picked_up"
+   ],
+   "rust_targets": [
+    "crates/horizon-client/src/game/native_hooks"
+   ],
+   "confidence": "partial",
+   "note": ""
+  },
+  {
+   "class": "net.minecraft.world.inventory.AbstractContainerMenu",
+   "methods": [
+    "clicked"
+   ],
+   "hooks": [
+    "screen_click"
+   ],
+   "rust_targets": [
+    "crates/horizon-client/src/game/native_hooks"
+   ],
+   "confidence": "partial",
+   "note": ""
+  },
+  {
+   "class": "net.minecraft.world.entity.projectile.Projectile",
+   "methods": [
+    "tick"
+   ],
+   "hooks": [
+    "player_tick_pre",
+    "player_tick_post"
+   ],
+   "rust_targets": [
+    "crates/horizon-client/src/game/native_hooks"
+   ],
+   "confidence": "partial",
+   "note": "No generic projectile hook."
+  },
+  {
+   "class": "net.minecraft.world.entity.monster.Monster",
+   "methods": [
+    "checkMonsterSpawnRules"
+   ],
+   "hooks": [],
+   "rust_targets": [],
+   "confidence": "close",
+   "note": "No spawn hook.",
+   "status": "missing"
+  },
+  {
+   "class": "net.minecraft.world.level.NaturalSpawner",
+   "methods": [
+    "spawnForChunk"
+   ],
+   "hooks": [],
+   "rust_targets": [],
+   "confidence": "close",
+   "note": "No spawn hook.",
+   "status": "missing"
+  },
+  {
+   "class": "net.minecraft.world.level.block.entity.BlockEntity",
+   "methods": [
+    "setChanged"
+   ],
+   "hooks": [
+    "block_entity"
+   ],
+   "rust_targets": [
+    "crates/horizon-client/src/game/native_hooks"
+   ],
+   "confidence": "partial",
+   "note": ""
+  },
+  {
+   "class": "net.minecraft.client.gui.components.DebugScreenOverlay",
+   "methods": [
+    "render",
+    "drawGameInformation",
+    "drawSystemInformation",
+    "getGameInformation",
+    "getSystemInformation"
+   ],
+   "hooks": [
+    "gui_layer_pre",
+    "gui_layer_post",
+    "gui_render_post"
+   ],
+   "rust_targets": [],
+   "confidence": "partial",
+   "note": "Horizon draws its own F3 screen; a mod can draw over or beside it, not edit vanilla's lines"
+  },
+  {
+   "class": "net.minecraft.client.gui.screens.inventory.BookViewScreen",
+   "methods": [
+    "render",
+    "init"
+   ],
+   "hooks": [
+    "screen_render_post"
+   ],
+   "rust_targets": [],
+   "confidence": "partial",
+   "note": "draw after the book screen"
+  },
+  {
+   "class": "com.mojang.blaze3d.audio.Channel",
+   "methods": [
+    "setVolume",
+    "setPitch",
+    "play",
+    "setSelfPosition"
+   ],
+   "hooks": [
+    "play_sound_source"
+   ],
+   "rust_targets": [],
+   "confidence": "partial",
+   "note": "Horizon's mixer is Rust: change volume/pitch per sound through sound_play"
+  }
+ ]
+}

@@ -1,0 +1,43 @@
+diff --git a/crates/horizon-client/src/game/interface/options.rs b/crates/horizon-client/src/game/interface/options.rs
+index 0f7b428..ce75cf6 100644
+--- a/crates/horizon-client/src/game/interface/options.rs
++++ b/crates/horizon-client/src/game/interface/options.rs
+@@ -103,8 +103,19 @@ impl Game<'_> {
+         horizon_client::logging::player_dir().join("options.txt")
+     }
+     /// The game folder (the working directory): what its players share, saves, packs, mods.
++    /// Kept after the first ask: HUD mods and the shader-pack list ask every frame, and getcwd
++    /// costs a few syscalls on macOS (13.7% of the render thread in a forest flight).
++    /// `forget_game_dir` drops it when the folder changes. Tests change the working directory
++    /// freely, so they always ask.
+     pub(super) fn game_dir() -> std::path::PathBuf {
+-        std::env::current_dir().unwrap_or_default()
++        if cfg!(test) {
++            return std::env::current_dir().unwrap_or_default();
++        }
++        let mut dir = GAME_DIR.lock().unwrap_or_else(|e| e.into_inner());
++        dir.get_or_insert_with(|| std::env::current_dir().unwrap_or_default()).clone()
++    }
++    pub(crate) fn forget_game_dir() {
++        *GAME_DIR.lock().unwrap_or_else(|e| e.into_inner()) = None;
+     }
+     /// `shaderpacks/` in the game folder.
+     pub(super) fn shader_packs_dir() -> std::path::PathBuf {
+@@ -1053,3 +1064,5 @@ mod controller_context_tests {
+         );
+     }
+ }
++
++static GAME_DIR: std::sync::Mutex<Option<std::path::PathBuf>> = std::sync::Mutex::new(None);
+diff --git a/crates/horizon-client/src/game/runtime/launch_options.rs b/crates/horizon-client/src/game/runtime/launch_options.rs
+index 1bf6a36..4279dc7 100644
+--- a/crates/horizon-client/src/game/runtime/launch_options.rs
++++ b/crates/horizon-client/src/game/runtime/launch_options.rs
+@@ -144,6 +144,7 @@ impl Options {
+             std::fs::create_dir_all(&dir)
+                 .and_then(|()| std::env::set_current_dir(&dir))
+                 .map_err(|e| format!("game folder {}: {e}", dir.display()))?;
++            Game::forget_game_dir();
+         }
+         // Vanilla's quick play (Main, QuickPlay.joinSingleplayerWorld): only a
+         // world that exists opens; else the title screen. --world also creates one.

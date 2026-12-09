@@ -1,0 +1,3887 @@
+{
+ "add_attribute_tooltips": {
+  "event": "AddAttributeTooltipsEvent",
+  "signature": "fn add_attribute_tooltips(&self, host: &dyn ClientHost, event: &mut AddAttributeTooltipsEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "add_client_reload_listeners": {
+  "event": "AddClientReloadListenersEvent",
+  "signature": "fn add_client_reload_listeners(&self, host: &dyn ClientHost, event: &mut AddClientReloadListenersEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "add_pack_finders": {
+  "event": "AddPackFindersEvent",
+  "signature": "fn add_pack_finders(&self, host: HostSide, event: &mut AddPackFindersEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "add_section_geometry": {
+  "event": "AddSectionGeometryEvent",
+  "signature": "fn add_section_geometry(&self, context: &RegistrationContext, event: &mut AddSectionGeometryEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "add_server_reload_listeners": {
+  "event": "AddServerReloadListenersEvent",
+  "signature": "fn add_server_reload_listeners(&self, host: &dyn Host, event: &mut AddServerReloadListenersEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "adjacent_block_path_type": {
+  "event": "AdjacentBlockPathTypeEvent",
+  "signature": "fn adjacent_block_path_type(&self, host: &dyn Host, event: &mut AdjacentBlockPathTypeEvent) -> Option<mod_api::PathType>",
+  "trait": "BlockPart"
+ },
+ "affect_neighbors_after_removal": {
+  "event": "AffectNeighborsAfterRemovalEvent",
+  "signature": "fn affect_neighbors_after_removal(&self, level: &dyn LevelHost, event: &mut AffectNeighborsAfterRemovalEvent<'_>)",
+  "trait": "BlockPart"
+ },
+ "alter_ground": {
+  "event": "AlterGroundEvent",
+  "signature": "fn alter_ground(&self, context: &dyn WorldgenHost, event: &mut AlterGroundEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "analog_output": {
+  "event": "AnalogOutputEvent",
+  "signature": "fn analog_output(&self, level: &dyn LevelHost, event: &mut AnalogOutputEvent)",
+  "trait": "BlockPart"
+ },
+ "animal_tame": {
+  "event": "AnimalTameEvent",
+  "signature": "fn animal_tame(&self, host: &mut dyn ServerHost, event: &mut AnimalTameEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "anvil_craft_post": {
+  "event": "AnvilCraftPostEvent",
+  "signature": "fn anvil_craft_post(&self, host: &mut dyn ServerHost, event: &mut AnvilCraftPostEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "anvil_craft_pre": {
+  "event": "AnvilCraftPreEvent",
+  "signature": "fn anvil_craft_pre(&self, host: &mut dyn ServerHost, event: &mut AnvilCraftPreEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "anvil_damaged": {
+  "event": "AnvilDamagedEvent",
+  "signature": "fn anvil_damaged(&self, host: &mut dyn ServerHost, event: &mut AnvilDamagedEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "anvil_update": {
+  "event": "AnvilUpdateEvent",
+  "signature": "fn anvil_update(&self, host: HostSide, event: &mut AnvilUpdateEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "apply_effect_tick": {
+  "event": "ApplyEffectTickEvent",
+  "signature": "fn apply_effect_tick(&self, host: &dyn Host, event: &mut ApplyEffectTickEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "apply_enchantments": {
+  "event": "ApplyEnchantmentsEvent",
+  "signature": "fn apply_enchantments(&self, host: &dyn Host, event: &mut ApplyEnchantmentsEvent<'_>)",
+  "trait": "ItemPart"
+ },
+ "arm_pose_transform": {
+  "event": "ArmPoseTransformEvent",
+  "signature": "fn arm_pose_transform(&self, host: &dyn ClientHost, event: &mut ArmPoseTransformEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "armor_hurt": {
+  "event": "ArmorHurtEvent",
+  "signature": "fn armor_hurt(&self, host: &mut dyn ServerHost, event: &mut ArmorHurtEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "armor_stand_manipulate": {
+  "event": "ArmorStandManipulateEvent",
+  "signature": "fn armor_stand_manipulate(&self, host: &mut dyn ServerHost, event: &mut ArmorStandManipulateEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "arrow_loose": {
+  "event": "ArrowLooseEvent",
+  "signature": "fn arrow_loose(&self, host: &mut dyn ServerHost, event: &mut ArrowLooseEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "arrow_nock": {
+  "event": "ArrowNockEvent",
+  "signature": "fn arrow_nock(&self, host: &mut dyn ServerHost, event: &mut ArrowNockEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "attack_entity": {
+  "event": "AttackEntityEvent",
+  "signature": "fn attack_entity(&self, host: &mut dyn ServerHost, event: &mut AttackEntityEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "baby_entity_spawn": {
+  "event": "BabyEntitySpawnEvent",
+  "signature": "fn baby_entity_spawn(&self, host: &mut dyn ServerHost, event: &mut BabyEntitySpawnEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "bake_model_loader": {
+  "event": "BakeModelLoaderEvent",
+  "signature": "fn bake_model_loader(&self, context: &RegistrationContext, event: &mut BakeModelLoaderEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "beacon_color_multiplier": {
+  "event": "BeaconColorMultiplierEvent",
+  "signature": "fn beacon_color_multiplier(&self, host: &dyn Host, event: &mut BeaconColorMultiplierEvent<'_>)",
+  "trait": "BlockPart"
+ },
+ "beacon_state_change": {
+  "event": "BeaconStateChangeEvent",
+  "signature": "fn beacon_state_change(&self, host: &mut dyn ServerHost, event: &mut BeaconStateChangeEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "bell_ring": {
+  "event": "BellRingEvent",
+  "signature": "fn bell_ring(&self, level: &dyn LevelHost, event: &mut BellRingEvent) -> Flow",
+  "trait": "Hooks"
+ },
+ "biome_colors": {
+  "event": "BiomeColorsEvent",
+  "signature": "fn biome_colors(&self, host: &dyn ClientHost, event: &mut BiomeColorsEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "block_break_progress_update": {
+  "event": "BlockBreakProgressUpdateEvent",
+  "signature": "fn block_break_progress_update(&self, host: &mut dyn ServerHost, event: &mut BlockBreakProgressUpdateEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "block_burn": {
+  "event": "BlockBurnEvent",
+  "signature": "fn block_burn(&self, level: &dyn LevelHost, event: &mut BlockBurnEvent) -> Flow",
+  "trait": "Hooks"
+ },
+ "block_changed": {
+  "event": "BlockChangedEvent",
+  "signature": "fn block_changed(&self, level: &dyn LevelHost, event: &mut BlockChangedEvent)",
+  "trait": "Hooks"
+ },
+ "block_cook": {
+  "event": "BlockCookEvent",
+  "signature": "fn block_cook(&self, host: &mut dyn ServerHost, event: &mut BlockCookEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "block_damage_abort": {
+  "event": "BlockDamageAbortEvent",
+  "signature": "fn block_damage_abort(&self, host: &mut dyn ServerHost, event: &mut BlockDamageAbortEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "block_dispense_armor": {
+  "event": "BlockDispenseArmorEvent",
+  "signature": "fn block_dispense_armor(&self, host: &mut dyn ServerHost, event: &mut BlockDispenseArmorEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "block_drops": {
+  "event": "BlockDropsEvent",
+  "signature": "fn block_drops(&self, level: &dyn LevelHost, event: &mut BlockDropsEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "block_entity": {
+  "event": "BlockEntityEvent",
+  "signature": "fn block_entity(&self, level: LevelSide, event: &mut BlockEntityEvent<'_>) -> Option<Compound>",
+  "trait": "BlockEntityPart"
+ },
+ "block_entity_client_tick": {
+  "event": "BlockEntityClientTickEvent",
+  "signature": "fn block_entity_client_tick(&self, host: &mut dyn ClientHost, event: &mut BlockEntityClientTickEvent<'_>)",
+  "trait": "BlockEntityPart"
+ },
+ "block_entity_client_ticks": {
+  "event": "BlockEntityClientTicksEvent",
+  "signature": "fn block_entity_client_ticks(&self, host: &dyn ClientHost, event: &mut BlockEntityClientTicksEvent<'_>)",
+  "trait": "BlockEntityPart"
+ },
+ "block_entity_data_received": {
+  "event": "BlockEntityDataReceivedEvent",
+  "signature": "fn block_entity_data_received(&self, host: &dyn ClientHost, event: &mut BlockEntityDataReceivedEvent<'_>)",
+  "trait": "BlockEntityPart"
+ },
+ "block_entity_on_load": {
+  "event": "BlockEntityOnLoadEvent",
+  "signature": "fn block_entity_on_load(&self, host: HostSide, event: &mut BlockEntityOnLoadEvent)",
+  "trait": "BlockEntityPart"
+ },
+ "block_entity_render_bounding_box": {
+  "event": "BlockEntityRenderBoundingBoxEvent",
+  "signature": "fn block_entity_render_bounding_box(&self, host: &dyn ClientHost, event: &mut BlockEntityRenderBoundingBoxEvent<'_>)",
+  "trait": "BlockEntityPart"
+ },
+ "block_entity_submit": {
+  "event": "BlockEntitySubmitEvent",
+  "signature": "fn block_entity_submit(&self, host: &dyn ClientHost, event: &mut BlockEntitySubmitEvent<'_>)",
+  "trait": "BlockEntityPart"
+ },
+ "block_entity_tick": {
+  "event": "BlockEntityTickEvent",
+  "signature": "fn block_entity_tick(&self, host: &mut dyn ServerHost, event: &mut BlockEntityTickEvent<'_>)",
+  "trait": "BlockEntityPart"
+ },
+ "block_entity_ticks": {
+  "event": "BlockEntityTicksEvent",
+  "signature": "fn block_entity_ticks(&self, host: &dyn Host, event: &mut BlockEntityTicksEvent<'_>)",
+  "trait": "BlockEntityPart"
+ },
+ "block_entity_type_add_blocks": {
+  "event": "BlockEntityTypeAddBlocksEvent",
+  "signature": "fn block_entity_type_add_blocks(&self, context: &RegistrationContext, event: &mut BlockEntityTypeAddBlocksEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "block_entity_update_tag": {
+  "event": "BlockEntityUpdateTagEvent",
+  "signature": "fn block_entity_update_tag(&self, event: &mut BlockEntityUpdateTagEvent<'_>) -> Option<Compound>",
+  "trait": "BlockEntityPart"
+ },
+ "block_entity_view_distance": {
+  "event": "BlockEntityViewDistanceEvent",
+  "signature": "fn block_entity_view_distance(&self, host: &dyn ClientHost, event: &mut BlockEntityViewDistanceEvent<'_>)",
+  "trait": "BlockEntityPart"
+ },
+ "block_fade": {
+  "event": "BlockFadeEvent",
+  "signature": "fn block_fade(&self, level: &dyn LevelHost, event: &mut BlockFadeEvent) -> Flow",
+  "trait": "Hooks"
+ },
+ "block_failed_dispense": {
+  "event": "BlockFailedDispenseEvent",
+  "signature": "fn block_failed_dispense(&self, host: &mut dyn ServerHost, event: &mut BlockFailedDispenseEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "block_form": {
+  "event": "BlockFormEvent",
+  "signature": "fn block_form(&self, level: &dyn LevelHost, event: &mut BlockFormEvent) -> Flow",
+  "trait": "Hooks"
+ },
+ "block_grow_feature": {
+  "event": "BlockGrowFeatureEvent",
+  "signature": "fn block_grow_feature(&self, level: &mut dyn LevelRandomHost, event: &mut BlockGrowFeatureEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "block_highlight": {
+  "event": "BlockHighlightEvent",
+  "signature": "fn block_highlight(&self, host: &dyn ClientHost, event: &mut BlockHighlightEvent) -> Flow",
+  "trait": "Hooks"
+ },
+ "block_ignite": {
+  "event": "BlockIgniteEvent",
+  "signature": "fn block_ignite(&self, level: &dyn LevelHost, event: &mut BlockIgniteEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "block_jump_factor": {
+  "event": "BlockJumpFactorEvent",
+  "signature": "fn block_jump_factor(&self, context: &dyn LoopContext, event: &mut BlockJumpFactorEvent)",
+  "trait": "BlockPart"
+ },
+ "block_lock_check": {
+  "event": "BlockLockCheckEvent",
+  "signature": "fn block_lock_check(&self, host: &mut dyn ServerHost, event: &mut BlockLockCheckEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "block_path_type": {
+  "event": "BlockPathTypeEvent",
+  "signature": "fn block_path_type(&self, host: &dyn Host, event: &mut BlockPathTypeEvent) -> Option<mod_api::PathType>",
+  "trait": "BlockPart"
+ },
+ "block_receive_game": {
+  "event": "BlockReceiveGameEvent",
+  "signature": "fn block_receive_game(&self, host: &mut dyn ServerHost, event_: &mut BlockReceiveGameEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "block_render_visibility": {
+  "event": "BlockRenderVisibilityEvent",
+  "signature": "fn block_render_visibility(&self, host: &dyn ClientHost, event: &mut BlockRenderVisibilityEvent)",
+  "trait": "BlockPart"
+ },
+ "block_screen_effect_draw": {
+  "event": "BlockScreenEffectDrawEvent",
+  "signature": "fn block_screen_effect_draw(&self, host: &dyn ClientHost, event: &mut BlockScreenEffectDrawEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "block_shear_entity": {
+  "event": "BlockShearEntityEvent",
+  "signature": "fn block_shear_entity(&self, host: &mut dyn ServerHost, event: &mut BlockShearEntityEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "block_signal": {
+  "event": "BlockSignalEvent",
+  "signature": "fn block_signal(&self, level: &dyn LevelHost, event: &mut BlockSignalEvent)",
+  "trait": "BlockPart"
+ },
+ "block_speed_factor": {
+  "event": "BlockSpeedFactorEvent",
+  "signature": "fn block_speed_factor(&self, context: &dyn LoopContext, event: &mut BlockSpeedFactorEvent)",
+  "trait": "BlockPart"
+ },
+ "block_spread": {
+  "event": "BlockSpreadEvent",
+  "signature": "fn block_spread(&self, level: &dyn LevelHost, event: &mut BlockSpreadEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "block_step_on": {
+  "event": "BlockStepOnEvent",
+  "signature": "fn block_step_on(&self, event: &mut BlockStepOnEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "block_tool_modification": {
+  "event": "BlockToolModificationEvent",
+  "signature": "fn block_tool_modification(&self, host: &dyn Host, event: &mut BlockToolModificationEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "blocks": {
+  "event": "BlocksEvent",
+  "signature": "fn blocks(&self, context: &RegistrationContext, event: &mut BlocksEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "bonemeal": {
+  "event": "BonemealEvent",
+  "signature": "fn bonemeal(&self, host: HostSide, event: &mut BonemealEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "bounce_on": {
+  "event": "BounceOnEvent",
+  "signature": "fn bounce_on(&self, level: &mut dyn LevelRandomHost, event: &mut BounceOnEvent<'_>)",
+  "trait": "BlockPart"
+ },
+ "bounce_restitution": {
+  "event": "BounceRestitutionEvent",
+  "signature": "fn bounce_restitution(&self, level: LevelSide, event: &mut BounceRestitutionEvent<'_>)",
+  "trait": "BlockPart"
+ },
+ "break_block": {
+  "event": "BreakBlockEvent",
+  "signature": "fn break_block(&self, host: &mut dyn ServerHost, event: &mut BreakBlockEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "brewing_complete": {
+  "event": "BrewingCompleteEvent",
+  "signature": "fn brewing_complete(&self, host: &mut dyn ServerHost, event: &mut BrewingCompleteEvent)",
+  "trait": "Hooks"
+ },
+ "brewing_fuel": {
+  "event": "BrewingFuelEvent",
+  "signature": "fn brewing_fuel(&self, host: &mut dyn ServerHost, event: &mut BrewingFuelEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "brewing_start": {
+  "event": "BrewingStartEvent",
+  "signature": "fn brewing_start(&self, host: &mut dyn ServerHost, event: &mut BrewingStartEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "broadcast_message": {
+  "event": "BroadcastMessageEvent",
+  "signature": "fn broadcast_message(&self, host: &dyn Host, event: &mut BroadcastMessageEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "bucket_empty": {
+  "event": "BucketEmptyEvent",
+  "signature": "fn bucket_empty(&self, host: &mut dyn ServerHost, event: &mut BucketEmptyEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "build_creative_mode_tab_contents": {
+  "event": "BuildCreativeModeTabContentsEvent",
+  "signature": "fn build_creative_mode_tab_contents(&self, host: &mut dyn ClientHost, event: &mut BuildCreativeModeTabContentsEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "calculate_player_turn": {
+  "event": "CalculatePlayerTurnEvent",
+  "signature": "fn calculate_player_turn(&self, host: &dyn ClientHost, event: &mut CalculatePlayerTurnEvent)",
+  "trait": "Hooks"
+ },
+ "camera_distance": {
+  "event": "CameraDistanceEvent",
+  "signature": "fn camera_distance(&self, host: &dyn ClientHost, event: &mut CameraDistanceEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "camera_pose": {
+  "event": "CameraPoseEvent",
+  "signature": "fn camera_pose(&self, host: &dyn ClientHost, event: &mut CameraPoseEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "camera_roll": {
+  "event": "CameraRollEvent",
+  "signature": "fn camera_roll(&self, host: &dyn ClientHost, event: &mut CameraRollEvent)",
+  "trait": "Hooks"
+ },
+ "camera_shake": {
+  "event": "CameraShakeEvent",
+  "signature": "fn camera_shake(&self, host: &dyn ClientHost, event: &mut CameraShakeEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "camera_submersion": {
+  "event": "CameraSubmersionEvent",
+  "signature": "fn camera_submersion(&self, host: &dyn ClientHost, event: &mut CameraSubmersionEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "camera_type_cycle": {
+  "event": "CameraTypeCycleEvent",
+  "signature": "fn camera_type_cycle(&self, host: &mut dyn ClientHost, event: &mut CameraTypeCycleEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "campfire_start": {
+  "event": "CampfireStartEvent",
+  "signature": "fn campfire_start(&self, host: &mut dyn ServerHost, event: &mut CampfireStartEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "can_be_connected_to": {
+  "event": "CanBeConnectedToEvent",
+  "signature": "fn can_be_connected_to(&self, level: &dyn LevelHost, event: &mut CanBeConnectedToEvent) -> Option<bool>",
+  "trait": "BlockPart"
+ },
+ "can_be_hydrated": {
+  "event": "CanBeHydratedEvent",
+  "signature": "fn can_be_hydrated(&self, level: &dyn LevelHost, event: &mut CanBeHydratedEvent) -> Option<bool>",
+  "trait": "BlockPart"
+ },
+ "can_continue_sleeping": {
+  "event": "CanContinueSleepingEvent",
+  "signature": "fn can_continue_sleeping(&self, host: &mut dyn ServerHost, event: &mut CanContinueSleepingEvent<'_>) -> Option<bool>",
+  "trait": "Hooks"
+ },
+ "can_drop_from_explosion": {
+  "event": "CanDropFromExplosionEvent",
+  "signature": "fn can_drop_from_explosion(&self, level: &dyn LevelHost, event: &mut CanDropFromExplosionEvent<'_>) -> Option<bool>",
+  "trait": "BlockPart"
+ },
+ "can_eat": {
+  "event": "CanEatEvent",
+  "signature": "fn can_eat(&self, host: &dyn Host, event: &mut CanEatEvent<'_>) -> Option<bool>",
+  "trait": "Hooks"
+ },
+ "can_entity_destroy": {
+  "event": "CanEntityDestroyEvent",
+  "signature": "fn can_entity_destroy(&self, host: &dyn Host, event: &mut CanEntityDestroyEvent) -> Option<bool>",
+  "trait": "BlockPart"
+ },
+ "can_equip": {
+  "event": "CanEquipEvent",
+  "signature": "fn can_equip(&self, host: &dyn Host, event: &mut CanEquipEvent<'_>)",
+  "trait": "ItemPart"
+ },
+ "can_fit_inside_container_items": {
+  "event": "CanFitInsideContainerItemsEvent",
+  "signature": "fn can_fit_inside_container_items(&self, context: &dyn LoopContext, event: &mut CanFitInsideContainerItemsEvent<'_>)",
+  "trait": "ItemPart"
+ },
+ "can_grindstone_repair": {
+  "event": "CanGrindstoneRepairEvent",
+  "signature": "fn can_grindstone_repair(&self, context: &dyn LoopContext, event: &mut CanGrindstoneRepairEvent<'_>)",
+  "trait": "ItemPart"
+ },
+ "can_harvest_block": {
+  "event": "CanHarvestBlockEvent",
+  "signature": "fn can_harvest_block(&self, host: HostSide, event: &mut CanHarvestBlockEvent)",
+  "trait": "BlockPart"
+ },
+ "can_perform_action": {
+  "event": "CanPerformActionEvent",
+  "signature": "fn can_perform_action(&self, host: &dyn Host, event: &mut CanPerformActionEvent<'_>)",
+  "trait": "ItemPart"
+ },
+ "can_player_sleep": {
+  "event": "CanPlayerSleepEvent",
+  "signature": "fn can_player_sleep(&self, host: &mut dyn ServerHost, event: &mut CanPlayerSleepEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "can_stick_to": {
+  "event": "CanStickToEvent",
+  "signature": "fn can_stick_to(&self, level: &dyn LevelHost, event: &mut CanStickToEvent)",
+  "trait": "BlockPart"
+ },
+ "can_survive": {
+  "event": "CanSurviveEvent",
+  "signature": "fn can_survive(&self, level: &dyn LevelHost, event: &mut CanSurviveEvent) -> Option<bool>",
+  "trait": "BlockPart"
+ },
+ "can_survive_v2": {
+  "event": "CanSurviveV2Event",
+  "signature": "fn can_survive_v2(&self, context: &dyn WorldgenHost, event: &mut CanSurviveV2Event) -> Option<bool>",
+  "trait": "BlockPart"
+ },
+ "can_sustain_plant": {
+  "event": "CanSustainPlantEvent",
+  "signature": "fn can_sustain_plant(&self, level: &dyn LevelHost, event: &mut CanSustainPlantEvent) -> Option<bool>",
+  "trait": "BlockPart"
+ },
+ "can_sustain_plant_v2": {
+  "event": "CanSustainPlantV2Event",
+  "signature": "fn can_sustain_plant_v2(&self, context: &dyn WorldgenHost, event: &mut CanSustainPlantV2Event) -> Option<bool>",
+  "trait": "BlockPart"
+ },
+ "cauldron_level_changed": {
+  "event": "CauldronLevelChangedEvent",
+  "signature": "fn cauldron_level_changed(&self, level: &dyn LevelHost, event: &mut CauldronLevelChangedEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "chat_recipient": {
+  "event": "ChatRecipientEvent",
+  "signature": "fn chat_recipient(&self, host: &mut dyn ServerHost, event: &mut ChatRecipientEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "chat_suggestion_applied": {
+  "event": "ChatSuggestionAppliedEvent",
+  "signature": "fn chat_suggestion_applied(&self, host: &dyn ClientHost, event: &mut ChatSuggestionAppliedEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "chunk_load": {
+  "event": "ChunkLoadEvent",
+  "signature": "fn chunk_load(&self, host: &mut dyn ServerHost, event: &mut ChunkLoadEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "chunk_sent": {
+  "event": "ChunkSentEvent",
+  "signature": "fn chunk_sent(&self, host: &mut dyn ServerHost, event: &mut ChunkSentEvent)",
+  "trait": "Hooks"
+ },
+ "chunk_ticket_level_updated": {
+  "event": "ChunkTicketLevelUpdatedEvent",
+  "signature": "fn chunk_ticket_level_updated(&self, host: &mut dyn ServerHost, event: &mut ChunkTicketLevelUpdatedEvent)",
+  "trait": "Hooks"
+ },
+ "chunk_unload": {
+  "event": "ChunkUnloadEvent",
+  "signature": "fn chunk_unload(&self, host: &mut dyn ServerHost, event: &mut ChunkUnloadEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "chunk_unwatch": {
+  "event": "ChunkUnwatchEvent",
+  "signature": "fn chunk_unwatch(&self, host: &mut dyn ServerHost, event: &mut ChunkUnwatchEvent)",
+  "trait": "Hooks"
+ },
+ "chunk_watch": {
+  "event": "ChunkWatchEvent",
+  "signature": "fn chunk_watch(&self, host: &mut dyn ServerHost, event: &mut ChunkWatchEvent)",
+  "trait": "Hooks"
+ },
+ "client_attack_target": {
+  "event": "ClientAttackTargetEvent",
+  "signature": "fn client_attack_target(&self, host: &mut dyn ClientHost, event: &mut ClientAttackTargetEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "client_chat": {
+  "event": "ClientChatEvent",
+  "signature": "fn client_chat(&self, host: &mut dyn ClientHost, event: &mut ClientChatEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "client_chat_received": {
+  "event": "ClientChatReceivedEvent",
+  "signature": "fn client_chat_received(&self, host: &mut dyn ClientHost, event: &mut ClientChatReceivedEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "client_chunk_load": {
+  "event": "ClientChunkLoadEvent",
+  "signature": "fn client_chunk_load(&self, host: &mut dyn ClientHost, event: &mut ClientChunkLoadEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "client_chunk_unload": {
+  "event": "ClientChunkUnloadEvent",
+  "signature": "fn client_chunk_unload(&self, host: &mut dyn ClientHost, event: &mut ClientChunkUnloadEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "client_disconnecting": {
+  "event": "ClientDisconnectingEvent",
+  "signature": "fn client_disconnecting(&self, host: &dyn ClientHost, event: &mut ClientDisconnectingEvent)",
+  "trait": "Hooks"
+ },
+ "client_information_updated": {
+  "event": "ClientInformationUpdatedEvent",
+  "signature": "fn client_information_updated(&self, host: &mut dyn ServerHost, event: &mut ClientInformationUpdatedEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "client_level_load": {
+  "event": "ClientLevelLoadEvent",
+  "signature": "fn client_level_load(&self, host: &mut dyn ClientHost, event: &mut ClientLevelLoadEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "client_level_unload": {
+  "event": "ClientLevelUnloadEvent",
+  "signature": "fn client_level_unload(&self, host: &mut dyn ClientHost, event: &mut ClientLevelUnloadEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "client_mining_predict": {
+  "event": "ClientMiningPredictEvent",
+  "signature": "fn client_mining_predict(&self, host: &dyn ClientHost, event: &mut ClientMiningPredictEvent) -> Flow",
+  "trait": "Hooks"
+ },
+ "client_packet": {
+  "event": "ClientPacketEvent",
+  "signature": "fn client_packet(&self, host: &mut dyn ClientHost, event: &mut ClientPacketEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "client_packet_send": {
+  "event": "ClientPacketSendEvent",
+  "signature": "fn client_packet_send(&self, host: &dyn ClientHost, event: &mut ClientPacketSendEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "client_pause_change_post": {
+  "event": "ClientPauseChangePostEvent",
+  "signature": "fn client_pause_change_post(&self, host: &mut dyn ClientHost, event: &mut ClientPauseChangePostEvent)",
+  "trait": "Hooks"
+ },
+ "client_pause_change_pre": {
+  "event": "ClientPauseChangePreEvent",
+  "signature": "fn client_pause_change_pre(&self, host: &mut dyn ClientHost, event: &mut ClientPauseChangePreEvent) -> Flow",
+  "trait": "Hooks"
+ },
+ "client_player_change_game_type": {
+  "event": "ClientPlayerChangeGameTypeEvent",
+  "signature": "fn client_player_change_game_type(&self, host: &mut dyn ClientHost, event: &mut ClientPlayerChangeGameTypeEvent)",
+  "trait": "Hooks"
+ },
+ "client_player_clone": {
+  "event": "ClientPlayerCloneEvent",
+  "signature": "fn client_player_clone(&self, host: &mut dyn ClientHost, event: &mut ClientPlayerCloneEvent)",
+  "trait": "Hooks"
+ },
+ "client_player_logging_in": {
+  "event": "ClientPlayerLoggingInEvent",
+  "signature": "fn client_player_logging_in(&self, host: &mut dyn ClientHost, event: &mut ClientPlayerLoggingInEvent)",
+  "trait": "Hooks"
+ },
+ "client_player_logging_out": {
+  "event": "ClientPlayerLoggingOutEvent",
+  "signature": "fn client_player_logging_out(&self, host: &mut dyn ClientHost, event: &mut ClientPlayerLoggingOutEvent)",
+  "trait": "Hooks"
+ },
+ "client_resources_reloaded": {
+  "event": "ClientResourcesReloadedEvent",
+  "signature": "fn client_resources_reloaded(&self, host: &mut dyn ClientHost, event: &mut ClientResourcesReloadedEvent)",
+  "trait": "Hooks"
+ },
+ "client_setup": {
+  "event": "ClientSetupEvent",
+  "signature": "fn client_setup(&self, host: &mut dyn ClientHost, event: &mut ClientSetupEvent)",
+  "trait": "Hooks"
+ },
+ "client_stopped": {
+  "event": "ClientStoppedEvent",
+  "signature": "fn client_stopped(&self, host: &mut dyn ClientHost, event: &mut ClientStoppedEvent)",
+  "trait": "Hooks"
+ },
+ "client_stopping": {
+  "event": "ClientStoppingEvent",
+  "signature": "fn client_stopping(&self, host: &mut dyn ClientHost, event: &mut ClientStoppingEvent)",
+  "trait": "Hooks"
+ },
+ "client_tick_post": {
+  "event": "ClientTickPostEvent",
+  "signature": "fn client_tick_post(&self, host: &mut dyn ClientHost, event: &mut ClientTickPostEvent)",
+  "trait": "Hooks"
+ },
+ "client_tick_pre": {
+  "event": "ClientTickPreEvent",
+  "signature": "fn client_tick_pre(&self, host: &mut dyn ClientHost, event: &mut ClientTickPreEvent)",
+  "trait": "Hooks"
+ },
+ "clone_item_stack": {
+  "event": "CloneItemStackEvent",
+  "signature": "fn clone_item_stack(&self, host: &dyn Host, event: &mut CloneItemStackEvent<'_>) -> Option<ItemStack>",
+  "trait": "BlockPart"
+ },
+ "command": {
+  "event": "CommandEvent",
+  "signature": "fn command(&self, host: &mut dyn ClientHost, event: &mut CommandEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "component_hover": {
+  "event": "ComponentHoverEvent",
+  "signature": "fn component_hover(&self, host: &dyn ClientHost, event: &mut ComponentHoverEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "component_types": {
+  "event": "ComponentTypesEvent",
+  "signature": "fn component_types(&self, context: &RegistrationContext, event: &mut ComponentTypesEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "compost_item": {
+  "event": "CompostItemEvent",
+  "signature": "fn compost_item(&self, host: &mut dyn ServerHost, event: &mut CompostItemEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "compute_fog_color": {
+  "event": "ComputeFogColorEvent",
+  "signature": "fn compute_fog_color(&self, host: &dyn ClientHost, event: &mut ComputeFogColorEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "compute_fov": {
+  "event": "ComputeFovEvent",
+  "signature": "fn compute_fov(&self, host: &dyn ClientHost, event: &mut ComputeFovEvent)",
+  "trait": "Hooks"
+ },
+ "compute_fov_modifier": {
+  "event": "ComputeFovModifierEvent",
+  "signature": "fn compute_fov_modifier(&self, host: &dyn ClientHost, event: &mut ComputeFovModifierEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "config_loading": {
+  "event": "ConfigLoadingEvent",
+  "signature": "fn config_loading(&self, host: HostSide, event: &mut ConfigLoadingEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "config_reloading": {
+  "event": "ConfigReloadingEvent",
+  "signature": "fn config_reloading(&self, host: HostSide, event: &mut ConfigReloadingEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "config_unloading": {
+  "event": "ConfigUnloadingEvent",
+  "signature": "fn config_unloading(&self, host: &mut dyn ServerHost, event: &mut ConfigUnloadingEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "connects_to": {
+  "event": "ConnectsToEvent",
+  "signature": "fn connects_to(&self, level: &dyn LevelHost, event: &mut ConnectsToEvent)",
+  "trait": "BlockPart"
+ },
+ "console_line": {
+  "event": "ConsoleLineEvent",
+  "signature": "fn console_line(&self, host: &mut dyn ServerHost, event: &mut ConsoleLineEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "consume_effect": {
+  "event": "ConsumeEffectEvent",
+  "signature": "fn consume_effect(&self, host: &mut dyn ServerHost, event: &mut ConsumeEffectEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "contained_fluid": {
+  "event": "ContainedFluidEvent",
+  "signature": "fn contained_fluid(&self, host: &dyn ClientHost, event: &mut ContainedFluidEvent<'_>)",
+  "trait": "ItemPart"
+ },
+ "container_loot_filled": {
+  "event": "ContainerLootFilledEvent",
+  "signature": "fn container_loot_filled(&self, level: &dyn LevelHost, event: &mut ContainerLootFilledEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "container_opened": {
+  "event": "ContainerOpenedEvent",
+  "signature": "fn container_opened(&self, host: &mut dyn ServerHost, event: &mut ContainerOpenedEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "contents_changed": {
+  "event": "ContentsChangedEvent",
+  "signature": "fn contents_changed(&self, host: &mut dyn ServerHost, event: &mut ContentsChangedEvent)",
+  "trait": "BlockPart"
+ },
+ "crafter_craft": {
+  "event": "CrafterCraftEvent",
+  "signature": "fn crafter_craft(&self, host: &mut dyn ServerHost, event: &mut CrafterCraftEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "crafting_remainder": {
+  "event": "CraftingRemainderEvent",
+  "signature": "fn crafting_remainder(&self, host: &dyn Host, event: &mut CraftingRemainderEvent<'_>)",
+  "trait": "ItemPart"
+ },
+ "create_fluid_source": {
+  "event": "CreateFluidSourceEvent",
+  "signature": "fn create_fluid_source(&self, level: &dyn LevelHost, event: &mut CreateFluidSourceEvent)",
+  "trait": "Hooks"
+ },
+ "create_skull_models": {
+  "event": "CreateSkullModelsEvent",
+  "signature": "fn create_skull_models(&self, context: &RegistrationContext, event: &mut CreateSkullModelsEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "create_spawn_position": {
+  "event": "CreateSpawnPositionEvent",
+  "signature": "fn create_spawn_position(&self, host: &mut dyn ServerHost, event: &mut CreateSpawnPositionEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "creative_slot": {
+  "event": "CreativeSlotEvent",
+  "signature": "fn creative_slot(&self, host: &mut dyn ServerHost, event: &mut CreativeSlotEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "creator_mod_id": {
+  "event": "CreatorModIdEvent",
+  "signature": "fn creator_mod_id(&self, host: &dyn Host, event: &mut CreatorModIdEvent<'_>)",
+  "trait": "ItemPart"
+ },
+ "creeper_ignite": {
+  "event": "CreeperIgniteEvent",
+  "signature": "fn creeper_ignite(&self, host: &mut dyn ServerHost, event: &mut CreeperIgniteEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "creeper_power": {
+  "event": "CreeperPowerEvent",
+  "signature": "fn creeper_power(&self, host: &mut dyn ServerHost, event: &mut CreeperPowerEvent)",
+  "trait": "Hooks"
+ },
+ "critical_hit": {
+  "event": "CriticalHitEvent",
+  "signature": "fn critical_hit(&self, host: &mut dyn ServerHost, event: &mut CriticalHitEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "crop_grow_post": {
+  "event": "CropGrowPostEvent",
+  "signature": "fn crop_grow_post(&self, level: &mut dyn LevelRandomHost, event: &mut CropGrowPostEvent)",
+  "trait": "Hooks"
+ },
+ "crop_grow_pre": {
+  "event": "CropGrowPreEvent",
+  "signature": "fn crop_grow_pre(&self, level: &mut dyn LevelRandomHost, event: &mut CropGrowPreEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "custom_click_action": {
+  "event": "CustomClickActionEvent",
+  "signature": "fn custom_click_action(&self, host: &mut dyn ServerHost, event: &mut CustomClickActionEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "custom_spawner_tick": {
+  "event": "CustomSpawnerTickEvent",
+  "signature": "fn custom_spawner_tick(&self, host: &mut dyn ServerHost, event: &mut CustomSpawnerTickEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "customize_boss_event_progress": {
+  "event": "CustomizeBossEventProgressEvent",
+  "signature": "fn customize_boss_event_progress(&self, host: &dyn ClientHost, event: &mut CustomizeBossEventProgressEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "customize_chat_overlay": {
+  "event": "CustomizeChatOverlayEvent",
+  "signature": "fn customize_chat_overlay(&self, host: &mut dyn ClientHost, event: &mut CustomizeChatOverlayEvent)",
+  "trait": "Hooks"
+ },
+ "damage_item": {
+  "event": "DamageItemEvent",
+  "signature": "fn damage_item(&self, host: &mut dyn ServerHost, event: &mut DamageItemEvent<'_>) -> Flow",
+  "trait": "ItemPart"
+ },
+ "data_map_types": {
+  "event": "DataMapTypesEvent",
+  "signature": "fn data_map_types(&self, host: &mut dyn ServerHost, event: &mut DataMapTypesEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "data_maps_updated": {
+  "event": "DataMapsUpdatedEvent",
+  "signature": "fn data_maps_updated(&self, host: HostSide, event: &mut DataMapsUpdatedEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "data_pack_files": {
+  "event": "DataPackFilesEvent",
+  "signature": "fn data_pack_files(&self, host: &mut dyn ServerHost, event: &mut DataPackFilesEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "datapack_sync": {
+  "event": "DatapackSyncEvent",
+  "signature": "fn datapack_sync(&self, host: &mut dyn ServerHost, event: &mut DatapackSyncEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "debug_entry_lines": {
+  "event": "DebugEntryLinesEvent",
+  "signature": "fn debug_entry_lines(&self, host: &dyn ClientHost, event: &mut DebugEntryLinesEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "debug_renderer_draw": {
+  "event": "DebugRendererDrawEvent",
+  "signature": "fn debug_renderer_draw(&self, host: &dyn ClientHost, event: &mut DebugRendererDrawEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "default_components_bound": {
+  "event": "DefaultComponentsBoundEvent",
+  "signature": "fn default_components_bound(&self, host: HostSide, event: &mut DefaultComponentsBoundEvent)",
+  "trait": "Hooks"
+ },
+ "difficulty_changed": {
+  "event": "DifficultyChangedEvent",
+  "signature": "fn difficulty_changed(&self, host: &mut dyn ServerHost, event: &mut DifficultyChangedEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "dimension_transition_screen_draw": {
+  "event": "DimensionTransitionScreenDrawEvent",
+  "signature": "fn dimension_transition_screen_draw(&self, host: &dyn ClientHost, event: &mut DimensionTransitionScreenDrawEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "dispense_item": {
+  "event": "DispenseItemEvent",
+  "signature": "fn dispense_item(&self, host: &mut dyn ServerHost, event: &mut DispenseItemEvent<'_>) -> Option<mod_api::Dispensed>",
+  "trait": "ItemPart"
+ },
+ "dispense_method": {
+  "event": "DispenseMethodEvent",
+  "signature": "fn dispense_method(&self, host: &mut dyn ServerHost, event: &mut DispenseMethodEvent<'_>) -> Option<mod_api::Dispensed>",
+  "trait": "BlockPart"
+ },
+ "dispenser_acts": {
+  "event": "DispenserActsEvent",
+  "signature": "fn dispenser_acts(&self, host: &mut dyn ServerHost, event: &mut DispenserActsEvent<'_>) -> Option<mod_api::Dispensed>",
+  "trait": "Hooks"
+ },
+ "dragon_egg_form": {
+  "event": "DragonEggFormEvent",
+  "signature": "fn dragon_egg_form(&self, level: &dyn LevelHost, event: &mut DragonEggFormEvent) -> Flow",
+  "trait": "Hooks"
+ },
+ "dragon_fight_won": {
+  "event": "DragonFightWonEvent",
+  "signature": "fn dragon_fight_won(&self, level: &dyn LevelHost, event: &mut DragonFightWonEvent) -> Option<bool>",
+  "trait": "Hooks"
+ },
+ "effect_particle_modification": {
+  "event": "EffectParticleModificationEvent",
+  "signature": "fn effect_particle_modification(&self, host: &dyn Host, event: &mut EffectParticleModificationEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "emissive": {
+  "event": "EmissiveEvent",
+  "signature": "fn emissive(&self, host: &dyn ClientHost, event: &mut EmissiveEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "empty_contents": {
+  "event": "EmptyContentsEvent",
+  "signature": "fn empty_contents(&self, host: &mut dyn ServerHost, event: &mut EmptyContentsEvent<'_>) -> Option<bool>",
+  "trait": "ItemPart"
+ },
+ "enchant_effect": {
+  "event": "EnchantEffectEvent",
+  "signature": "fn enchant_effect(&self, host: &mut dyn ServerHost, event: &mut EnchantEffectEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "enchant_item": {
+  "event": "EnchantItemEvent",
+  "signature": "fn enchant_item(&self, host: &mut dyn ServerHost, event: &mut EnchantItemEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "enchant_power_bonus": {
+  "event": "EnchantPowerBonusEvent",
+  "signature": "fn enchant_power_bonus(&self, host: &dyn Host, event: &mut EnchantPowerBonusEvent)",
+  "trait": "BlockPart"
+ },
+ "enchanted_block_loot": {
+  "event": "EnchantedBlockLootEvent",
+  "signature": "fn enchanted_block_loot(&self, level_: &dyn LevelHost, event: &mut EnchantedBlockLootEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "enchanted_entity_loot": {
+  "event": "EnchantedEntityLootEvent",
+  "signature": "fn enchanted_entity_loot(&self, host: &mut dyn ServerHost, event: &mut EnchantedEntityLootEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "enchantment_level_set": {
+  "event": "EnchantmentLevelSetEvent",
+  "signature": "fn enchantment_level_set(&self, host: &mut dyn ServerHost, event: &mut EnchantmentLevelSetEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "ender_chest_opened": {
+  "event": "EnderChestOpenedEvent",
+  "signature": "fn ender_chest_opened(&self, host: &mut dyn ServerHost, event: &mut EnderChestOpenedEvent)",
+  "trait": "Hooks"
+ },
+ "ender_entity_teleport": {
+  "event": "EnderEntityTeleportEvent",
+  "signature": "fn ender_entity_teleport(&self, context: &dyn LoopContext, event: &mut EnderEntityTeleportEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "ender_pearl_teleport": {
+  "event": "EnderPearlTeleportEvent",
+  "signature": "fn ender_pearl_teleport(&self, host: &mut dyn ServerHost, event: &mut EnderPearlTeleportEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "enderman_anger": {
+  "event": "EndermanAngerEvent",
+  "signature": "fn enderman_anger(&self, host: &dyn Host, event: &mut EndermanAngerEvent) -> Flow",
+  "trait": "Hooks"
+ },
+ "entities_load": {
+  "event": "EntitiesLoadEvent",
+  "signature": "fn entities_load(&self, host: &mut dyn ServerHost, event: &mut EntitiesLoadEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "entities_unload": {
+  "event": "EntitiesUnloadEvent",
+  "signature": "fn entities_unload(&self, host: &mut dyn ServerHost, event: &mut EntitiesUnloadEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "entity_break_door": {
+  "event": "EntityBreakDoorEvent",
+  "signature": "fn entity_break_door(&self, host: &mut dyn ServerHost, event: &mut EntityBreakDoorEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "entity_breed": {
+  "event": "EntityBreedEvent",
+  "signature": "fn entity_breed(&self, host: &mut dyn ServerHost, event: &mut EntityBreedEvent)",
+  "trait": "Hooks"
+ },
+ "entity_change_block": {
+  "event": "EntityChangeBlockEvent",
+  "signature": "fn entity_change_block(&self, host: &mut dyn ServerHost, event: &mut EntityChangeBlockEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "entity_change_block_pre": {
+  "event": "EntityChangeBlockPreEvent",
+  "signature": "fn entity_change_block_pre(&self, host: &mut dyn ServerHost, event: &mut EntityChangeBlockPreEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "entity_constructing": {
+  "event": "EntityConstructingEvent",
+  "signature": "fn entity_constructing(&self, host: HostSide, event: &mut EntityConstructingEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "entity_drop_item": {
+  "event": "EntityDropItemEvent",
+  "signature": "fn entity_drop_item(&self, host: &mut dyn ServerHost, event: &mut EntityDropItemEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "entity_enter_block": {
+  "event": "EntityEnterBlockEvent",
+  "signature": "fn entity_enter_block(&self, host: &mut dyn ServerHost, event: &mut EntityEnterBlockEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "entity_enter_love_mode": {
+  "event": "EntityEnterLoveModeEvent",
+  "signature": "fn entity_enter_love_mode(&self, host: &mut dyn ServerHost, event: &mut EntityEnterLoveModeEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "entity_entering_section": {
+  "event": "EntityEnteringSectionEvent",
+  "signature": "fn entity_entering_section(&self, host: HostSide, event: &mut EntityEnteringSectionEvent)",
+  "trait": "Hooks"
+ },
+ "entity_inside": {
+  "event": "EntityInsideEvent",
+  "signature": "fn entity_inside(&self, level: &mut dyn LevelRandomHost, event: &mut EntityInsideEvent<'_>)",
+  "trait": "BlockPart"
+ },
+ "entity_interact": {
+  "event": "EntityInteractEvent",
+  "signature": "fn entity_interact(&self, host: HostSide, event: &mut EntityInteractEvent<'_>) -> Option<mod_api::InteractionResult>",
+  "trait": "Hooks"
+ },
+ "entity_interact_specific": {
+  "event": "EntityInteractSpecificEvent",
+  "signature": "fn entity_interact_specific(&self, host: &mut dyn ServerHost, event: &mut EntityInteractSpecificEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "entity_invulnerability_check": {
+  "event": "EntityInvulnerabilityCheckEvent",
+  "signature": "fn entity_invulnerability_check(&self, level: LevelSide, event: &mut EntityInvulnerabilityCheckEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "entity_join_level": {
+  "event": "EntityJoinLevelEvent",
+  "signature": "fn entity_join_level(&self, host: &mut dyn ServerHost, event: &mut EntityJoinLevelEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "entity_leave_level": {
+  "event": "EntityLeaveLevelEvent",
+  "signature": "fn entity_leave_level(&self, host: &mut dyn ServerHost, event: &mut EntityLeaveLevelEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "entity_mob_griefing": {
+  "event": "EntityMobGriefingEvent",
+  "signature": "fn entity_mob_griefing(&self, host: &dyn Host, event: &mut EntityMobGriefingEvent)",
+  "trait": "Hooks"
+ },
+ "entity_mount": {
+  "event": "EntityMountEvent",
+  "signature": "fn entity_mount(&self, host: &mut dyn ServerHost, event: &mut EntityMountEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "entity_move": {
+  "event": "EntityMoveEvent",
+  "signature": "fn entity_move(&self, context: &dyn LoopContext, event: &mut EntityMoveEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "entity_outline": {
+  "event": "EntityOutlineEvent",
+  "signature": "fn entity_outline(&self, host: &dyn ClientHost, event: &mut EntityOutlineEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "entity_place": {
+  "event": "EntityPlaceEvent",
+  "signature": "fn entity_place(&self, host: &mut dyn ServerHost, event: &mut EntityPlaceEvent) -> Flow",
+  "trait": "Hooks"
+ },
+ "entity_portal": {
+  "event": "EntityPortalEvent",
+  "signature": "fn entity_portal(&self, host: &mut dyn ServerHost, event: &mut EntityPortalEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "entity_pose_change": {
+  "event": "EntityPoseChangeEvent",
+  "signature": "fn entity_pose_change(&self, host: &mut dyn ServerHost, event: &mut EntityPoseChangeEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "entity_shoot_bow": {
+  "event": "EntityShootBowEvent",
+  "signature": "fn entity_shoot_bow(&self, host: &mut dyn ServerHost, event: &mut EntityShootBowEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "entity_size": {
+  "event": "EntitySizeEvent",
+  "signature": "fn entity_size(&self, host: &dyn Host, event: &mut EntitySizeEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "entity_struck_by_lightning": {
+  "event": "EntityStruckByLightningEvent",
+  "signature": "fn entity_struck_by_lightning(&self, host: &mut dyn ServerHost, event: &mut EntityStruckByLightningEvent) -> Flow",
+  "trait": "Hooks"
+ },
+ "entity_tame": {
+  "event": "EntityTameEvent",
+  "signature": "fn entity_tame(&self, host: &mut dyn ServerHost, event: &mut EntityTameEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "entity_teleport": {
+  "event": "EntityTeleportEvent",
+  "signature": "fn entity_teleport(&self, host: &mut dyn ServerHost, event: &mut EntityTeleportEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "entity_tick_listened": {
+  "event": "EntityTickListenedEvent",
+  "signature": "fn entity_tick_listened(&self, host: &mut dyn ServerHost, event: &mut EntityTickListenedEvent)",
+  "trait": "Hooks"
+ },
+ "entity_tick_post": {
+  "event": "EntityTickPostEvent",
+  "signature": "fn entity_tick_post(&self, host: &mut dyn ServerHost, event: &mut EntityTickPostEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "entity_tick_pre": {
+  "event": "EntityTickPreEvent",
+  "signature": "fn entity_tick_pre(&self, host: &mut dyn ServerHost, event: &mut EntityTickPreEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "entity_toggle_glide": {
+  "event": "EntityToggleGlideEvent",
+  "signature": "fn entity_toggle_glide(&self, host: &mut dyn ServerHost, event: &mut EntityToggleGlideEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "entity_travel_to_dimension": {
+  "event": "EntityTravelToDimensionEvent",
+  "signature": "fn entity_travel_to_dimension(&self, host: &mut dyn ServerHost, event: &mut EntityTravelToDimensionEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "entity_unleash": {
+  "event": "EntityUnleashEvent",
+  "signature": "fn entity_unleash(&self, host: &mut dyn ServerHost, event: &mut EntityUnleashEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "exp_bottle": {
+  "event": "ExpBottleEvent",
+  "signature": "fn exp_bottle(&self, host: &mut dyn ServerHost, event: &mut ExpBottleEvent)",
+  "trait": "Hooks"
+ },
+ "exp_drop": {
+  "event": "ExpDropEvent",
+  "signature": "fn exp_drop(&self, level: &dyn LevelHost, event: &mut ExpDropEvent<'_>) -> Option<i32>",
+  "trait": "BlockPart"
+ },
+ "experience_orb_can_merge": {
+  "event": "ExperienceOrbCanMergeEvent",
+  "signature": "fn experience_orb_can_merge(&self, host: &mut dyn ServerHost, event: &mut ExperienceOrbCanMergeEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "experience_orb_merge": {
+  "event": "ExperienceOrbMergeEvent",
+  "signature": "fn experience_orb_merge(&self, host: &mut dyn ServerHost, event: &mut ExperienceOrbMergeEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "explosion_detonate": {
+  "event": "ExplosionDetonateEvent",
+  "signature": "fn explosion_detonate(&self, host: &mut dyn ServerHost, event: &mut ExplosionDetonateEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "explosion_knockback": {
+  "event": "ExplosionKnockbackEvent",
+  "signature": "fn explosion_knockback(&self, host: &mut dyn ServerHost, event: &mut ExplosionKnockbackEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "explosion_prime": {
+  "event": "ExplosionPrimeEvent",
+  "signature": "fn explosion_prime(&self, host: &mut dyn ServerHost, event: &mut ExplosionPrimeEvent)",
+  "trait": "Hooks"
+ },
+ "explosion_resistance": {
+  "event": "ExplosionResistanceEvent",
+  "signature": "fn explosion_resistance(&self, level: &dyn LevelHost, event: &mut ExplosionResistanceEvent<'_>) -> Option<f32>",
+  "trait": "BlockPart"
+ },
+ "explosion_resistance_is_pure": {
+  "event": "",
+  "signature": "fn explosion_resistance_is_pure(&self) -> bool",
+  "trait": "BlockPart"
+ },
+ "explosion_start": {
+  "event": "ExplosionStartEvent",
+  "signature": "fn explosion_start(&self, host: &mut dyn ServerHost, event: &mut ExplosionStartEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "export_ended": {
+  "event": "ExportEndedEvent",
+  "signature": "fn export_ended(&self, host: &mut dyn ClientHost, event: &mut ExportEndedEvent)",
+  "trait": "Hooks"
+ },
+ "extend_poi_types": {
+  "event": "ExtendPoiTypesEvent",
+  "signature": "fn extend_poi_types(&self, context: &RegistrationContext, event: &mut ExtendPoiTypesEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "extract_block_screen_effect": {
+  "event": "ExtractBlockScreenEffectEvent",
+  "signature": "fn extract_block_screen_effect(&self, host: &dyn ClientHost, event: &mut ExtractBlockScreenEffectEvent) -> Flow",
+  "trait": "Hooks"
+ },
+ "fall_on": {
+  "event": "FallOnEvent",
+  "signature": "fn fall_on(&self, level: &mut dyn LevelRandomHost, event: &mut FallOnEvent<'_>)",
+  "trait": "BlockPart"
+ },
+ "falling_tick": {
+  "event": "FallingTickEvent",
+  "signature": "fn falling_tick(&self, host: &mut dyn ServerHost, event: &mut FallingTickEvent)",
+  "trait": "BlockPart"
+ },
+ "farmland_trample": {
+  "event": "FarmlandTrampleEvent",
+  "signature": "fn farmland_trample(&self, context: &dyn LoopContext, event: &mut FarmlandTrampleEvent) -> Flow",
+  "trait": "Hooks"
+ },
+ "fill_bucket": {
+  "event": "FillBucketEvent",
+  "signature": "fn fill_bucket(&self, host: &mut dyn ServerHost, event: &mut FillBucketEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "finalize_spawn": {
+  "event": "FinalizeSpawnEvent",
+  "signature": "fn finalize_spawn(&self, host: &dyn Host, event: &mut FinalizeSpawnEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "fire_odds": {
+  "event": "FireOddsEvent",
+  "signature": "fn fire_odds(&self, level: &dyn LevelHost, event: &mut FireOddsEvent) -> Option<(i32, i32)>",
+  "trait": "BlockPart"
+ },
+ "firework_explode": {
+  "event": "FireworkExplodeEvent",
+  "signature": "fn firework_explode(&self, host: &mut dyn ServerHost, event: &mut FireworkExplodeEvent)",
+  "trait": "Hooks"
+ },
+ "flip_frame": {
+  "event": "FlipFrameEvent",
+  "signature": "fn flip_frame(&self, host: &mut dyn ClientHost, event: &mut FlipFrameEvent)",
+  "trait": "Hooks"
+ },
+ "fluid_flow": {
+  "event": "FluidFlowEvent",
+  "signature": "fn fluid_flow(&self, context: &dyn LoopContext, event: &mut FluidFlowEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "fluid_level_change": {
+  "event": "FluidLevelChangeEvent",
+  "signature": "fn fluid_level_change(&self, level: &dyn LevelHost, event: &mut FluidLevelChangeEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "fluid_place_block": {
+  "event": "FluidPlaceBlockEvent",
+  "signature": "fn fluid_place_block(&self, level: &dyn LevelHost, event: &mut FluidPlaceBlockEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "fluid_rules": {
+  "event": "FluidRulesEvent",
+  "signature": "fn fluid_rules(&self, level: &dyn LevelHost, event: &mut FluidRulesEvent<'_>)",
+  "trait": "FluidPart"
+ },
+ "fluid_tick": {
+  "event": "FluidTickEvent",
+  "signature": "fn fluid_tick(&self, level: &dyn LevelHost, event: &mut FluidTickEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "fluid_tooltip": {
+  "event": "FluidTooltipEvent",
+  "signature": "fn fluid_tooltip(&self, host: &dyn ClientHost, event: &mut FluidTooltipEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "food_level_changed": {
+  "event": "FoodLevelChangedEvent",
+  "signature": "fn food_level_changed(&self, host: &mut dyn ServerHost, event: &mut FoodLevelChangedEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "framerate_limit": {
+  "event": "FramerateLimitEvent",
+  "signature": "fn framerate_limit(&self, host: &dyn ClientHost, event: &mut FramerateLimitEvent)",
+  "trait": "Hooks"
+ },
+ "friction": {
+  "event": "FrictionEvent",
+  "signature": "fn friction(&self, context: &dyn LoopContext, event: &mut FrictionEvent<'_>)",
+  "trait": "BlockPart"
+ },
+ "furnace_burn": {
+  "event": "FurnaceBurnEvent",
+  "signature": "fn furnace_burn(&self, host: &mut dyn ServerHost, event: &mut FurnaceBurnEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "furnace_extract": {
+  "event": "FurnaceExtractEvent",
+  "signature": "fn furnace_extract(&self, host: &mut dyn ServerHost, event: &mut FurnaceExtractEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "furnace_smelt": {
+  "event": "FurnaceSmeltEvent",
+  "signature": "fn furnace_smelt(&self, host: &mut dyn ServerHost, event: &mut FurnaceSmeltEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "furnace_start_smelt": {
+  "event": "FurnaceStartSmeltEvent",
+  "signature": "fn furnace_start_smelt(&self, host: &mut dyn ServerHost, event: &mut FurnaceStartSmeltEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "game_rule_changed": {
+  "event": "GameRuleChangedEvent",
+  "signature": "fn game_rule_changed(&self, host: &mut dyn ServerHost, event: &mut GameRuleChangedEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "game_shutting_down": {
+  "event": "GameShuttingDownEvent",
+  "signature": "fn game_shutting_down(&self, host: HostSide, event: &mut GameShuttingDownEvent)",
+  "trait": "Hooks"
+ },
+ "gather_effect_screen_tooltips": {
+  "event": "GatherEffectScreenTooltipsEvent",
+  "signature": "fn gather_effect_screen_tooltips(&self, host: &dyn ClientHost, event: &mut GatherEffectScreenTooltipsEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "gather_skipped_attribute_tooltips": {
+  "event": "GatherSkippedAttributeTooltipsEvent",
+  "signature": "fn gather_skipped_attribute_tooltips(&self, host: &dyn ClientHost, event: &mut GatherSkippedAttributeTooltipsEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "general_entity_tick": {
+  "event": "GeneralEntityTickEvent",
+  "signature": "fn general_entity_tick(&self, host: &mut dyn ServerHost, event: &mut GeneralEntityTickEvent<'_>)",
+  "trait": "EntityPart"
+ },
+ "get_arm_pose": {
+  "event": "GetArmPoseEvent",
+  "signature": "fn get_arm_pose(&self, host: &dyn ClientHost, event: &mut GetArmPoseEvent<'_>) -> Option<mod_api::ArmPose>",
+  "trait": "Hooks"
+ },
+ "get_enchantment_level": {
+  "event": "GetEnchantmentLevelEvent",
+  "signature": "fn get_enchantment_level(&self, event: &mut GetEnchantmentLevelEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "get_enchantment_level_for": {
+  "event": "GetEnchantmentLevelForEvent",
+  "signature": "fn get_enchantment_level_for(&self, host: &dyn Host, event: &mut GetEnchantmentLevelForEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "get_equip_sound": {
+  "event": "GetEquipSoundEvent",
+  "signature": "fn get_equip_sound(&self, host: &dyn Host, event: &mut GetEquipSoundEvent<'_>)",
+  "trait": "ItemPart"
+ },
+ "get_equipment_drop_chance": {
+  "event": "GetEquipmentDropChanceEvent",
+  "signature": "fn get_equipment_drop_chance(&self, host: &mut dyn ServerHost, event: &mut GetEquipmentDropChanceEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "grindstone_place": {
+  "event": "GrindstonePlaceEvent",
+  "signature": "fn grindstone_place(&self, host: &mut dyn ServerHost, event: &mut GrindstonePlaceEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "grindstone_take": {
+  "event": "GrindstoneTakeEvent",
+  "signature": "fn grindstone_take(&self, host: &mut dyn ServerHost, event: &mut GrindstoneTakeEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "gui_layer_draw": {
+  "event": "GuiLayerDrawEvent",
+  "signature": "fn gui_layer_draw(&self, host: &dyn ClientHost, event: &mut GuiLayerDrawEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "gui_layer_post": {
+  "event": "GuiLayerPostEvent",
+  "signature": "fn gui_layer_post(&self, host: &dyn ClientHost, event: &mut GuiLayerPostEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "gui_layer_pre": {
+  "event": "GuiLayerPreEvent",
+  "signature": "fn gui_layer_pre(&self, host: &dyn ClientHost, event: &mut GuiLayerPreEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "gui_render_post": {
+  "event": "GuiRenderPostEvent",
+  "signature": "fn gui_render_post(&self, host: &dyn ClientHost, event: &mut GuiRenderPostEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "hanging_break": {
+  "event": "HangingBreakEvent",
+  "signature": "fn hanging_break(&self, host: &mut dyn ServerHost, event: &mut HangingBreakEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "hanging_place": {
+  "event": "HangingPlaceEvent",
+  "signature": "fn hanging_place(&self, host: &mut dyn ServerHost, event: &mut HangingPlaceEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "has_analog_output": {
+  "event": "HasAnalogOutputEvent",
+  "signature": "fn has_analog_output(&self, level: &dyn LevelHost, event: &mut HasAnalogOutputEvent)",
+  "trait": "BlockPart"
+ },
+ "health_hud": {
+  "event": "HealthHudEvent",
+  "signature": "fn health_hud(&self, host: &mut dyn ClientHost, event: &mut HealthHudEvent<'_>) -> Option<Vec<GuiDraw>>",
+  "trait": "Hooks"
+ },
+ "hears_projectile_impacts": {
+  "event": "HearsProjectileImpactsEvent",
+  "signature": "fn hears_projectile_impacts(&self, host: &dyn Host, event: &mut HearsProjectileImpactsEvent)",
+  "trait": "Hooks"
+ },
+ "highlight_tip": {
+  "event": "HighlightTipEvent",
+  "signature": "fn highlight_tip(&self, host: &dyn ClientHost, event: &mut HighlightTipEvent<'_>)",
+  "trait": "ItemPart"
+ },
+ "hopper_inventory_search": {
+  "event": "HopperInventorySearchEvent",
+  "signature": "fn hopper_inventory_search(&self, host: &mut dyn ServerHost, event: &mut HopperInventorySearchEvent)",
+  "trait": "Hooks"
+ },
+ "hopper_pickup_item": {
+  "event": "HopperPickupItemEvent",
+  "signature": "fn hopper_pickup_item(&self, level: &dyn LevelHost, event: &mut HopperPickupItemEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "hotbar_attack_indicator_progress": {
+  "event": "HotbarAttackIndicatorProgressEvent",
+  "signature": "fn hotbar_attack_indicator_progress(&self, host: &dyn ClientHost, event: &mut HotbarAttackIndicatorProgressEvent)",
+  "trait": "Hooks"
+ },
+ "hurt_enemy": {
+  "event": "HurtEnemyEvent",
+  "signature": "fn hurt_enemy(&self, host: &mut dyn ServerHost, event: &mut HurtEnemyEvent<'_>)",
+  "trait": "ItemPart"
+ },
+ "ignited_by_lava": {
+  "event": "IgnitedByLavaEvent",
+  "signature": "fn ignited_by_lava(&self, level: &dyn LevelHost, event: &mut IgnitedByLavaEvent) -> Option<bool>",
+  "trait": "BlockPart"
+ },
+ "ingredient": {
+  "event": "IngredientEvent",
+  "signature": "fn ingredient(&self, context: &dyn DataLoadContext, event: &mut IngredientEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "ingredient_test": {
+  "event": "IngredientTestEvent",
+  "signature": "fn ingredient_test(&self, context: &dyn LoopContext, event: &mut IngredientTestEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "input_key": {
+  "event": "InputKeyEvent",
+  "signature": "fn input_key(&self, host: &mut dyn ClientHost, event: &mut InputKeyEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "instantiate_block_state_definition": {
+  "event": "InstantiateBlockStateDefinitionEvent",
+  "signature": "fn instantiate_block_state_definition(&self, context: &RegistrationContext, event: &mut InstantiateBlockStateDefinitionEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "interaction_key_mapping_triggered": {
+  "event": "InteractionKeyMappingTriggeredEvent",
+  "signature": "fn interaction_key_mapping_triggered(&self, host: &mut dyn ClientHost, event: &mut InteractionKeyMappingTriggeredEvent) -> Flow",
+  "trait": "Hooks"
+ },
+ "inventory_block_start": {
+  "event": "InventoryBlockStartEvent",
+  "signature": "fn inventory_block_start(&self, host: &mut dyn ServerHost, event: &mut InventoryBlockStartEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "inventory_move_item": {
+  "event": "InventoryMoveItemEvent",
+  "signature": "fn inventory_move_item(&self, host: &dyn Host, event: &mut InventoryMoveItemEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "inventory_tick": {
+  "event": "InventoryTickEvent",
+  "signature": "fn inventory_tick(&self, host: &mut dyn ServerHost, event: &mut InventoryTickEvent<'_>)",
+  "trait": "ItemPart"
+ },
+ "is_bonemeal_success": {
+  "event": "IsBonemealSuccessEvent",
+  "signature": "fn is_bonemeal_success(&self, level: &mut dyn LevelRandomHost, event: &mut IsBonemealSuccessEvent)",
+  "trait": "BlockPart"
+ },
+ "is_combine_repairable": {
+  "event": "IsCombineRepairableEvent",
+  "signature": "fn is_combine_repairable(&self, context: &dyn LoopContext, event: &mut IsCombineRepairableEvent<'_>)",
+  "trait": "ItemPart"
+ },
+ "is_fertile": {
+  "event": "IsFertileEvent",
+  "signature": "fn is_fertile(&self, level: &dyn LevelHost, event: &mut IsFertileEvent)",
+  "trait": "BlockPart"
+ },
+ "is_fire_source": {
+  "event": "IsFireSourceEvent",
+  "signature": "fn is_fire_source(&self, level: &dyn LevelHost, event: &mut IsFireSourceEvent) -> Option<bool>",
+  "trait": "BlockPart"
+ },
+ "is_ladder": {
+  "event": "IsLadderEvent",
+  "signature": "fn is_ladder(&self, context: &dyn LoopContext, event: &mut IsLadderEvent)",
+  "trait": "BlockPart"
+ },
+ "is_not_replaceable_by_pick_action": {
+  "event": "IsNotReplaceableByPickActionEvent",
+  "signature": "fn is_not_replaceable_by_pick_action(&self, host: &dyn Host, event: &mut IsNotReplaceableByPickActionEvent<'_>)",
+  "trait": "ItemPart"
+ },
+ "is_pathfindable": {
+  "event": "IsPathfindableEvent",
+  "signature": "fn is_pathfindable(&self, host: &dyn Host, event: &mut IsPathfindableEvent)",
+  "trait": "BlockPart"
+ },
+ "is_piglin_currency": {
+  "event": "IsPiglinCurrencyEvent",
+  "signature": "fn is_piglin_currency(&self, host: &dyn Host, event: &mut IsPiglinCurrencyEvent<'_>)",
+  "trait": "ItemPart"
+ },
+ "is_primary_item_for": {
+  "event": "IsPrimaryItemForEvent",
+  "signature": "fn is_primary_item_for(&self, host: &dyn Host, event: &mut IsPrimaryItemForEvent<'_>)",
+  "trait": "ItemPart"
+ },
+ "is_shearable": {
+  "event": "",
+  "signature": "fn is_shearable(&self, host: &dyn Host, entity: EntityRef, player: Option<PlayerRef>, shears: &ItemStack) -> Option<bool>",
+  "trait": "EntityPart"
+ },
+ "is_signal_source": {
+  "event": "IsSignalSourceEvent",
+  "signature": "fn is_signal_source(&self, level: &dyn LevelHost, event: &mut IsSignalSourceEvent)",
+  "trait": "BlockPart"
+ },
+ "is_slime_block": {
+  "event": "IsSlimeBlockEvent",
+  "signature": "fn is_slime_block(&self, level: &dyn LevelHost, event: &mut IsSlimeBlockEvent)",
+  "trait": "BlockPart"
+ },
+ "is_sticky_block": {
+  "event": "IsStickyBlockEvent",
+  "signature": "fn is_sticky_block(&self, level: &dyn LevelHost, event: &mut IsStickyBlockEvent)",
+  "trait": "BlockPart"
+ },
+ "is_valid_bonemeal_target": {
+  "event": "IsValidBonemealTargetEvent",
+  "signature": "fn is_valid_bonemeal_target(&self, level: LevelSide, event: &mut IsValidBonemealTargetEvent) -> Option<bool>",
+  "trait": "BlockPart"
+ },
+ "item_after_vertical_collision": {
+  "event": "ItemAfterVerticalCollisionEvent",
+  "signature": "fn item_after_vertical_collision(&self, host: HostSide, event: &mut ItemAfterVerticalCollisionEvent<'_>) -> Flow",
+  "trait": "BlockPart"
+ },
+ "item_attribute_modifier": {
+  "event": "ItemAttributeModifierEvent",
+  "signature": "fn item_attribute_modifier(&self, event: &mut ItemAttributeModifierEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "item_bar": {
+  "event": "ItemBarEvent",
+  "signature": "fn item_bar(&self, host: &dyn ClientHost, event: &mut ItemBarEvent<'_>)",
+  "trait": "ItemPart"
+ },
+ "item_consumption_teleport": {
+  "event": "ItemConsumptionTeleportEvent",
+  "signature": "fn item_consumption_teleport(&self, host: &mut dyn ServerHost, event: &mut ItemConsumptionTeleportEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "item_crafted": {
+  "event": "ItemCraftedEvent",
+  "signature": "fn item_crafted(&self, host: &mut dyn ServerHost, event: &mut ItemCraftedEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "item_decorations": {
+  "event": "ItemDecorationsEvent",
+  "signature": "fn item_decorations(&self, host: &dyn ClientHost, event: &mut ItemDecorationsEvent<'_>)",
+  "trait": "ItemPart"
+ },
+ "item_despawn": {
+  "event": "ItemDespawnEvent",
+  "signature": "fn item_despawn(&self, host: &mut dyn ServerHost, event: &mut ItemDespawnEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "item_expire": {
+  "event": "ItemExpireEvent",
+  "signature": "fn item_expire(&self, host: &mut dyn ServerHost, event: &mut ItemExpireEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "item_fished": {
+  "event": "ItemFishedEvent",
+  "signature": "fn item_fished(&self, host: &mut dyn ServerHost, event: &mut ItemFishedEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "item_interact_mob": {
+  "event": "ItemInteractMobEvent",
+  "signature": "fn item_interact_mob(&self, host: HostSide, event: &mut ItemInteractMobEvent<'_>) -> Option<mod_api::InteractionResult>",
+  "trait": "ItemPart"
+ },
+ "item_model_property": {
+  "event": "ItemModelPropertyEvent",
+  "signature": "fn item_model_property(&self, host: &dyn ClientHost, event: &mut ItemModelPropertyEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "item_model_range_property": {
+  "event": "ItemModelRangePropertyEvent",
+  "signature": "fn item_model_range_property(&self, host: &dyn ClientHost, event: &mut ItemModelRangePropertyEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "item_model_select_property": {
+  "event": "ItemModelSelectPropertyEvent",
+  "signature": "fn item_model_select_property(&self, host: &dyn ClientHost, event: &mut ItemModelSelectPropertyEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "item_model_update": {
+  "event": "ItemModelUpdateEvent",
+  "signature": "fn item_model_update(&self, host: &dyn ClientHost, event: &mut ItemModelUpdateEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "item_picked_up": {
+  "event": "ItemPickedUpEvent",
+  "signature": "fn item_picked_up(&self, host: &mut dyn ServerHost, event: &mut ItemPickedUpEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "item_picked_up_partial": {
+  "event": "ItemPickedUpPartialEvent",
+  "signature": "fn item_picked_up_partial(&self, host: &mut dyn ServerHost, event: &mut ItemPickedUpPartialEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "item_picked_up_post": {
+  "event": "ItemPickedUpPostEvent",
+  "signature": "fn item_picked_up_post(&self, host: &mut dyn ServerHost, event: &mut ItemPickedUpPostEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "item_smelted": {
+  "event": "ItemSmeltedEvent",
+  "signature": "fn item_smelted(&self, host: &mut dyn ServerHost, event: &mut ItemSmeltedEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "item_spawn": {
+  "event": "ItemSpawnEvent",
+  "signature": "fn item_spawn(&self, host: &mut dyn ServerHost, event: &mut ItemSpawnEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "item_stacked_on_other": {
+  "event": "ItemStackedOnOtherEvent",
+  "signature": "fn item_stacked_on_other(&self, context: &dyn LoopContext, event_: &mut ItemStackedOnOtherEvent<'_, '_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "item_tint_source": {
+  "event": "ItemTintSourceEvent",
+  "signature": "fn item_tint_source(&self, host: &dyn ClientHost, event: &mut ItemTintSourceEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "item_tooltip": {
+  "event": "ItemTooltipEvent",
+  "signature": "fn item_tooltip(&self, host: &dyn ClientHost, event: &mut ItemTooltipEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "item_toss": {
+  "event": "ItemTossEvent",
+  "signature": "fn item_toss(&self, host: &mut dyn ServerHost, event: &mut ItemTossEvent) -> Flow",
+  "trait": "Hooks"
+ },
+ "items": {
+  "event": "ItemsEvent",
+  "signature": "fn items(&self, context: &RegistrationContext, event: &mut ItemsEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "key_mapping_pre": {
+  "event": "KeyMappingPreEvent",
+  "signature": "fn key_mapping_pre(&self, host: &mut dyn ClientHost, event: &mut KeyMappingPreEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "leaves_decay": {
+  "event": "LeavesDecayEvent",
+  "signature": "fn leaves_decay(&self, level: &dyn LevelHost, event: &mut LeavesDecayEvent) -> Flow",
+  "trait": "Hooks"
+ },
+ "left_click_block": {
+  "event": "LeftClickBlockEvent",
+  "signature": "fn left_click_block(&self, host: &mut dyn ServerHost, event: &mut LeftClickBlockEvent) -> Flow",
+  "trait": "Hooks"
+ },
+ "left_click_empty": {
+  "event": "LeftClickEmptyEvent",
+  "signature": "fn left_click_empty(&self, host: &mut dyn ClientHost, event: &mut LeftClickEmptyEvent)",
+  "trait": "Hooks"
+ },
+ "level_load": {
+  "event": "LevelLoadEvent",
+  "signature": "fn level_load(&self, host: &mut dyn ServerHost, event: &mut LevelLoadEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "level_save": {
+  "event": "LevelSaveEvent",
+  "signature": "fn level_save(&self, host: &mut dyn ServerHost, event: &mut LevelSaveEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "level_tick_post": {
+  "event": "LevelTickPostEvent",
+  "signature": "fn level_tick_post(&self, host: HostSide, event: &mut LevelTickPostEvent)",
+  "trait": "Hooks"
+ },
+ "level_tick_pre": {
+  "event": "LevelTickPreEvent",
+  "signature": "fn level_tick_pre(&self, host: HostSide, event: &mut LevelTickPreEvent)",
+  "trait": "Hooks"
+ },
+ "level_unload": {
+  "event": "LevelUnloadEvent",
+  "signature": "fn level_unload(&self, host: &mut dyn ServerHost, event: &mut LevelUnloadEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "levels_reset": {
+  "event": "LevelsResetEvent",
+  "signature": "fn levels_reset(&self, host: &mut dyn ServerHost, event: &mut LevelsResetEvent)",
+  "trait": "Hooks"
+ },
+ "light_emission": {
+  "event": "LightEmissionEvent",
+  "signature": "fn light_emission(&self, host: &dyn Host, event: &mut LightEmissionEvent) -> Option<u8>",
+  "trait": "BlockPart"
+ },
+ "lightning_strike": {
+  "event": "LightningStrikeEvent",
+  "signature": "fn lightning_strike(&self, host: &mut dyn ServerHost, event: &mut LightningStrikeEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "living_breathe": {
+  "event": "LivingBreatheEvent",
+  "signature": "fn living_breathe(&self, context: &dyn LoopContext, event: &mut LivingBreatheEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "living_change_target": {
+  "event": "LivingChangeTargetEvent",
+  "signature": "fn living_change_target(&self, host: &dyn Host, event: &mut LivingChangeTargetEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "living_conversion_post": {
+  "event": "LivingConversionPostEvent",
+  "signature": "fn living_conversion_post(&self, host: &mut dyn ServerHost, event: &mut LivingConversionPostEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "living_conversion_pre": {
+  "event": "LivingConversionPreEvent",
+  "signature": "fn living_conversion_pre(&self, host: &mut dyn ServerHost, event: &mut LivingConversionPreEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "living_damage_post": {
+  "event": "LivingDamagePostEvent",
+  "signature": "fn living_damage_post(&self, level: &mut dyn LevelRandomHost, event: &mut LivingDamagePostEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "living_damage_pre": {
+  "event": "LivingDamagePreEvent",
+  "signature": "fn living_damage_pre(&self, level: &mut dyn LevelRandomHost, event: &mut LivingDamagePreEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "living_death": {
+  "event": "LivingDeathEvent",
+  "signature": "fn living_death(&self, host: &mut dyn ServerHost, event: &mut LivingDeathEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "living_death_message": {
+  "event": "LivingDeathMessageEvent",
+  "signature": "fn living_death_message(&self, host: &mut dyn ServerHost, event: &mut LivingDeathMessageEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "living_death_post": {
+  "event": "LivingDeathPostEvent",
+  "signature": "fn living_death_post(&self, host: &mut dyn ServerHost, event: &mut LivingDeathPostEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "living_destroy_block": {
+  "event": "LivingDestroyBlockEvent",
+  "signature": "fn living_destroy_block(&self, host: &mut dyn ServerHost, event: &mut LivingDestroyBlockEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "living_drops": {
+  "event": "LivingDropsEvent",
+  "signature": "fn living_drops(&self, host: &mut dyn ServerHost, event: &mut LivingDropsEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "living_drown": {
+  "event": "LivingDrownEvent",
+  "signature": "fn living_drown(&self, context: &dyn LoopContext, event: &mut LivingDrownEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "living_entity_use_item_finish": {
+  "event": "LivingEntityUseItemFinishEvent",
+  "signature": "fn living_entity_use_item_finish(&self, host: HostSide, event: &mut LivingEntityUseItemFinishEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "living_entity_use_item_start": {
+  "event": "LivingEntityUseItemStartEvent",
+  "signature": "fn living_entity_use_item_start(&self, host: HostSide, event: &mut LivingEntityUseItemStartEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "living_entity_use_item_stop": {
+  "event": "LivingEntityUseItemStopEvent",
+  "signature": "fn living_entity_use_item_stop(&self, host: HostSide, event: &mut LivingEntityUseItemStopEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "living_entity_use_item_tick": {
+  "event": "LivingEntityUseItemTickEvent",
+  "signature": "fn living_entity_use_item_tick(&self, host: HostSide, event: &mut LivingEntityUseItemTickEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "living_equipment_change": {
+  "event": "LivingEquipmentChangeEvent",
+  "signature": "fn living_equipment_change(&self, host: &mut dyn ServerHost, event: &mut LivingEquipmentChangeEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "living_equipment_listened": {
+  "event": "LivingEquipmentListenedEvent",
+  "signature": "fn living_equipment_listened(&self, host: &mut dyn ServerHost, event: &mut LivingEquipmentListenedEvent)",
+  "trait": "Hooks"
+ },
+ "living_experience_drop": {
+  "event": "LivingExperienceDropEvent",
+  "signature": "fn living_experience_drop(&self, host: &mut dyn ServerHost, event: &mut LivingExperienceDropEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "living_fall": {
+  "event": "LivingFallEvent",
+  "signature": "fn living_fall(&self, context: &dyn LoopContext, event: &mut LivingFallEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "living_flying_speed": {
+  "event": "LivingFlyingSpeedEvent",
+  "signature": "fn living_flying_speed(&self, context: &dyn LoopContext, event: &mut LivingFlyingSpeedEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "living_get_projectile": {
+  "event": "LivingGetProjectileEvent",
+  "signature": "fn living_get_projectile(&self, host: HostSide, event: &mut LivingGetProjectileEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "living_heal": {
+  "event": "LivingHealEvent",
+  "signature": "fn living_heal(&self, context: &dyn LoopContext, event: &mut LivingHealEvent) -> Flow",
+  "trait": "Hooks"
+ },
+ "living_incoming_damage": {
+  "event": "LivingIncomingDamageEvent",
+  "signature": "fn living_incoming_damage(&self, level: &mut dyn LevelRandomHost, event: &mut LivingIncomingDamageEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "living_jump": {
+  "event": "LivingJumpEvent",
+  "signature": "fn living_jump(&self, context: &dyn LoopContext, event: &mut LivingJumpEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "living_jump_power": {
+  "event": "LivingJumpPowerEvent",
+  "signature": "fn living_jump_power(&self, context: &dyn LoopContext, event: &mut LivingJumpPowerEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "living_knockback": {
+  "event": "LivingKnockbackEvent",
+  "signature": "fn living_knockback(&self, level: &mut dyn LevelRandomHost, event: &mut LivingKnockbackEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "living_shield_block": {
+  "event": "LivingShieldBlockEvent",
+  "signature": "fn living_shield_block(&self, level: &mut dyn LevelRandomHost, event: &mut LivingShieldBlockEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "living_speed": {
+  "event": "LivingSpeedEvent",
+  "signature": "fn living_speed(&self, context: &dyn LoopContext, event: &mut LivingSpeedEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "living_use_totem": {
+  "event": "LivingUseTotemEvent",
+  "signature": "fn living_use_totem(&self, level: &mut dyn LevelRandomHost, event: &mut LivingUseTotemEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "living_visibility": {
+  "event": "LivingVisibilityEvent",
+  "signature": "fn living_visibility(&self, host: &dyn Host, event: &mut LivingVisibilityEvent)",
+  "trait": "Hooks"
+ },
+ "loot_condition": {
+  "event": "LootConditionEvent",
+  "signature": "fn loot_condition(&self, event: &mut LootConditionEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "loot_drops": {
+  "event": "LootDropsEvent",
+  "signature": "fn loot_drops(&self, host: &mut dyn ServerHost, event: &mut LootDropsEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "loot_function": {
+  "event": "LootFunctionEvent",
+  "signature": "fn loot_function(&self, event: &mut LootFunctionEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "loot_table_load": {
+  "event": "LootTableLoadEvent",
+  "signature": "fn loot_table_load(&self, context: &dyn DataLoadContext, event: &mut LootTableLoadEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "makes_open_trapdoor_above_climbable": {
+  "event": "MakesOpenTrapdoorAboveClimbableEvent",
+  "signature": "fn makes_open_trapdoor_above_climbable(&self, context: &dyn LoopContext, event: &mut MakesOpenTrapdoorAboveClimbableEvent)",
+  "trait": "BlockPart"
+ },
+ "makes_piglins_neutral": {
+  "event": "MakesPiglinsNeutralEvent",
+  "signature": "fn makes_piglins_neutral(&self, host: &dyn Host, event: &mut MakesPiglinsNeutralEvent<'_>)",
+  "trait": "ItemPart"
+ },
+ "map_decoration_types": {
+  "event": "MapDecorationTypesEvent",
+  "signature": "fn map_decoration_types(&self, context: &RegistrationContext, event: &mut MapDecorationTypesEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "map_decorations": {
+  "event": "MapDecorationsEvent",
+  "signature": "fn map_decorations(&self, host: &dyn ClientHost, event: &mut MapDecorationsEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "may_place_on": {
+  "event": "MayPlaceOnEvent",
+  "signature": "fn may_place_on(&self, level: &dyn LevelHost, event: &mut MayPlaceOnEvent) -> Option<bool>",
+  "trait": "BlockPart"
+ },
+ "may_place_on_v2": {
+  "event": "MayPlaceOnV2Event",
+  "signature": "fn may_place_on_v2(&self, context: &dyn WorldgenHost, event: &mut MayPlaceOnV2Event) -> Option<bool>",
+  "trait": "BlockPart"
+ },
+ "menu_background": {
+  "event": "MenuBackgroundEvent",
+  "signature": "fn menu_background(&self, host: &dyn ClientHost, event: &mut MenuBackgroundEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "menu_button": {
+  "event": "MenuButtonEvent",
+  "signature": "fn menu_button(&self, host: &mut dyn ServerHost, event: &mut MenuButtonEvent<'_>)",
+  "trait": "BlockEntityPart"
+ },
+ "menu_clicked": {
+  "event": "MenuClickedEvent",
+  "signature": "fn menu_clicked(&self, host: &mut dyn ServerHost, event: &mut MenuClickedEvent)",
+  "trait": "Hooks"
+ },
+ "menu_closed": {
+  "event": "MenuClosedEvent",
+  "signature": "fn menu_closed(&self, host: &mut dyn ServerHost, event: &mut MenuClosedEvent)",
+  "trait": "Hooks"
+ },
+ "menu_extra_data": {
+  "event": "MenuExtraDataEvent",
+  "signature": "fn menu_extra_data(&self, host: &mut dyn ServerHost, event: &mut MenuExtraDataEvent<'_>) -> Option<Vec<u8>>",
+  "trait": "Hooks"
+ },
+ "menu_links": {
+  "event": "MenuLinksEvent",
+  "signature": "fn menu_links(&self, host: &mut dyn ServerHost, event: &mut MenuLinksEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "menu_quick_move": {
+  "event": "MenuQuickMoveEvent",
+  "signature": "fn menu_quick_move(&self, host: &mut dyn ServerHost, event: &mut MenuQuickMoveEvent<'_>) -> Flow",
+  "trait": "BlockEntityPart"
+ },
+ "menu_slot_rules": {
+  "event": "MenuSlotRulesEvent",
+  "signature": "fn menu_slot_rules(&self, host: &dyn Host, event: &mut MenuSlotRulesEvent<'_>)",
+  "trait": "MenuPart"
+ },
+ "menu_still_valid": {
+  "event": "MenuStillValidEvent",
+  "signature": "fn menu_still_valid(&self, context: &dyn LoopContext, event: &mut MenuStillValidEvent<'_>)",
+  "trait": "MenuPart"
+ },
+ "menu_transfer": {
+  "event": "MenuTransferEvent",
+  "signature": "fn menu_transfer(&self, host: &mut dyn ServerHost, event: &mut MenuTransferEvent<'_>) -> Option<RecipeTransferResult>",
+  "trait": "MenuPart"
+ },
+ "minecart_pass": {
+  "event": "MinecartPassEvent",
+  "signature": "fn minecart_pass(&self, host: &mut dyn ServerHost, event: &mut MinecartPassEvent)",
+  "trait": "BlockPart"
+ },
+ "minimap": {
+  "event": "MinimapEvent",
+  "signature": "fn minimap(&self, host: &dyn ClientHost, event: &mut MinimapEvent) -> Option<mod_api::Minimap>",
+  "trait": "Hooks"
+ },
+ "mob_despawn": {
+  "event": "MobDespawnEvent",
+  "signature": "fn mob_despawn(&self, host: &dyn Host, event: &mut MobDespawnEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "mob_effect_added": {
+  "event": "MobEffectAddedEvent",
+  "signature": "fn mob_effect_added(&self, host: &mut dyn ServerHost, event: &mut MobEffectAddedEvent)",
+  "trait": "Hooks"
+ },
+ "mob_effect_applicable": {
+  "event": "MobEffectApplicableEvent",
+  "signature": "fn mob_effect_applicable(&self, host: &mut dyn ServerHost, event: &mut MobEffectApplicableEvent) -> Option<mod_api::EffectApplicable>",
+  "trait": "Hooks"
+ },
+ "mob_effect_expired": {
+  "event": "MobEffectExpiredEvent",
+  "signature": "fn mob_effect_expired(&self, host: &dyn Host, event: &mut MobEffectExpiredEvent) -> Flow",
+  "trait": "Hooks"
+ },
+ "mob_effect_remove": {
+  "event": "MobEffectRemoveEvent",
+  "signature": "fn mob_effect_remove(&self, host: &mut dyn ServerHost, event: &mut MobEffectRemoveEvent) -> Flow",
+  "trait": "Hooks"
+ },
+ "mob_killed": {
+  "event": "MobKilledEvent",
+  "signature": "fn mob_killed(&self, host: &mut dyn ServerHost, event: &mut MobKilledEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "mob_spawn_placement_check": {
+  "event": "MobSpawnPlacementCheckEvent",
+  "signature": "fn mob_spawn_placement_check(&self, host: &dyn Host, event: &mut MobSpawnPlacementCheckEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "mob_spawn_position_check": {
+  "event": "MobSpawnPositionCheckEvent",
+  "signature": "fn mob_spawn_position_check(&self, host: &dyn Host, event: &mut MobSpawnPositionCheckEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "mob_spawned": {
+  "event": "MobSpawnedEvent",
+  "signature": "fn mob_spawned(&self, host: &mut dyn ServerHost, event: &mut MobSpawnedEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "mob_split": {
+  "event": "MobSplitEvent",
+  "signature": "fn mob_split(&self, host: &mut dyn ServerHost, event: &mut MobSplitEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "mod_container_viewers": {
+  "event": "ModContainerViewersEvent",
+  "signature": "fn mod_container_viewers(&self, host: &mut dyn ServerHost, event: &mut ModContainerViewersEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "mod_mismatch": {
+  "event": "ModMismatchEvent",
+  "signature": "fn mod_mismatch(&self, host: HostSide, event: &mut ModMismatchEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "mod_slot_changed": {
+  "event": "ModSlotChangedEvent",
+  "signature": "fn mod_slot_changed(&self, host: &dyn Host, event: &mut ModSlotChangedEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "mod_slot_will_change": {
+  "event": "ModSlotWillChangeEvent",
+  "signature": "fn mod_slot_will_change(&self, host: &dyn Host, event: &mut ModSlotWillChangeEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "model_baking_completed": {
+  "event": "ModelBakingCompletedEvent",
+  "signature": "fn model_baking_completed(&self, host: &mut dyn ClientHost, event: &mut ModelBakingCompletedEvent)",
+  "trait": "Hooks"
+ },
+ "modify_custom_spawners": {
+  "event": "ModifyCustomSpawnersEvent",
+  "signature": "fn modify_custom_spawners(&self, host: &dyn Host, event: &mut ModifyCustomSpawnersEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "modify_default_components": {
+  "event": "ModifyDefaultComponentsEvent",
+  "signature": "fn modify_default_components(&self, context: &dyn DataLoadContext, event: &mut ModifyDefaultComponentsEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "moisture_change": {
+  "event": "MoistureChangeEvent",
+  "signature": "fn moisture_change(&self, level: &dyn LevelHost, event: &mut MoistureChangeEvent) -> Flow",
+  "trait": "Hooks"
+ },
+ "mouse_button_post": {
+  "event": "MouseButtonPostEvent",
+  "signature": "fn mouse_button_post(&self, host: &mut dyn ClientHost, event: &mut MouseButtonPostEvent)",
+  "trait": "Hooks"
+ },
+ "mouse_button_pre": {
+  "event": "MouseButtonPreEvent",
+  "signature": "fn mouse_button_pre(&self, host: &mut dyn ClientHost, event: &mut MouseButtonPreEvent) -> Flow",
+  "trait": "Hooks"
+ },
+ "mouse_scrolling": {
+  "event": "MouseScrollingEvent",
+  "signature": "fn mouse_scrolling(&self, host: &mut dyn ClientHost, event: &mut MouseScrollingEvent) -> Flow",
+  "trait": "Hooks"
+ },
+ "movement_input": {
+  "event": "MovementInputEvent",
+  "signature": "fn movement_input(&self, host: &dyn ClientHost, event: &mut MovementInputEvent)",
+  "trait": "Hooks"
+ },
+ "music": {
+  "event": "MusicEvent",
+  "signature": "fn music(&self, host: &dyn ClientHost, event: &mut MusicEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "music_layers": {
+  "event": "MusicLayersEvent",
+  "signature": "fn music_layers(&self, host: &dyn ClientHost, event: &mut MusicLayersEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "neighbor_changed": {
+  "event": "NeighborChangedEvent",
+  "signature": "fn neighbor_changed(&self, level: &mut dyn LevelTicksHost, event: &mut NeighborChangedEvent)",
+  "trait": "BlockPart"
+ },
+ "neighbor_notify": {
+  "event": "NeighborNotifyEvent",
+  "signature": "fn neighbor_notify(&self, level: &dyn LevelHost, event: &mut NeighborNotifyEvent) -> Flow",
+  "trait": "Hooks"
+ },
+ "note_block_change": {
+  "event": "NoteBlockChangeEvent",
+  "signature": "fn note_block_change(&self, level: &dyn LevelHost, event: &mut NoteBlockChangeEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "note_block_play": {
+  "event": "NoteBlockPlayEvent",
+  "signature": "fn note_block_play(&self, level: &dyn LevelHost, event: &mut NoteBlockPlayEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "on_block_exploded": {
+  "event": "OnBlockExplodedEvent",
+  "signature": "fn on_block_exploded(&self, host: &mut dyn ServerHost, event: &mut OnBlockExplodedEvent<'_>)",
+  "trait": "BlockPart"
+ },
+ "on_block_placed_by": {
+  "event": "OnBlockPlacedByEvent",
+  "signature": "fn on_block_placed_by(&self, host: &mut dyn ServerHost, event: &mut OnBlockPlacedByEvent<'_>)",
+  "trait": "ItemPart"
+ },
+ "on_block_state_change": {
+  "event": "OnBlockStateChangeEvent",
+  "signature": "fn on_block_state_change(&self, level: LevelSide, event: &mut OnBlockStateChangeEvent)",
+  "trait": "BlockPart"
+ },
+ "on_caught_fire": {
+  "event": "OnCaughtFireEvent",
+  "signature": "fn on_caught_fire(&self, level: &mut dyn LevelWriteHost, event: &mut OnCaughtFireEvent)",
+  "trait": "BlockPart"
+ },
+ "on_chunk_unloaded": {
+  "event": "OnChunkUnloadedEvent",
+  "signature": "fn on_chunk_unloaded(&self, host: HostSide, event: &mut OnChunkUnloadedEvent<'_>)",
+  "trait": "BlockEntityPart"
+ },
+ "on_destroyed_by_player": {
+  "event": "OnDestroyedByPlayerEvent",
+  "signature": "fn on_destroyed_by_player(&self, host: &mut dyn ServerHost, event: &mut OnDestroyedByPlayerEvent<'_>) -> Option<bool>",
+  "trait": "BlockPart"
+ },
+ "on_destroyed_by_push_reaction": {
+  "event": "OnDestroyedByPushReactionEvent",
+  "signature": "fn on_destroyed_by_push_reaction(&self, level: &mut dyn LevelWriteHost, event: &mut OnDestroyedByPushReactionEvent)",
+  "trait": "BlockPart"
+ },
+ "on_dropped_by_player": {
+  "event": "OnDroppedByPlayerEvent",
+  "signature": "fn on_dropped_by_player(&self, host: &dyn Host, event: &mut OnDroppedByPlayerEvent<'_>) -> Flow",
+  "trait": "ItemPart"
+ },
+ "on_effect_added": {
+  "event": "OnEffectAddedEvent",
+  "signature": "fn on_effect_added(&self, host: &mut dyn ServerHost, event: &mut OnEffectAddedEvent)",
+  "trait": "Hooks"
+ },
+ "on_entity_item_update": {
+  "event": "OnEntityItemUpdateEvent",
+  "signature": "fn on_entity_item_update(&self, host: &mut dyn ServerHost, event: &mut OnEntityItemUpdateEvent<'_>) -> Flow",
+  "trait": "ItemPart"
+ },
+ "on_entity_swing": {
+  "event": "OnEntitySwingEvent",
+  "signature": "fn on_entity_swing(&self, host: HostSide, event: &mut OnEntitySwingEvent<'_>) -> Flow",
+  "trait": "ItemPart"
+ },
+ "on_equip": {
+  "event": "OnEquipEvent",
+  "signature": "fn on_equip(&self, host: &mut dyn ServerHost, event: &mut OnEquipEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "on_item_use_first": {
+  "event": "OnItemUseFirstEvent",
+  "signature": "fn on_item_use_first(&self, host: &mut dyn ServerHost, event: &mut OnItemUseFirstEvent<'_>) -> Option<mod_api::InteractionResult>",
+  "trait": "ItemPart"
+ },
+ "on_left_click_entity": {
+  "event": "OnLeftClickEntityEvent",
+  "signature": "fn on_left_click_entity(&self, host: &mut dyn ServerHost, event: &mut OnLeftClickEntityEvent<'_>) -> Flow",
+  "trait": "ItemPart"
+ },
+ "on_neighbor_change": {
+  "event": "OnNeighborChangeEvent",
+  "signature": "fn on_neighbor_change(&self, level: &dyn LevelHost, event: &mut OnNeighborChangeEvent)",
+  "trait": "BlockPart"
+ },
+ "on_sheared": {
+  "event": "",
+  "signature": "fn on_sheared(&self, host: &mut dyn ServerHost, entity: EntityRef, player: Option<PlayerRef>, shears: &ItemStack) -> Vec<ItemStack>",
+  "trait": "EntityPart"
+ },
+ "on_tree_grow": {
+  "event": "OnTreeGrowEvent",
+  "signature": "fn on_tree_grow(&self, context: &dyn WorldgenHost, event: &mut OnTreeGrowEvent<'_>) -> Option<Option<BlockState>>",
+  "trait": "BlockPart"
+ },
+ "on_use_tick": {
+  "event": "OnUseTickEvent",
+  "signature": "fn on_use_tick(&self, host: HostSide, event: &mut OnUseTickEvent<'_>)",
+  "trait": "ItemPart"
+ },
+ "panel_event": {
+  "event": "PanelEventEvent",
+  "signature": "fn panel_event(&self, host: &mut dyn ClientHost, event_: &mut PanelEventEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "perform_bonemeal": {
+  "event": "PerformBonemealEvent",
+  "signature": "fn perform_bonemeal(&self, level: &mut dyn LevelWriteHost, event: &mut PerformBonemealEvent)",
+  "trait": "BlockPart"
+ },
+ "permissions_changed": {
+  "event": "PermissionsChangedEvent",
+  "signature": "fn permissions_changed(&self, host: &mut dyn ServerHost, event: &mut PermissionsChangedEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "pickup_xp": {
+  "event": "PickupXpEvent",
+  "signature": "fn pickup_xp(&self, host: &mut dyn ServerHost, event: &mut PickupXpEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "piston_carries_block_entity": {
+  "event": "PistonCarriesBlockEntityEvent",
+  "signature": "fn piston_carries_block_entity(&self, level: LevelSide, event: &mut PistonCarriesBlockEntityEvent) -> Option<bool>",
+  "trait": "BlockPart"
+ },
+ "piston_post": {
+  "event": "PistonPostEvent",
+  "signature": "fn piston_post(&self, level: &dyn LevelHost, event: &mut PistonPostEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "piston_pre": {
+  "event": "PistonPreEvent",
+  "signature": "fn piston_pre(&self, level: &dyn LevelHost, event: &mut PistonPreEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "piston_push_reaction": {
+  "event": "PistonPushReactionEvent",
+  "signature": "fn piston_push_reaction(&self, event: &mut PistonPushReactionEvent) -> Option<mod_api::PushReaction>",
+  "trait": "BlockPart"
+ },
+ "play_hit_sound": {
+  "event": "PlayHitSoundEvent",
+  "signature": "fn play_hit_sound(&self, host: &mut dyn ClientHost, event: &mut PlayHitSoundEvent) -> Flow",
+  "trait": "BlockPart"
+ },
+ "play_level_sound_at_entity": {
+  "event": "PlayLevelSoundAtEntityEvent",
+  "signature": "fn play_level_sound_at_entity(&self, host: HostSide, event: &mut PlayLevelSoundAtEntityEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "play_level_sound_at_position": {
+  "event": "PlayLevelSoundAtPositionEvent",
+  "signature": "fn play_level_sound_at_position(&self, host: HostSide, event: &mut PlayLevelSoundAtPositionEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "play_sound": {
+  "event": "PlaySoundEvent",
+  "signature": "fn play_sound(&self, context: &dyn LoopContext, event: &mut PlaySoundEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "play_sound_source": {
+  "event": "PlaySoundSourceEvent",
+  "signature": "fn play_sound_source(&self, context: &dyn LoopContext, event: &mut PlaySoundSourceEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "play_streaming_source": {
+  "event": "PlayStreamingSourceEvent",
+  "signature": "fn play_streaming_source(&self, context: &dyn LoopContext, event: &mut PlayStreamingSourceEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "player_advancement_done": {
+  "event": "PlayerAdvancementDoneEvent",
+  "signature": "fn player_advancement_done(&self, host: &mut dyn ServerHost, event: &mut PlayerAdvancementDoneEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "player_advancement_progress": {
+  "event": "PlayerAdvancementProgressEvent",
+  "signature": "fn player_advancement_progress(&self, host: &mut dyn ServerHost, event: &mut PlayerAdvancementProgressEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "player_arm_swing": {
+  "event": "PlayerArmSwingEvent",
+  "signature": "fn player_arm_swing(&self, host: &mut dyn ServerHost, event: &mut PlayerArmSwingEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "player_attack_cooldown_reset": {
+  "event": "PlayerAttackCooldownResetEvent",
+  "signature": "fn player_attack_cooldown_reset(&self, host: &mut dyn ServerHost, event: &mut PlayerAttackCooldownResetEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "player_bed_enter": {
+  "event": "PlayerBedEnterEvent",
+  "signature": "fn player_bed_enter(&self, host: &mut dyn ServerHost, event: &mut PlayerBedEnterEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "player_bed_leave": {
+  "event": "PlayerBedLeaveEvent",
+  "signature": "fn player_bed_leave(&self, host: &mut dyn ServerHost, event: &mut PlayerBedLeaveEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "player_break_speed": {
+  "event": "PlayerBreakSpeedEvent",
+  "signature": "fn player_break_speed(&self, host: HostSide, event: &mut PlayerBreakSpeedEvent) -> Flow",
+  "trait": "Hooks"
+ },
+ "player_brewed_potion": {
+  "event": "PlayerBrewedPotionEvent",
+  "signature": "fn player_brewed_potion(&self, host: &mut dyn ServerHost, event: &mut PlayerBrewedPotionEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "player_bucket_entity": {
+  "event": "PlayerBucketEntityEvent",
+  "signature": "fn player_bucket_entity(&self, host: &mut dyn ServerHost, event: &mut PlayerBucketEntityEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "player_bundle_item_select": {
+  "event": "PlayerBundleItemSelectEvent",
+  "signature": "fn player_bundle_item_select(&self, host: &mut dyn ServerHost, event: &mut PlayerBundleItemSelectEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "player_change_beacon_effect": {
+  "event": "PlayerChangeBeaconEffectEvent",
+  "signature": "fn player_change_beacon_effect(&self, host: &mut dyn ServerHost, event: &mut PlayerChangeBeaconEffectEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "player_changed_dimension": {
+  "event": "PlayerChangedDimensionEvent",
+  "signature": "fn player_changed_dimension(&self, host: &mut dyn ServerHost, event: &mut PlayerChangedDimensionEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "player_client_loaded_world": {
+  "event": "PlayerClientLoadedWorldEvent",
+  "signature": "fn player_client_loaded_world(&self, host: &mut dyn ServerHost, event: &mut PlayerClientLoadedWorldEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "player_clone": {
+  "event": "PlayerCloneEvent",
+  "signature": "fn player_clone(&self, host: &mut dyn ServerHost, event: &mut PlayerCloneEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "player_command": {
+  "event": "PlayerCommandEvent",
+  "signature": "fn player_command(&self, host: &mut dyn ServerHost, event: &mut PlayerCommandEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "player_commands_sent": {
+  "event": "PlayerCommandsSentEvent",
+  "signature": "fn player_commands_sent(&self, host: &mut dyn ServerHost, event: &mut PlayerCommandsSentEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "player_container_close": {
+  "event": "PlayerContainerCloseEvent",
+  "signature": "fn player_container_close(&self, host: &mut dyn ServerHost, event: &mut PlayerContainerCloseEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "player_container_open": {
+  "event": "PlayerContainerOpenEvent",
+  "signature": "fn player_container_open(&self, host: &mut dyn ServerHost, event: &mut PlayerContainerOpenEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "player_deep_sleep": {
+  "event": "PlayerDeepSleepEvent",
+  "signature": "fn player_deep_sleep(&self, host: &mut dyn ServerHost, event: &mut PlayerDeepSleepEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "player_destroy_item": {
+  "event": "PlayerDestroyItemEvent",
+  "signature": "fn player_destroy_item(&self, host: &mut dyn ServerHost, event: &mut PlayerDestroyItemEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "player_destroyed_block": {
+  "event": "PlayerDestroyedBlockEvent",
+  "signature": "fn player_destroyed_block(&self, host: &mut dyn ServerHost, event: &mut PlayerDestroyedBlockEvent)",
+  "trait": "Hooks"
+ },
+ "player_died": {
+  "event": "PlayerDiedEvent",
+  "signature": "fn player_died(&self, host: &mut dyn ServerHost, event: &mut PlayerDiedEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "player_edit_book": {
+  "event": "PlayerEditBookEvent",
+  "signature": "fn player_edit_book(&self, host: &mut dyn ServerHost, event: &mut PlayerEditBookEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "player_egg_throw": {
+  "event": "PlayerEggThrowEvent",
+  "signature": "fn player_egg_throw(&self, host: &mut dyn ServerHost, event: &mut PlayerEggThrowEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "player_elytra_boost": {
+  "event": "PlayerElytraBoostEvent",
+  "signature": "fn player_elytra_boost(&self, host: &mut dyn ServerHost, event: &mut PlayerElytraBoostEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "player_enchant_item": {
+  "event": "PlayerEnchantItemEvent",
+  "signature": "fn player_enchant_item(&self, host: &mut dyn ServerHost, event: &mut PlayerEnchantItemEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "player_exp_cooldown_change": {
+  "event": "PlayerExpCooldownChangeEvent",
+  "signature": "fn player_exp_cooldown_change(&self, host: &mut dyn ServerHost, event: &mut PlayerExpCooldownChangeEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "player_fish": {
+  "event": "PlayerFishEvent",
+  "signature": "fn player_fish(&self, host: &mut dyn ServerHost, event: &mut PlayerFishEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "player_flower_pot_manipulate": {
+  "event": "PlayerFlowerPotManipulateEvent",
+  "signature": "fn player_flower_pot_manipulate(&self, host: &mut dyn ServerHost, event: &mut PlayerFlowerPotManipulateEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "player_flyable_fall": {
+  "event": "PlayerFlyableFallEvent",
+  "signature": "fn player_flyable_fall(&self, host: &mut dyn ServerHost, event: &mut PlayerFlyableFallEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "player_game_mode_changed": {
+  "event": "PlayerGameModeChangedEvent",
+  "signature": "fn player_game_mode_changed(&self, host: &mut dyn ServerHost, event: &mut PlayerGameModeChangedEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "player_handshake": {
+  "event": "PlayerHandshakeEvent",
+  "signature": "fn player_handshake(&self, host_: &mut dyn ServerHost, event: &mut PlayerHandshakeEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "player_harvest_check": {
+  "event": "PlayerHarvestCheckEvent",
+  "signature": "fn player_harvest_check(&self, host: HostSide, event: &mut PlayerHarvestCheckEvent)",
+  "trait": "Hooks"
+ },
+ "player_heart_type": {
+  "event": "PlayerHeartTypeEvent",
+  "signature": "fn player_heart_type(&self, host: &mut dyn ClientHost, event: &mut PlayerHeartTypeEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "player_input": {
+  "event": "PlayerInputEvent",
+  "signature": "fn player_input(&self, host: &mut dyn ServerHost, event: &mut PlayerInputEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "player_insert_lectern_book": {
+  "event": "PlayerInsertLecternBookEvent",
+  "signature": "fn player_insert_lectern_book(&self, host: &mut dyn ServerHost, event: &mut PlayerInsertLecternBookEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "player_inventory_changed": {
+  "event": "PlayerInventoryChangedEvent",
+  "signature": "fn player_inventory_changed(&self, host: &mut dyn ServerHost, event: &mut PlayerInventoryChangedEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "player_item_cooldown": {
+  "event": "PlayerItemCooldownEvent",
+  "signature": "fn player_item_cooldown(&self, host: &mut dyn ServerHost, event: &mut PlayerItemCooldownEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "player_item_frame_change": {
+  "event": "PlayerItemFrameChangeEvent",
+  "signature": "fn player_item_frame_change(&self, host: &mut dyn ServerHost, event: &mut PlayerItemFrameChangeEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "player_item_mend": {
+  "event": "PlayerItemMendEvent",
+  "signature": "fn player_item_mend(&self, host: &mut dyn ServerHost, event: &mut PlayerItemMendEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "player_item_smithed": {
+  "event": "PlayerItemSmithedEvent",
+  "signature": "fn player_item_smithed(&self, host: &mut dyn ServerHost, event: &mut PlayerItemSmithedEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "player_jump": {
+  "event": "PlayerJumpEvent",
+  "signature": "fn player_jump(&self, host: &mut dyn ServerHost, event: &mut PlayerJumpEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "player_kicked": {
+  "event": "PlayerKickedEvent",
+  "signature": "fn player_kicked(&self, host: &mut dyn ServerHost, event: &mut PlayerKickedEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "player_launch_projectile": {
+  "event": "PlayerLaunchProjectileEvent",
+  "signature": "fn player_launch_projectile(&self, host: &mut dyn ServerHost, event: &mut PlayerLaunchProjectileEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "player_leaving": {
+  "event": "PlayerLeavingEvent",
+  "signature": "fn player_leaving(&self, host: &mut dyn ServerHost, event: &mut PlayerLeavingEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "player_lectern_page_change": {
+  "event": "PlayerLecternPageChangeEvent",
+  "signature": "fn player_lectern_page_change(&self, host: &mut dyn ServerHost, event: &mut PlayerLecternPageChangeEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "player_level_change": {
+  "event": "PlayerLevelChangeEvent",
+  "signature": "fn player_level_change(&self, host: &mut dyn ServerHost, event: &mut PlayerLevelChangeEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "player_load_from_file": {
+  "event": "PlayerLoadFromFileEvent",
+  "signature": "fn player_load_from_file(&self, host: &mut dyn ServerHost, event: &mut PlayerLoadFromFileEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "player_logged_in": {
+  "event": "PlayerLoggedInEvent",
+  "signature": "fn player_logged_in(&self, host: &mut dyn ServerHost, event: &mut PlayerLoggedInEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "player_logged_out": {
+  "event": "PlayerLoggedOutEvent",
+  "signature": "fn player_logged_out(&self, host: &mut dyn ServerHost, event: &mut PlayerLoggedOutEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "player_login": {
+  "event": "PlayerLoginEvent",
+  "signature": "fn player_login(&self, host: &mut dyn ServerHost, event: &mut PlayerLoginEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "player_login_profile": {
+  "event": "PlayerLoginProfileEvent",
+  "signature": "fn player_login_profile(&self, event: &mut PlayerLoginProfileEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "player_loom_pattern_select": {
+  "event": "PlayerLoomPatternSelectEvent",
+  "signature": "fn player_loom_pattern_select(&self, host: &mut dyn ServerHost, event: &mut PlayerLoomPatternSelectEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "player_map_filled": {
+  "event": "PlayerMapFilledEvent",
+  "signature": "fn player_map_filled(&self, host: &mut dyn ServerHost, event: &mut PlayerMapFilledEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "player_move": {
+  "event": "PlayerMoveEvent",
+  "signature": "fn player_move(&self, host: &mut dyn ServerHost, event: &mut PlayerMoveEvent) -> Flow",
+  "trait": "Hooks"
+ },
+ "player_move_packet": {
+  "event": "PlayerMovePacketEvent",
+  "signature": "fn player_move_packet(&self, host: &mut dyn ServerHost, event: &mut PlayerMovePacketEvent)",
+  "trait": "Hooks"
+ },
+ "player_name_entity": {
+  "event": "PlayerNameEntityEvent",
+  "signature": "fn player_name_entity(&self, host: &mut dyn ServerHost, event: &mut PlayerNameEntityEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "player_name_format": {
+  "event": "PlayerNameFormatEvent",
+  "signature": "fn player_name_format(&self, context: &dyn LoopContext, event: &mut PlayerNameFormatEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "player_open_sign": {
+  "event": "PlayerOpenSignEvent",
+  "signature": "fn player_open_sign(&self, host: &mut dyn ServerHost, event: &mut PlayerOpenSignEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "player_passage_cross": {
+  "event": "PlayerPassageCrossEvent",
+  "signature": "fn player_passage_cross(&self, host: &mut dyn ServerHost, event: &mut PlayerPassageCrossEvent) -> Flow",
+  "trait": "Hooks"
+ },
+ "player_pick_item": {
+  "event": "PlayerPickItemEvent",
+  "signature": "fn player_pick_item(&self, host: &mut dyn ServerHost, event: &mut PlayerPickItemEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "player_pickup_arrow": {
+  "event": "PlayerPickupArrowEvent",
+  "signature": "fn player_pickup_arrow(&self, host: &mut dyn ServerHost, event: &mut PlayerPickupArrowEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "player_pong": {
+  "event": "PlayerPongEvent",
+  "signature": "fn player_pong(&self, host: &mut dyn ServerHost, event: &mut PlayerPongEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "player_ready_arrow": {
+  "event": "PlayerReadyArrowEvent",
+  "signature": "fn player_ready_arrow(&self, host: &mut dyn ServerHost, event: &mut PlayerReadyArrowEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "player_recipe_book_click": {
+  "event": "PlayerRecipeBookClickEvent",
+  "signature": "fn player_recipe_book_click(&self, host: &mut dyn ServerHost, event: &mut PlayerRecipeBookClickEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "player_recipe_book_settings_change": {
+  "event": "PlayerRecipeBookSettingsChangeEvent",
+  "signature": "fn player_recipe_book_settings_change(&self, host: &mut dyn ServerHost, event: &mut PlayerRecipeBookSettingsChangeEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "player_recipe_discovered": {
+  "event": "PlayerRecipeDiscoveredEvent",
+  "signature": "fn player_recipe_discovered(&self, host: &mut dyn ServerHost, event: &mut PlayerRecipeDiscoveredEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "player_respawn_position": {
+  "event": "PlayerRespawnPositionEvent",
+  "signature": "fn player_respawn_position(&self, host: &mut dyn ServerHost, event: &mut PlayerRespawnPositionEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "player_respawned": {
+  "event": "PlayerRespawnedEvent",
+  "signature": "fn player_respawned(&self, host: &mut dyn ServerHost, event: &mut PlayerRespawnedEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "player_riptide": {
+  "event": "PlayerRiptideEvent",
+  "signature": "fn player_riptide(&self, host: &mut dyn ServerHost, event: &mut PlayerRiptideEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "player_save_to_file": {
+  "event": "PlayerSaveToFileEvent",
+  "signature": "fn player_save_to_file(&self, host: &mut dyn ServerHost, event: &mut PlayerSaveToFileEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "player_set_spawn": {
+  "event": "PlayerSetSpawnEvent",
+  "signature": "fn player_set_spawn(&self, host: &mut dyn ServerHost, event: &mut PlayerSetSpawnEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "player_shear_entity": {
+  "event": "PlayerShearEntityEvent",
+  "signature": "fn player_shear_entity(&self, host: &mut dyn ServerHost, event: &mut PlayerShearEntityEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "player_shield_disable": {
+  "event": "PlayerShieldDisableEvent",
+  "signature": "fn player_shield_disable(&self, host: &mut dyn ServerHost, event: &mut PlayerShieldDisableEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "player_spawn_phantoms": {
+  "event": "PlayerSpawnPhantomsEvent",
+  "signature": "fn player_spawn_phantoms(&self, host: &mut dyn ServerHost, event: &mut PlayerSpawnPhantomsEvent<'_>) -> Option<PhantomSpawnResult>",
+  "trait": "Hooks"
+ },
+ "player_sprint": {
+  "event": "PlayerSprintEvent",
+  "signature": "fn player_sprint(&self, host: &mut dyn ServerHost, event: &mut PlayerSprintEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "player_start_spectating_entity": {
+  "event": "PlayerStartSpectatingEntityEvent",
+  "signature": "fn player_start_spectating_entity(&self, host: &mut dyn ServerHost, event: &mut PlayerStartSpectatingEntityEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "player_start_tracking": {
+  "event": "PlayerStartTrackingEvent",
+  "signature": "fn player_start_tracking(&self, host: &mut dyn ServerHost, event: &mut PlayerStartTrackingEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "player_stat_award": {
+  "event": "PlayerStatAwardEvent",
+  "signature": "fn player_stat_award(&self, host: &mut dyn ServerHost, event: &mut PlayerStatAwardEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "player_stays_on_ground_surface": {
+  "event": "PlayerStaysOnGroundSurfaceEvent",
+  "signature": "fn player_stays_on_ground_surface(&self, context: &dyn LoopContext, event: &mut PlayerStaysOnGroundSurfaceEvent)",
+  "trait": "Hooks"
+ },
+ "player_stonecutter_recipe_select": {
+  "event": "PlayerStonecutterRecipeSelectEvent",
+  "signature": "fn player_stonecutter_recipe_select(&self, host: &mut dyn ServerHost, event: &mut PlayerStonecutterRecipeSelectEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "player_stop_spectating_entity": {
+  "event": "PlayerStopSpectatingEntityEvent",
+  "signature": "fn player_stop_spectating_entity(&self, host: &mut dyn ServerHost, event: &mut PlayerStopSpectatingEntityEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "player_stop_tracking": {
+  "event": "PlayerStopTrackingEvent",
+  "signature": "fn player_stop_tracking(&self, host: &mut dyn ServerHost, event: &mut PlayerStopTrackingEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "player_stop_using_item": {
+  "event": "PlayerStopUsingItemEvent",
+  "signature": "fn player_stop_using_item(&self, host: &mut dyn ServerHost, event: &mut PlayerStopUsingItemEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "player_swap_hands": {
+  "event": "PlayerSwapHandsEvent",
+  "signature": "fn player_swap_hands(&self, host: &mut dyn ServerHost, event: &mut PlayerSwapHandsEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "player_swap_with_equipment_slot": {
+  "event": "PlayerSwapWithEquipmentSlotEvent",
+  "signature": "fn player_swap_with_equipment_slot(&self, host: &mut dyn ServerHost, event: &mut PlayerSwapWithEquipmentSlotEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "player_switch_hotbar_slot_post": {
+  "event": "PlayerSwitchHotbarSlotPostEvent",
+  "signature": "fn player_switch_hotbar_slot_post(&self, host: &mut dyn ServerHost, event: &mut PlayerSwitchHotbarSlotPostEvent)",
+  "trait": "Hooks"
+ },
+ "player_switch_hotbar_slot_pre": {
+  "event": "PlayerSwitchHotbarSlotPreEvent",
+  "signature": "fn player_switch_hotbar_slot_pre(&self, host: &mut dyn ServerHost, event: &mut PlayerSwitchHotbarSlotPreEvent) -> Flow",
+  "trait": "Hooks"
+ },
+ "player_tab_list_name_format": {
+  "event": "PlayerTabListNameFormatEvent",
+  "signature": "fn player_tab_list_name_format(&self, context: &dyn LoopContext, event: &mut PlayerTabListNameFormatEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "player_take_lectern_book": {
+  "event": "PlayerTakeLecternBookEvent",
+  "signature": "fn player_take_lectern_book(&self, host: &mut dyn ServerHost, event: &mut PlayerTakeLecternBookEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "player_teleport_end_gateway": {
+  "event": "PlayerTeleportEndGatewayEvent",
+  "signature": "fn player_teleport_end_gateway(&self, host: &mut dyn ServerHost, event: &mut PlayerTeleportEndGatewayEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "player_teleported": {
+  "event": "PlayerTeleportedEvent",
+  "signature": "fn player_teleported(&self, host: &mut dyn ServerHost, event: &mut PlayerTeleportedEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "player_tick_post": {
+  "event": "PlayerTickPostEvent",
+  "signature": "fn player_tick_post(&self, host: HostSide, event: &mut PlayerTickPostEvent)",
+  "trait": "Hooks"
+ },
+ "player_tick_pre": {
+  "event": "PlayerTickPreEvent",
+  "signature": "fn player_tick_pre(&self, host: HostSide, event: &mut PlayerTickPreEvent)",
+  "trait": "Hooks"
+ },
+ "player_toggle_entity_age_lock": {
+  "event": "PlayerToggleEntityAgeLockEvent",
+  "signature": "fn player_toggle_entity_age_lock(&self, host: &mut dyn ServerHost, event: &mut PlayerToggleEntityAgeLockEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "player_toggle_flight": {
+  "event": "PlayerToggleFlightEvent",
+  "signature": "fn player_toggle_flight(&self, host: &mut dyn ServerHost, event: &mut PlayerToggleFlightEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "player_toggle_sneak": {
+  "event": "PlayerToggleSneakEvent",
+  "signature": "fn player_toggle_sneak(&self, host: &mut dyn ServerHost, event: &mut PlayerToggleSneakEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "player_totem": {
+  "event": "PlayerTotemEvent",
+  "signature": "fn player_totem(&self, host: &mut dyn ServerHost, event: &mut PlayerTotemEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "player_trade": {
+  "event": "PlayerTradeEvent",
+  "signature": "fn player_trade(&self, host: &mut dyn ServerHost, event: &mut PlayerTradeEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "player_unleash_entity": {
+  "event": "PlayerUnleashEntityEvent",
+  "signature": "fn player_unleash_entity(&self, host: &mut dyn ServerHost, event: &mut PlayerUnleashEntityEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "player_velocity": {
+  "event": "PlayerVelocityEvent",
+  "signature": "fn player_velocity(&self, host: &mut dyn ServerHost, event: &mut PlayerVelocityEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "player_xp_change": {
+  "event": "PlayerXpChangeEvent",
+  "signature": "fn player_xp_change(&self, host: &mut dyn ServerHost, event: &mut PlayerXpChangeEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "player_xp_level_change": {
+  "event": "PlayerXpLevelChangeEvent",
+  "signature": "fn player_xp_level_change(&self, host: &mut dyn ServerHost, event: &mut PlayerXpLevelChangeEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "portal_create": {
+  "event": "PortalCreateEvent",
+  "signature": "fn portal_create(&self, host: &mut dyn ServerHost, event: &mut PortalCreateEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "portal_spawn": {
+  "event": "PortalSpawnEvent",
+  "signature": "fn portal_spawn(&self, level: &dyn LevelHost, event: &mut PortalSpawnEvent) -> Flow",
+  "trait": "Hooks"
+ },
+ "potential_spawns": {
+  "event": "PotentialSpawnsEvent",
+  "signature": "fn potential_spawns(&self, host: &dyn Host, event: &mut PotentialSpawnsEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "potion_brew_post": {
+  "event": "PotionBrewPostEvent",
+  "signature": "fn potion_brew_post(&self, host: &mut dyn ServerHost, event: &mut PotionBrewPostEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "potion_brew_pre": {
+  "event": "PotionBrewPreEvent",
+  "signature": "fn potion_brew_pre(&self, host: &mut dyn ServerHost, event: &mut PotionBrewPreEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "potion_splash": {
+  "event": "PotionSplashEvent",
+  "signature": "fn potion_splash(&self, host: &mut dyn ServerHost, event: &mut PotionSplashEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "pre_remove_side_effects": {
+  "event": "PreRemoveSideEffectsEvent",
+  "signature": "fn pre_remove_side_effects(&self, level: &mut dyn LevelRandomHost, event: &mut PreRemoveSideEffectsEvent<'_>)",
+  "trait": "BlockEntityPart"
+ },
+ "prepare_hopper_transfer": {
+  "event": "PrepareHopperTransferEvent",
+  "signature": "fn prepare_hopper_transfer(&self, host: &mut dyn ServerHost, event: &mut PrepareHopperTransferEvent)",
+  "trait": "Hooks"
+ },
+ "prepare_item_craft": {
+  "event": "PrepareItemCraftEvent",
+  "signature": "fn prepare_item_craft(&self, host: &mut dyn ServerHost, event: &mut PrepareItemCraftEvent<'_>) -> Option<ItemStack>",
+  "trait": "Hooks"
+ },
+ "prepare_item_enchant": {
+  "event": "PrepareItemEnchantEvent",
+  "signature": "fn prepare_item_enchant(&self, host: &mut dyn ServerHost, event: &mut PrepareItemEnchantEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "prepare_smithing": {
+  "event": "PrepareSmithingEvent",
+  "signature": "fn prepare_smithing(&self, host: &mut dyn ServerHost, event: &mut PrepareSmithingEvent<'_>) -> Option<ItemStack>",
+  "trait": "Hooks"
+ },
+ "projectile_impact": {
+  "event": "ProjectileImpactEvent",
+  "signature": "fn projectile_impact(&self, host: &mut dyn ServerHost, event: &mut ProjectileImpactEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "projectile_launch": {
+  "event": "ProjectileLaunchEvent",
+  "signature": "fn projectile_launch(&self, host: &mut dyn ServerHost, event: &mut ProjectileLaunchEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "raid_spawn_wave": {
+  "event": "RaidSpawnWaveEvent",
+  "signature": "fn raid_spawn_wave(&self, host: &mut dyn ServerHost, event: &mut RaidSpawnWaveEvent)",
+  "trait": "Hooks"
+ },
+ "raid_state_change": {
+  "event": "RaidStateChangeEvent",
+  "signature": "fn raid_state_change(&self, host: &mut dyn ServerHost, event: &mut RaidStateChangeEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "rail_can_make_slopes": {
+  "event": "RailCanMakeSlopesEvent",
+  "signature": "fn rail_can_make_slopes(&self, level: &dyn LevelHost, event: &mut RailCanMakeSlopesEvent)",
+  "trait": "BlockPart"
+ },
+ "rail_direction": {
+  "event": "RailDirectionEvent",
+  "signature": "fn rail_direction(&self, level: LevelSide, event: &mut RailDirectionEvent<'_>)",
+  "trait": "BlockPart"
+ },
+ "rail_flexible": {
+  "event": "RailFlexibleEvent",
+  "signature": "fn rail_flexible(&self, level: &dyn LevelHost, event: &mut RailFlexibleEvent)",
+  "trait": "BlockPart"
+ },
+ "rail_valid_shape": {
+  "event": "RailValidShapeEvent",
+  "signature": "fn rail_valid_shape(&self, level: &dyn LevelHost, event: &mut RailValidShapeEvent)",
+  "trait": "BlockPart"
+ },
+ "random_tick": {
+  "event": "RandomTickEvent",
+  "signature": "fn random_tick(&self, level: &mut dyn LevelWriteHost, event: &mut RandomTickEvent) -> Flow",
+  "trait": "BlockPart"
+ },
+ "recipe_book_categories": {
+  "event": "RecipeBookCategoriesEvent",
+  "signature": "fn recipe_book_categories(&self, host: HostSide, event: &mut RecipeBookCategoriesEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "recipe_property_sets": {
+  "event": "RecipePropertySetsEvent",
+  "signature": "fn recipe_property_sets(&self, context: &dyn DataLoadContext, event: &mut RecipePropertySetsEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "recipe_sources": {
+  "event": "RecipeSourcesEvent",
+  "signature": "fn recipe_sources(&self, host: &mut dyn ServerHost, event: &mut RecipeSourcesEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "recipes_received": {
+  "event": "RecipesReceivedEvent",
+  "signature": "fn recipes_received(&self, host: &mut dyn ClientHost, event: &mut RecipesReceivedEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "register": {
+  "event": "",
+  "signature": "fn register(&self, r: &mut dyn Registrar, cx: &RegistrationContext)",
+  "trait": "Hooks"
+ },
+ "register_behaviors": {
+  "event": "",
+  "signature": "fn register_behaviors(&self, behaviors: &mut BehaviorRegistrar<'_>)",
+  "trait": "EntityPart"
+ },
+ "register_block_state_models": {
+  "event": "RegisterBlockStateModelsEvent",
+  "signature": "fn register_block_state_models(&self, context: &RegistrationContext, event: &mut RegisterBlockStateModelsEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "register_block_tint_sources": {
+  "event": "RegisterBlockTintSourcesEvent",
+  "signature": "fn register_block_tint_sources(&self, context: &RegistrationContext, event: &mut RegisterBlockTintSourcesEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "register_cauldron_fluid_content": {
+  "event": "RegisterCauldronFluidContentEvent",
+  "signature": "fn register_cauldron_fluid_content(&self, context: &RegistrationContext, event: &mut RegisterCauldronFluidContentEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "register_cauldron_interaction": {
+  "event": "RegisterCauldronInteractionEvent",
+  "signature": "fn register_cauldron_interaction(&self, context: &RegistrationContext, event: &mut RegisterCauldronInteractionEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "register_client_commands": {
+  "event": "RegisterClientCommandsEvent",
+  "signature": "fn register_client_commands(&self, host: &mut dyn ClientHost, event: &mut RegisterClientCommandsEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "register_color_resolvers": {
+  "event": "RegisterColorResolversEvent",
+  "signature": "fn register_color_resolvers(&self, context: &RegistrationContext, event: &mut RegisterColorResolversEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "register_commands": {
+  "event": "RegisterCommandsEvent",
+  "signature": "fn register_commands(&self, host: &mut dyn ServerHost, event: &mut RegisterCommandsEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "register_configs": {
+  "event": "RegisterConfigsEvent",
+  "signature": "fn register_configs(&self, host: HostSide, event: &mut RegisterConfigsEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "register_debug_entries": {
+  "event": "RegisterDebugEntriesEvent",
+  "signature": "fn register_debug_entries(&self, context: &RegistrationContext, event: &mut RegisterDebugEntriesEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "register_debug_renderers": {
+  "event": "RegisterDebugRenderersEvent",
+  "signature": "fn register_debug_renderers(&self, context: &RegistrationContext, event: &mut RegisterDebugRenderersEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "register_dimension_transition_screen": {
+  "event": "RegisterDimensionTransitionScreenEvent",
+  "signature": "fn register_dimension_transition_screen(&self, context: &RegistrationContext, event: &mut RegisterDimensionTransitionScreenEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "register_enchantment_damage_effects": {
+  "event": "RegisterEnchantmentDamageEffectsEvent",
+  "signature": "fn register_enchantment_damage_effects(&self, context: &RegistrationContext, event: &mut RegisterEnchantmentDamageEffectsEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "register_entity_layers": {
+  "event": "RegisterEntityLayersEvent",
+  "signature": "fn register_entity_layers(&self, context: &RegistrationContext, event: &mut RegisterEntityLayersEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "register_entity_renderers": {
+  "event": "RegisterEntityRenderersEvent",
+  "signature": "fn register_entity_renderers(&self, context: &RegistrationContext, event: &mut RegisterEntityRenderersEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "register_entity_spectator_shaders": {
+  "event": "RegisterEntitySpectatorShadersEvent",
+  "signature": "fn register_entity_spectator_shaders(&self, context: &RegistrationContext, event: &mut RegisterEntitySpectatorShadersEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "register_fluid_models": {
+  "event": "RegisterFluidModelsEvent",
+  "signature": "fn register_fluid_models(&self, context: &RegistrationContext, event: &mut RegisterFluidModelsEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "register_game_tests": {
+  "event": "RegisterGameTestsEvent",
+  "signature": "fn register_game_tests(&self, host: &dyn Host, event: &mut RegisterGameTestsEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "register_goals": {
+  "event": "",
+  "signature": "fn register_goals(&self, goals: &mut GoalRegistrar<'_>)",
+  "trait": "EntityPart"
+ },
+ "register_gui_layers": {
+  "event": "RegisterGuiLayersEvent",
+  "signature": "fn register_gui_layers(&self, context: &RegistrationContext, event: &mut RegisterGuiLayersEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "register_item_models": {
+  "event": "RegisterItemModelsEvent",
+  "signature": "fn register_item_models(&self, context: &RegistrationContext, event: &mut RegisterItemModelsEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "register_item_tint_sources": {
+  "event": "RegisterItemTintSourcesEvent",
+  "signature": "fn register_item_tint_sources(&self, context: &RegistrationContext, event: &mut RegisterItemTintSourcesEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "register_json_animation_types": {
+  "event": "RegisterJsonAnimationTypesEvent",
+  "signature": "fn register_json_animation_types(&self, context: &RegistrationContext, event: &mut RegisterJsonAnimationTypesEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "register_layer_definitions": {
+  "event": "RegisterLayerDefinitionsEvent",
+  "signature": "fn register_layer_definitions(&self, context: &RegistrationContext, event: &mut RegisterLayerDefinitionsEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "register_load_conditions": {
+  "event": "RegisterLoadConditionsEvent",
+  "signature": "fn register_load_conditions(&self, context: &RegistrationContext, event: &mut RegisterLoadConditionsEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "register_model_loaders": {
+  "event": "RegisterModelLoadersEvent",
+  "signature": "fn register_model_loaders(&self, context: &RegistrationContext, event: &mut RegisterModelLoadersEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "register_particle_groups": {
+  "event": "RegisterParticleGroupsEvent",
+  "signature": "fn register_particle_groups(&self, context: &RegistrationContext, event: &mut RegisterParticleGroupsEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "register_particle_providers": {
+  "event": "RegisterParticleProvidersEvent",
+  "signature": "fn register_particle_providers(&self, context: &RegistrationContext, event: &mut RegisterParticleProvidersEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "register_preset_editors": {
+  "event": "RegisterPresetEditorsEvent",
+  "signature": "fn register_preset_editors(&self, context: &RegistrationContext, event: &mut RegisterPresetEditorsEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "register_range_select_item_model_property": {
+  "event": "RegisterRangeSelectItemModelPropertyEvent",
+  "signature": "fn register_range_select_item_model_property(&self, context: &RegistrationContext, event: &mut RegisterRangeSelectItemModelPropertyEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "register_render_pipelines": {
+  "event": "RegisterRenderPipelinesEvent",
+  "signature": "fn register_render_pipelines(&self, context: &RegistrationContext, event: &mut RegisterRenderPipelinesEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "register_runtime_sprites": {
+  "event": "RegisterRuntimeSpritesEvent",
+  "signature": "fn register_runtime_sprites(&self, context: &RegistrationContext, event: &mut RegisterRuntimeSpritesEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "register_select_item_model_property": {
+  "event": "RegisterSelectItemModelPropertyEvent",
+  "signature": "fn register_select_item_model_property(&self, context: &RegistrationContext, event: &mut RegisterSelectItemModelPropertyEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "register_special_model_renderer": {
+  "event": "RegisterSpecialModelRendererEvent",
+  "signature": "fn register_special_model_renderer(&self, context: &RegistrationContext, event: &mut RegisterSpecialModelRendererEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "register_sprite_sources": {
+  "event": "RegisterSpriteSourcesEvent",
+  "signature": "fn register_sprite_sources(&self, context: &RegistrationContext, event: &mut RegisterSpriteSourcesEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "register_texture_atlases": {
+  "event": "RegisterTextureAtlasesEvent",
+  "signature": "fn register_texture_atlases(&self, context: &RegistrationContext, event: &mut RegisterTextureAtlasesEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "register_villager_professions": {
+  "event": "RegisterVillagerProfessionsEvent",
+  "signature": "fn register_villager_professions(&self, context: &RegistrationContext, event: &mut RegisterVillagerProfessionsEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "registered_player_command": {
+  "event": "RegisteredPlayerCommandEvent",
+  "signature": "fn registered_player_command(&self, host: &mut dyn ServerHost, event: &mut RegisteredPlayerCommandEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "release_using": {
+  "event": "ReleaseUsingEvent",
+  "signature": "fn release_using(&self, host: HostSide, event: &mut ReleaseUsingEvent<'_>)",
+  "trait": "ItemPart"
+ },
+ "remove_block": {
+  "event": "RemoveBlockEvent",
+  "signature": "fn remove_block(&self, level: &dyn LevelHost, event: &mut RemoveBlockEvent) -> Option<BlockState>",
+  "trait": "BlockPart"
+ },
+ "render_arm": {
+  "event": "RenderArmEvent",
+  "signature": "fn render_arm(&self, host: &dyn ClientHost, event: &mut RenderArmEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "render_fog": {
+  "event": "RenderFogEvent",
+  "signature": "fn render_fog(&self, host: &dyn ClientHost, event: &mut RenderFogEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "render_frame_post": {
+  "event": "RenderFramePostEvent",
+  "signature": "fn render_frame_post(&self, host: &mut dyn ClientHost, event: &mut RenderFramePostEvent)",
+  "trait": "Hooks"
+ },
+ "render_frame_pre": {
+  "event": "RenderFramePreEvent",
+  "signature": "fn render_frame_pre(&self, host: &mut dyn ClientHost, event: &mut RenderFramePreEvent)",
+  "trait": "Hooks"
+ },
+ "render_gui_post": {
+  "event": "RenderGuiPostEvent",
+  "signature": "fn render_gui_post(&self, host: &dyn ClientHost, event: &mut RenderGuiPostEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "render_gui_pre": {
+  "event": "RenderGuiPreEvent",
+  "signature": "fn render_gui_pre(&self, host: &dyn ClientHost, event: &mut RenderGuiPreEvent) -> Flow",
+  "trait": "Hooks"
+ },
+ "render_hand": {
+  "event": "RenderHandEvent",
+  "signature": "fn render_hand(&self, host: &dyn ClientHost, event: &mut RenderHandEvent<'_, '_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "render_item_in_frame": {
+  "event": "RenderItemInFrameEvent",
+  "signature": "fn render_item_in_frame(&self, host: &dyn ClientHost, event: &mut RenderItemInFrameEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "render_level_stage": {
+  "event": "RenderLevelStageEvent",
+  "signature": "fn render_level_stage(&self, host: &dyn ClientHost, event: &mut RenderLevelStageEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "render_living_post": {
+  "event": "RenderLivingPostEvent",
+  "signature": "fn render_living_post(&self, host: &dyn ClientHost, event: &mut RenderLivingPostEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "render_living_pre": {
+  "event": "RenderLivingPreEvent",
+  "signature": "fn render_living_pre(&self, host: &dyn ClientHost, event: &mut RenderLivingPreEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "render_name_tag": {
+  "event": "RenderNameTagEvent",
+  "signature": "fn render_name_tag(&self, host: &dyn ClientHost, event: &mut RenderNameTagEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "render_player_post": {
+  "event": "RenderPlayerPostEvent",
+  "signature": "fn render_player_post(&self, host: &dyn ClientHost, event: &mut RenderPlayerPostEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "render_player_pre": {
+  "event": "RenderPlayerPreEvent",
+  "signature": "fn render_player_pre(&self, host: &dyn ClientHost, event: &mut RenderPlayerPreEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "render_tooltip_gather_components": {
+  "event": "RenderTooltipGatherComponentsEvent",
+  "signature": "fn render_tooltip_gather_components(&self, host: &dyn ClientHost, event: &mut RenderTooltipGatherComponentsEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "render_tooltip_pre": {
+  "event": "RenderTooltipPreEvent",
+  "signature": "fn render_tooltip_pre(&self, host: &dyn ClientHost, event: &mut RenderTooltipPreEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "render_tooltip_texture": {
+  "event": "RenderTooltipTextureEvent",
+  "signature": "fn render_tooltip_texture(&self, host: &dyn ClientHost, event: &mut RenderTooltipTextureEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "replay_advanced": {
+  "event": "ReplayAdvancedEvent",
+  "signature": "fn replay_advanced(&self, host: &mut dyn ClientHost, event: &mut ReplayAdvancedEvent)",
+  "trait": "Hooks"
+ },
+ "replay_closed": {
+  "event": "ReplayClosedEvent",
+  "signature": "fn replay_closed(&self, host: &mut dyn ClientHost, event: &mut ReplayClosedEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "replay_open_failed": {
+  "event": "ReplayOpenFailedEvent",
+  "signature": "fn replay_open_failed(&self, host: &mut dyn ClientHost, event: &mut ReplayOpenFailedEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "replay_opened": {
+  "event": "ReplayOpenedEvent",
+  "signature": "fn replay_opened(&self, host: &mut dyn ClientHost, event: &mut ReplayOpenedEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "resource_pack_status": {
+  "event": "ResourcePackStatusEvent",
+  "signature": "fn resource_pack_status(&self, host: &mut dyn ServerHost, event: &mut ResourcePackStatusEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "respawn_position": {
+  "event": "RespawnPositionEvent",
+  "signature": "fn respawn_position(&self, host: &dyn Host, event: &mut RespawnPositionEvent<'_>)",
+  "trait": "BlockPart"
+ },
+ "right_click_block": {
+  "event": "RightClickBlockEvent",
+  "signature": "fn right_click_block(&self, host: HostSide, event: &mut RightClickBlockEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "right_click_empty": {
+  "event": "RightClickEmptyEvent",
+  "signature": "fn right_click_empty(&self, host: &mut dyn ClientHost, event: &mut RightClickEmptyEvent)",
+  "trait": "Hooks"
+ },
+ "right_click_item": {
+  "event": "RightClickItemEvent",
+  "signature": "fn right_click_item(&self, host: HostSide, event: &mut RightClickItemEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "rotate": {
+  "event": "RotateEvent",
+  "signature": "fn rotate(&self, context: &dyn WorldgenHost, event: &mut RotateEvent<'_>)",
+  "trait": "BlockPart"
+ },
+ "run_mod_command": {
+  "event": "RunModCommandEvent",
+  "signature": "fn run_mod_command(&self, host: &mut dyn ServerHost, event: &mut RunModCommandEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "scheduled_task": {
+  "event": "ScheduledTaskEvent",
+  "signature": "fn scheduled_task(&self, host: &mut dyn ServerHost, event: &mut ScheduledTaskEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "screen": {
+  "event": "ScreenEvent",
+  "signature": "fn screen(&self, host: &dyn Host, event: &mut ScreenEvent<'_>) -> Option<mod_api::Screen>",
+  "trait": "BlockEntityPart"
+ },
+ "screen_char_typed_post": {
+  "event": "ScreenCharTypedPostEvent",
+  "signature": "fn screen_char_typed_post(&self, host: &dyn ClientHost, event: &mut ScreenCharTypedPostEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "screen_char_typed_pre": {
+  "event": "ScreenCharTypedPreEvent",
+  "signature": "fn screen_char_typed_pre(&self, host: &dyn ClientHost, event: &mut ScreenCharTypedPreEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "screen_click": {
+  "event": "ScreenClickEvent",
+  "signature": "fn screen_click(&self, host: &dyn ClientHost, event: &mut ScreenClickEvent<'_>) -> Option<i32>",
+  "trait": "BlockEntityPart"
+ },
+ "screen_closing": {
+  "event": "ScreenClosingEvent",
+  "signature": "fn screen_closing(&self, host: &dyn ClientHost, event: &mut ScreenClosingEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "screen_draw": {
+  "event": "ScreenDrawEvent",
+  "signature": "fn screen_draw(&self, host: &dyn ClientHost, event: &mut ScreenDrawEvent<'_>)",
+  "trait": "BlockEntityPart"
+ },
+ "screen_exclusion_areas": {
+  "event": "ScreenExclusionAreasEvent",
+  "signature": "fn screen_exclusion_areas(&self, host: &dyn ClientHost, event: &mut ScreenExclusionAreasEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "screen_init_post": {
+  "event": "ScreenInitPostEvent",
+  "signature": "fn screen_init_post(&self, host: &dyn ClientHost, event: &mut ScreenInitPostEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "screen_key_pressed_post": {
+  "event": "ScreenKeyPressedPostEvent",
+  "signature": "fn screen_key_pressed_post(&self, host: &dyn ClientHost, event: &mut ScreenKeyPressedPostEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "screen_key_pressed_pre": {
+  "event": "ScreenKeyPressedPreEvent",
+  "signature": "fn screen_key_pressed_pre(&self, host: &dyn ClientHost, event: &mut ScreenKeyPressedPreEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "screen_key_released_post": {
+  "event": "ScreenKeyReleasedPostEvent",
+  "signature": "fn screen_key_released_post(&self, host: &dyn ClientHost, event: &mut ScreenKeyReleasedPostEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "screen_key_released_pre": {
+  "event": "ScreenKeyReleasedPreEvent",
+  "signature": "fn screen_key_released_pre(&self, host: &dyn ClientHost, event: &mut ScreenKeyReleasedPreEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "screen_mouse_button_pressed_post": {
+  "event": "ScreenMouseButtonPressedPostEvent",
+  "signature": "fn screen_mouse_button_pressed_post(&self, host: &dyn ClientHost, event: &mut ScreenMouseButtonPressedPostEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "screen_mouse_button_pressed_pre": {
+  "event": "ScreenMouseButtonPressedPreEvent",
+  "signature": "fn screen_mouse_button_pressed_pre(&self, host: &dyn ClientHost, event: &mut ScreenMouseButtonPressedPreEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "screen_mouse_button_released_post": {
+  "event": "ScreenMouseButtonReleasedPostEvent",
+  "signature": "fn screen_mouse_button_released_post(&self, host: &dyn ClientHost, event: &mut ScreenMouseButtonReleasedPostEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "screen_mouse_button_released_pre": {
+  "event": "ScreenMouseButtonReleasedPreEvent",
+  "signature": "fn screen_mouse_button_released_pre(&self, host: &dyn ClientHost, event: &mut ScreenMouseButtonReleasedPreEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "screen_mouse_dragged_post": {
+  "event": "ScreenMouseDraggedPostEvent",
+  "signature": "fn screen_mouse_dragged_post(&self, host: &dyn ClientHost, event: &mut ScreenMouseDraggedPostEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "screen_mouse_dragged_pre": {
+  "event": "ScreenMouseDraggedPreEvent",
+  "signature": "fn screen_mouse_dragged_pre(&self, host: &dyn ClientHost, event: &mut ScreenMouseDraggedPreEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "screen_mouse_scrolled_post": {
+  "event": "ScreenMouseScrolledPostEvent",
+  "signature": "fn screen_mouse_scrolled_post(&self, host: &dyn ClientHost, event: &mut ScreenMouseScrolledPostEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "screen_mouse_scrolled_pre": {
+  "event": "ScreenMouseScrolledPreEvent",
+  "signature": "fn screen_mouse_scrolled_pre(&self, host: &dyn ClientHost, event: &mut ScreenMouseScrolledPreEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "screen_opening": {
+  "event": "ScreenOpeningEvent",
+  "signature": "fn screen_opening(&self, host: &dyn ClientHost, event: &mut ScreenOpeningEvent<'_>) -> Option<ScreenOpening>",
+  "trait": "Hooks"
+ },
+ "screen_preedit_post": {
+  "event": "ScreenPreeditPostEvent",
+  "signature": "fn screen_preedit_post(&self, host: &dyn ClientHost, event: &mut ScreenPreeditPostEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "screen_preedit_pre": {
+  "event": "ScreenPreeditPreEvent",
+  "signature": "fn screen_preedit_pre(&self, host: &dyn ClientHost, event: &mut ScreenPreeditPreEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "screen_render_background": {
+  "event": "ScreenRenderBackgroundEvent",
+  "signature": "fn screen_render_background(&self, host: &dyn ClientHost, event: &mut ScreenRenderBackgroundEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "screen_render_foreground": {
+  "event": "ScreenRenderForegroundEvent",
+  "signature": "fn screen_render_foreground(&self, host: &dyn ClientHost, event: &mut ScreenRenderForegroundEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "screen_render_inventory_mob_effects": {
+  "event": "ScreenRenderInventoryMobEffectsEvent",
+  "signature": "fn screen_render_inventory_mob_effects(&self, host: &dyn ClientHost, event: &mut ScreenRenderInventoryMobEffectsEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "screen_render_post": {
+  "event": "ScreenRenderPostEvent",
+  "signature": "fn screen_render_post(&self, host: &dyn ClientHost, event: &mut ScreenRenderPostEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "screen_render_pre": {
+  "event": "ScreenRenderPreEvent",
+  "signature": "fn screen_render_pre(&self, host: &dyn ClientHost, event: &mut ScreenRenderPreEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "screen_room": {
+  "event": "ScreenRoomEvent",
+  "signature": "fn screen_room(&self, host: &dyn ClientHost, event: &mut ScreenRoomEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "screen_tooltip": {
+  "event": "ScreenTooltipEvent",
+  "signature": "fn screen_tooltip(&self, host: &dyn ClientHost, event: &mut ScreenTooltipEvent<'_>)",
+  "trait": "BlockEntityPart"
+ },
+ "screen_transparent_background": {
+  "event": "ScreenTransparentBackgroundEvent",
+  "signature": "fn screen_transparent_background(&self, host: &dyn ClientHost, event: &mut ScreenTransparentBackgroundEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "screenshot": {
+  "event": "ScreenshotEvent",
+  "signature": "fn screenshot(&self, host: &mut dyn ClientHost, event: &mut ScreenshotEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "sculk_bloom": {
+  "event": "SculkBloomEvent",
+  "signature": "fn sculk_bloom(&self, host: &mut dyn ServerHost, event: &mut SculkBloomEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "server_about_to_start": {
+  "event": "ServerAboutToStartEvent",
+  "signature": "fn server_about_to_start(&self, host: &mut dyn ServerHost, event: &mut ServerAboutToStartEvent)",
+  "trait": "Hooks"
+ },
+ "server_chat": {
+  "event": "ServerChatEvent",
+  "signature": "fn server_chat(&self, host: &mut dyn ServerHost, event: &mut ServerChatEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "server_list_ping": {
+  "event": "ServerListPingEvent",
+  "signature": "fn server_list_ping(&self, host: &mut dyn ServerHost, event: &mut ServerListPingEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "server_started": {
+  "event": "ServerStartedEvent",
+  "signature": "fn server_started(&self, host: &mut dyn ServerHost, event: &mut ServerStartedEvent)",
+  "trait": "Hooks"
+ },
+ "server_starting": {
+  "event": "ServerStartingEvent",
+  "signature": "fn server_starting(&self, host: &mut dyn ServerHost, event: &mut ServerStartingEvent)",
+  "trait": "Hooks"
+ },
+ "server_stopped": {
+  "event": "ServerStoppedEvent",
+  "signature": "fn server_stopped(&self, host: &mut dyn ServerHost, event: &mut ServerStoppedEvent)",
+  "trait": "Hooks"
+ },
+ "server_stopping": {
+  "event": "ServerStoppingEvent",
+  "signature": "fn server_stopping(&self, host: &mut dyn ServerHost, event: &mut ServerStoppingEvent)",
+  "trait": "Hooks"
+ },
+ "server_tick": {
+  "event": "ServerTickEvent",
+  "signature": "fn server_tick(&self, host: &mut dyn ServerHost, event: &mut ServerTickEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "server_tick_rate_changed": {
+  "event": "ServerTickRateChangedEvent",
+  "signature": "fn server_tick_rate_changed(&self, host: &mut dyn ServerHost, event: &mut ServerTickRateChangedEvent)",
+  "trait": "Hooks"
+ },
+ "setting_changed": {
+  "event": "SettingChangedEvent",
+  "signature": "fn setting_changed(&self, host: &mut dyn ClientHost, event: &mut SettingChangedEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "shader_params": {
+  "event": "ShaderParamsEvent",
+  "signature": "fn shader_params(&self, host: &dyn ClientHost, event: &mut ShaderParamsEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "should_apply_effect_tick_this_tick": {
+  "event": "ShouldApplyEffectTickThisTickEvent",
+  "signature": "fn should_apply_effect_tick_this_tick(&self, host: &dyn Host, event: &mut ShouldApplyEffectTickThisTickEvent)",
+  "trait": "Hooks"
+ },
+ "should_cause_block_break_reset": {
+  "event": "ShouldCauseBlockBreakResetEvent",
+  "signature": "fn should_cause_block_break_reset(&self, host: &dyn ClientHost, event: &mut ShouldCauseBlockBreakResetEvent<'_>)",
+  "trait": "ItemPart"
+ },
+ "should_cause_reequip_animation": {
+  "event": "ShouldCauseReequipAnimationEvent",
+  "signature": "fn should_cause_reequip_animation(&self, host: &dyn ClientHost, event: &mut ShouldCauseReequipAnimationEvent<'_>)",
+  "trait": "ItemPart"
+ },
+ "should_check_weak_power": {
+  "event": "ShouldCheckWeakPowerEvent",
+  "signature": "fn should_check_weak_power(&self, level: &dyn LevelHost, event: &mut ShouldCheckWeakPowerEvent)",
+  "trait": "BlockPart"
+ },
+ "should_display_fluid_overlay": {
+  "event": "ShouldDisplayFluidOverlayEvent",
+  "signature": "fn should_display_fluid_overlay(&self, host: &dyn ClientHost, event: &mut ShouldDisplayFluidOverlayEvent)",
+  "trait": "BlockPart"
+ },
+ "should_hide_adjacent_fluid_face": {
+  "event": "ShouldHideAdjacentFluidFaceEvent",
+  "signature": "fn should_hide_adjacent_fluid_face(&self, host: &dyn ClientHost, event: &mut ShouldHideAdjacentFluidFaceEvent)",
+  "trait": "BlockPart"
+ },
+ "should_redstone_wire_connect_to": {
+  "event": "ShouldRedstoneWireConnectToEvent",
+  "signature": "fn should_redstone_wire_connect_to(&self, level: &dyn LevelHost, event: &mut ShouldRedstoneWireConnectToEvent)",
+  "trait": "BlockPart"
+ },
+ "sign_changed": {
+  "event": "SignChangedEvent",
+  "signature": "fn sign_changed(&self, host: &mut dyn ServerHost, event: &mut SignChangedEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "sleep_finished_time": {
+  "event": "SleepFinishedTimeEvent",
+  "signature": "fn sleep_finished_time(&self, host: &mut dyn ServerHost, event: &mut SleepFinishedTimeEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "smoke_source": {
+  "event": "SmokeSourceEvent",
+  "signature": "fn smoke_source(&self, level: &dyn LevelHost, event: &mut SmokeSourceEvent) -> Option<bool>",
+  "trait": "BlockPart"
+ },
+ "sound_engine_load": {
+  "event": "SoundEngineLoadEvent",
+  "signature": "fn sound_engine_load(&self, context: &dyn LoopContext, event: &mut SoundEngineLoadEvent)",
+  "trait": "Hooks"
+ },
+ "sound_type": {
+  "event": "SoundTypeEvent",
+  "signature": "fn sound_type(&self, context: &dyn LoopContext, event: &mut SoundTypeEvent<'_>)",
+  "trait": "BlockPart"
+ },
+ "spawn_change": {
+  "event": "SpawnChangeEvent",
+  "signature": "fn spawn_change(&self, host: &mut dyn ServerHost, event: &mut SpawnChangeEvent)",
+  "trait": "Hooks"
+ },
+ "spawn_cluster_size": {
+  "event": "",
+  "signature": "fn spawn_cluster_size(&self, host: &dyn Host, mob: UnspawnedMobRef, reason: SpawnReason, spawner: Option<SpawnSource>, vanilla: u32) -> Option<u32>",
+  "trait": "EntityPart"
+ },
+ "sponge_absorb": {
+  "event": "SpongeAbsorbEvent",
+  "signature": "fn sponge_absorb(&self, level: &dyn LevelHost, event: &mut SpongeAbsorbEvent)",
+  "trait": "Hooks"
+ },
+ "spread_players_teleport": {
+  "event": "SpreadPlayersTeleportEvent",
+  "signature": "fn spread_players_teleport(&self, host: &mut dyn ServerHost, event: &mut SpreadPlayersTeleportEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "sprite_source": {
+  "event": "SpriteSourceEvent",
+  "signature": "fn sprite_source(&self, context: &RegistrationContext, event: &mut SpriteSourceEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "standalone_models": {
+  "event": "StandaloneModelsEvent",
+  "signature": "fn standalone_models(&self, context: &RegistrationContext, event: &mut StandaloneModelsEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "state_at_viewpoint": {
+  "event": "StateAtViewpointEvent",
+  "signature": "fn state_at_viewpoint(&self, host: &dyn ClientHost, event: &mut StateAtViewpointEvent<'_>)",
+  "trait": "BlockPart"
+ },
+ "state_for_placement": {
+  "event": "StateForPlacementEvent",
+  "signature": "fn state_for_placement(&self, level: &dyn LevelHost, event: &mut StateForPlacementEvent<'_>) -> Option<Option<BlockState>>",
+  "trait": "BlockPart"
+ },
+ "stateful_block_entity": {
+  "event": "StatefulBlockEntityEvent",
+  "signature": "fn stateful_block_entity(&self, host: &dyn Host, event: &mut StatefulBlockEntityEvent<'_>)",
+  "trait": "BlockEntityPart"
+ },
+ "station_closing": {
+  "event": "StationClosingEvent",
+  "signature": "fn station_closing(&self, host: &mut dyn ServerHost, event: &mut StationClosingEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "submit_custom_geometry": {
+  "event": "SubmitCustomGeometryEvent",
+  "signature": "fn submit_custom_geometry(&self, host: &dyn ClientHost, event: &mut SubmitCustomGeometryEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "sweep_attack": {
+  "event": "SweepAttackEvent",
+  "signature": "fn sweep_attack(&self, host: HostSide, event: &mut SweepAttackEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "tab_complete": {
+  "event": "TabCompleteEvent",
+  "signature": "fn tab_complete(&self, host: &mut dyn ServerHost, event: &mut TabCompleteEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "tags_updated": {
+  "event": "TagsUpdatedEvent",
+  "signature": "fn tags_updated(&self, host: HostSide, event: &mut TagsUpdatedEvent)",
+  "trait": "Hooks"
+ },
+ "target_hit": {
+  "event": "TargetHitEvent",
+  "signature": "fn target_hit(&self, host: &mut dyn ServerHost, event: &mut TargetHitEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "teleport_command": {
+  "event": "TeleportCommandEvent",
+  "signature": "fn teleport_command(&self, host: &mut dyn ServerHost, event: &mut TeleportCommandEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "texture_atlas_stitched": {
+  "event": "TextureAtlasStitchedEvent",
+  "signature": "fn texture_atlas_stitched(&self, host: &mut dyn ClientHost, event: &mut TextureAtlasStitchedEvent)",
+  "trait": "Hooks"
+ },
+ "thunder_change": {
+  "event": "ThunderChangeEvent",
+  "signature": "fn thunder_change(&self, host: &mut dyn ServerHost, event: &mut ThunderChangeEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "tick_block": {
+  "event": "TickBlockEvent",
+  "signature": "fn tick_block(&self, level: &mut dyn LevelWriteHost, event: &mut TickBlockEvent) -> Flow",
+  "trait": "BlockPart"
+ },
+ "tick_target_millis": {
+  "event": "TickTargetMillisEvent",
+  "signature": "fn tick_target_millis(&self, host: &dyn ClientHost, event: &mut TickTargetMillisEvent)",
+  "trait": "Hooks"
+ },
+ "time_skip": {
+  "event": "TimeSkipEvent",
+  "signature": "fn time_skip(&self, host: &mut dyn ServerHost, event: &mut TimeSkipEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "tnt_primed": {
+  "event": "TntPrimedEvent",
+  "signature": "fn tnt_primed(&self, host: &mut dyn ServerHost, event: &mut TntPrimedEvent) -> Flow",
+  "trait": "Hooks"
+ },
+ "toast_add": {
+  "event": "ToastAddEvent",
+  "signature": "fn toast_add(&self, host: &dyn ClientHost, event: &mut ToastAddEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "tool_modified_state": {
+  "event": "ToolModifiedStateEvent",
+  "signature": "fn tool_modified_state(&self, host: &dyn Host, event: &mut ToolModifiedStateEvent<'_>) -> Flow",
+  "trait": "BlockPart"
+ },
+ "tooltip": {
+  "event": "TooltipEvent",
+  "signature": "fn tooltip(&self, host: &dyn ClientHost, event: &mut TooltipEvent<'_>)",
+  "trait": "ItemPart"
+ },
+ "tooltip_component": {
+  "event": "TooltipComponentEvent",
+  "signature": "fn tooltip_component(&self, host: &dyn ClientHost, event: &mut TooltipComponentEvent<'_>) -> Option<[f32; 2]>",
+  "trait": "ItemPart"
+ },
+ "tooltip_component_draw": {
+  "event": "TooltipComponentDrawEvent",
+  "signature": "fn tooltip_component_draw(&self, host: &dyn ClientHost, event: &mut TooltipComponentDrawEvent<'_>)",
+  "trait": "ItemPart"
+ },
+ "trade_select": {
+  "event": "TradeSelectEvent",
+  "signature": "fn trade_select(&self, host: &mut dyn ServerHost, event: &mut TradeSelectEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "trade_with_villager": {
+  "event": "TradeWithVillagerEvent",
+  "signature": "fn trade_with_villager(&self, host: &mut dyn ServerHost, event: &mut TradeWithVillagerEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "update_shape": {
+  "event": "UpdateShapeEvent",
+  "signature": "fn update_shape(&self, level: &mut dyn LevelTicksHost, event: &mut UpdateShapeEvent) -> Option<BlockState>",
+  "trait": "BlockPart"
+ },
+ "use_animation": {
+  "event": "UseAnimationEvent",
+  "signature": "fn use_animation(&self, host: &dyn ClientHost, event: &mut UseAnimationEvent<'_>)",
+  "trait": "ItemPart"
+ },
+ "use_duration": {
+  "event": "UseDurationEvent",
+  "signature": "fn use_duration(&self, host: &dyn Host, event: &mut UseDurationEvent<'_>)",
+  "trait": "ItemPart"
+ },
+ "use_item": {
+  "event": "UseItemEvent",
+  "signature": "fn use_item(&self, host: HostSide, event: &mut UseItemEvent<'_>) -> Option<InteractionResult>",
+  "trait": "ItemPart"
+ },
+ "use_item_on": {
+  "event": "UseItemOnEvent",
+  "signature": "fn use_item_on(&self, host: &mut dyn ServerHost, event: &mut UseItemOnEvent<'_>) -> Option<mod_api::InteractionResult>",
+  "trait": "BlockPart"
+ },
+ "use_item_on_block": {
+  "event": "UseItemOnBlockEvent",
+  "signature": "fn use_item_on_block(&self, host: HostSide, event: &mut UseItemOnBlockEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "use_on": {
+  "event": "UseOnEvent",
+  "signature": "fn use_on(&self, host: HostSide, event: &mut UseOnEvent<'_>) -> Option<InteractionResult>",
+  "trait": "ItemPart"
+ },
+ "use_without_item": {
+  "event": "UseWithoutItemEvent",
+  "signature": "fn use_without_item(&self, host: &mut dyn ServerHost, event: &mut UseWithoutItemEvent<'_>) -> Option<mod_api::InteractionResult>",
+  "trait": "BlockPart"
+ },
+ "validate_tickets": {
+  "event": "ValidateTicketsEvent",
+  "signature": "fn validate_tickets(&self, host: &mut dyn ServerHost, event: &mut ValidateTicketsEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "vanilla_game_event": {
+  "event": "VanillaGameEventEvent",
+  "signature": "fn vanilla_game_event(&self, host: &mut dyn ServerHost, event_: &mut VanillaGameEventEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "vault_change_state": {
+  "event": "VaultChangeStateEvent",
+  "signature": "fn vault_change_state(&self, host: &mut dyn ServerHost, event: &mut VaultChangeStateEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "vault_loot": {
+  "event": "VaultLootEvent",
+  "signature": "fn vault_loot(&self, host: &mut dyn ServerHost, event: &mut VaultLootEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "vehicle_create": {
+  "event": "VehicleCreateEvent",
+  "signature": "fn vehicle_create(&self, host: &mut dyn ServerHost, event: &mut VehicleCreateEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "vehicle_damage": {
+  "event": "VehicleDamageEvent",
+  "signature": "fn vehicle_damage(&self, host: &mut dyn ServerHost, event: &mut VehicleDamageEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "vehicle_destroy": {
+  "event": "VehicleDestroyEvent",
+  "signature": "fn vehicle_destroy(&self, host: &mut dyn ServerHost, event: &mut VehicleDestroyEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "vehicle_moved": {
+  "event": "VehicleMovedEvent",
+  "signature": "fn vehicle_moved(&self, host: &mut dyn ServerHost, event: &mut VehicleMovedEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "viewed_level_sound": {
+  "event": "ViewedLevelSoundEvent",
+  "signature": "fn viewed_level_sound(&self, host: &mut dyn ClientHost, event: &mut ViewedLevelSoundEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "village_siege": {
+  "event": "VillageSiegeEvent",
+  "signature": "fn village_siege(&self, host: &mut dyn ServerHost, event: &mut VillageSiegeEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "visuals": {
+  "event": "VisualsEvent",
+  "signature": "fn visuals(&self, host: &dyn ClientHost, event: &mut VisualsEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "weak_changes": {
+  "event": "WeakChangesEvent",
+  "signature": "fn weak_changes(&self, level: &dyn LevelHost, event: &mut WeakChangesEvent)",
+  "trait": "BlockPart"
+ },
+ "weather_change": {
+  "event": "WeatherChangeEvent",
+  "signature": "fn weather_change(&self, host: &mut dyn ServerHost, event: &mut WeatherChangeEvent<'_>) -> Flow",
+  "trait": "Hooks"
+ },
+ "whitelist_state_update": {
+  "event": "WhitelistStateUpdateEvent",
+  "signature": "fn whitelist_state_update(&self, host: &mut dyn ServerHost, event: &mut WhitelistStateUpdateEvent)",
+  "trait": "Hooks"
+ },
+ "wind_burst": {
+  "event": "WindBurstEvent",
+  "signature": "fn wind_burst(&self, host: &mut dyn ServerHost, event: &mut WindBurstEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "window_resize": {
+  "event": "WindowResizeEvent",
+  "signature": "fn window_resize(&self, host: &mut dyn ClientHost, event: &mut WindowResizeEvent)",
+  "trait": "Hooks"
+ },
+ "world_border_bounds_change_finish": {
+  "event": "WorldBorderBoundsChangeFinishEvent",
+  "signature": "fn world_border_bounds_change_finish(&self, host: &mut dyn ServerHost, event: &mut WorldBorderBoundsChangeFinishEvent)",
+  "trait": "Hooks"
+ },
+ "world_border_bounds_changed": {
+  "event": "WorldBorderBoundsChangedEvent",
+  "signature": "fn world_border_bounds_changed(&self, host: &mut dyn ServerHost, event: &mut WorldBorderBoundsChangedEvent)",
+  "trait": "Hooks"
+ },
+ "world_border_center_changed": {
+  "event": "WorldBorderCenterChangedEvent",
+  "signature": "fn world_border_center_changed(&self, host: &mut dyn ServerHost, event: &mut WorldBorderCenterChangedEvent)",
+  "trait": "Hooks"
+ },
+ "world_lifecycle": {
+  "event": "WorldLifecycleEvent",
+  "signature": "fn world_lifecycle(&self, host: &mut dyn ServerHost, event: &mut WorldLifecycleEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "world_saved": {
+  "event": "WorldSavedEvent",
+  "signature": "fn world_saved(&self, host: &mut dyn ServerHost, event: &mut WorldSavedEvent)",
+  "trait": "Hooks"
+ },
+ "xp_orb_targeting": {
+  "event": "XpOrbTargetingEvent",
+  "signature": "fn xp_orb_targeting(&self, host: &mut dyn ServerHost, event: &mut XpOrbTargetingEvent<'_>)",
+  "trait": "Hooks"
+ },
+ "xp_repair_ratio": {
+  "event": "XpRepairRatioEvent",
+  "signature": "fn xp_repair_ratio(&self, host: &dyn Host, event: &mut XpRepairRatioEvent<'_>)",
+  "trait": "ItemPart"
+ },
+ "zoom": {
+  "event": "ZoomEvent",
+  "signature": "fn zoom(&self, host: &dyn ClientHost, event: &mut ZoomEvent) -> Option<mod_api::Zoom>",
+  "trait": "Hooks"
+ }
+}

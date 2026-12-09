@@ -27,6 +27,12 @@ them on your Mac from your own copy.
    asks once whether to update; your worlds and settings are kept.
 4. Your worlds live in ~/Library/Application Support/horizon
 
+Two packs in the full look are not included because their authors keep all
+rights: Refined Buckets and Cubic Sun & Moon. To have them, download them
+from Modrinth and put each zip in ~/Library/Application Support/horizon/
+resourcepacks, named exactly "Refined Buckets.zip" and "Cubic Sun & Moon.zip".
+Then turn them on in Options > Resource Packs. LICENSES/PACKS.md lists them.
+
 To remove it: Control-click "Uninstall Horizon M1.command" > Open. It moves
 only what Horizon M1 added to the Trash (a Horizon you had before stays) and
 asks before touching your worlds.

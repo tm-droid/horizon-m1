@@ -1,0 +1,30 @@
+From 95901be2ebc190b3e046ca6f77ba63b4cff697c6 Mon Sep 17 00:00:00 2001
+From: tm-droid <155957055+tm-droid@users.noreply.github.com>
+Date: Wed, 25 Nov 2026 19:27:20 +0800
+Subject: [PATCH] test-fixes
+
+---
+ crates/horizon-shaders/src/translate/mod.rs | 7 +++++--
+ 1 file changed, 5 insertions(+), 2 deletions(-)
+
+diff --git a/crates/horizon-shaders/src/translate/mod.rs b/crates/horizon-shaders/src/translate/mod.rs
+index b875569..942b0c7 100644
+--- a/crates/horizon-shaders/src/translate/mod.rs
++++ b/crates/horizon-shaders/src/translate/mod.rs
+@@ -391,8 +391,11 @@ fn translate(
+         }
+     }
+     // The game's own vertex prelude may read `hz_fullbright` (Horizon Extras' fullbright, forced
+-    // block light): it joins the block whether or not the pack declares it.
+-    if gbuffers.is_some_and(|g| g.body.contains("hz_fullbright")) {
++    // block light): it joins the block whether or not the pack declares it. A geometry stage's
++    // program runs the prelude inside the combined vertex source (its `body` is emptied).
++    if gbuffers.is_some_and(|g| g.body.contains("hz_fullbright"))
++        || (gbuffers.is_some() && uses_name(&vertex.code, "hz_fullbright"))
++    {
+         uniforms.insert("hz_fullbright".to_owned(), "float".to_owned());
+     }
+     // A game-given attribute may read the previous frame's matrices (`at_velocity`): they join
+-- 
+2.54.0 (Apple Git-157)
+

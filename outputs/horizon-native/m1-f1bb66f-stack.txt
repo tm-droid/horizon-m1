@@ -1,0 +1,21 @@
+# Horizon M1 on f1bb66f (merge 1): M1's patches that f1bb66f still needs, in fix7 order.
+# The rest of fix7 is either already in f1bb66f or still to port: docs/merge-m1.md lists each.
+jobpool-qos
+emissive-bsearch
+arena-thresholds
+audio-cache
+composite-overwrite
+cem-binding
+is-gliding
+charged-creeper
+fullbright-shaderpack
+fullbright-inputs
+fix-cem-ravager-ghast
+pbr-cpu-drop
+fix-cem-part-texture
+fix-pack-entity-id
+fix-mooshroom-mushrooms
+test-fixes
+gamedir-cache
+particle-cull
+hud-depth-batch

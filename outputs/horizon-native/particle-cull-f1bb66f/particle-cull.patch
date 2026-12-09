@@ -1,0 +1,20 @@
+diff --git a/crates/horizon-client/src/game.rs b/crates/horizon-client/src/game.rs
+index 673e9f9..c55910d 100644
+--- a/crates/horizon-client/src/game.rs
++++ b/crates/horizon-client/src/game.rs
+@@ -5952,10 +5952,14 @@ impl Game<'_> {
+         let world = &self.world;
+         let particle_mode = self.settings.horizon.particle_culling;
+         if particle_mode == horizon_client::graphics::ParticleCullingMode::Off {
+-            self.particles.render(
++            // M1 particle-cull: skip particles outside the view even with Particle Culling off (the
++            // vanilla point test `render_in_view` documents); the culled path below does the same.
++            let frustum = self.view_frustum;
++            self.particles.render_in_view(
+                 camera,
+                 self.particle_rotation(),
+                 alpha as f32,
++                frustum.as_ref(),
+                 &|b| world.light(b[0], b[1], b[2]),
+                 out,
+             );

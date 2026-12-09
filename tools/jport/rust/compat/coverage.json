@@ -1,0 +1,422 @@
+{
+ "classes": {
+  "com/supermartijn642/configlib/api/ConfigBuilders": {
+   "super": "java/lang/Object",
+   "interfaces": [],
+   "rust": "compat::configlib::CONFIG_BUILDERS",
+   "abstract": false,
+   "interface": false
+  },
+  "com/supermartijn642/configlib/api/IConfigBuilder": {
+   "super": null,
+   "interfaces": [],
+   "rust": "compat::configlib::I_CONFIG_BUILDER",
+   "abstract": true,
+   "interface": true
+  },
+  "net/fabricmc/api/ClientModInitializer": {
+   "super": null,
+   "interfaces": [],
+   "rust": "compat::fabric::initializers::CLIENT_MOD_INITIALIZER",
+   "abstract": true,
+   "interface": true
+  },
+  "net/fabricmc/api/ModInitializer": {
+   "super": null,
+   "interfaces": [],
+   "rust": "compat::fabric::initializers::MOD_INITIALIZER",
+   "abstract": true,
+   "interface": true
+  },
+  "net/fabricmc/fabric/api/client/item/v1/ItemTooltipCallback": {
+   "super": null,
+   "interfaces": [],
+   "rust": "compat::fabric::initializers::ITEM_TOOLTIP_CALLBACK",
+   "abstract": true,
+   "interface": true
+  },
+  "net/fabricmc/fabric/api/event/Event": {
+   "super": "java/lang/Object",
+   "interfaces": [],
+   "rust": "compat::fabric::event::EVENT",
+   "abstract": false,
+   "interface": false
+  },
+  "net/fabricmc/loader/api/FabricLoader": {
+   "super": null,
+   "interfaces": [],
+   "rust": "compat::fabric::loader::FABRIC_LOADER",
+   "abstract": true,
+   "interface": true
+  },
+  "net/minecraft/ChatFormatting": {
+   "super": "java/lang/Enum",
+   "interfaces": [],
+   "rust": "compat::minecraft::chat_formatting::CHAT_FORMATTING",
+   "abstract": false,
+   "interface": false
+  },
+  "net/minecraft/core/DefaultedRegistry": {
+   "super": "java/lang/Object",
+   "interfaces": [],
+   "rust": "compat::minecraft::registries::DEFAULTED_REGISTRY",
+   "abstract": false,
+   "interface": false
+  },
+  "net/minecraft/core/registries/BuiltInRegistries": {
+   "super": "java/lang/Object",
+   "interfaces": [],
+   "rust": "compat::minecraft::registries::BUILT_IN_REGISTRIES",
+   "abstract": false,
+   "interface": false
+  },
+  "net/minecraft/network/chat/Component": {
+   "super": null,
+   "interfaces": [],
+   "rust": "compat::minecraft::component::COMPONENT",
+   "abstract": true,
+   "interface": true
+  },
+  "net/minecraft/network/chat/MutableComponent": {
+   "super": "java/lang/Object",
+   "interfaces": [
+    "net/minecraft/network/chat/Component"
+   ],
+   "rust": "compat::minecraft::component::MUTABLE_COMPONENT",
+   "abstract": false,
+   "interface": false
+  },
+  "net/minecraft/resources/Identifier": {
+   "super": "java/lang/Object",
+   "interfaces": [],
+   "rust": "compat::minecraft::identifier::IDENTIFIER",
+   "abstract": false,
+   "interface": false
+  },
+  "net/minecraft/world/item/Item": {
+   "super": "java/lang/Object",
+   "interfaces": [],
+   "rust": "compat::minecraft::item_stack::ITEM",
+   "abstract": false,
+   "interface": false
+  },
+  "net/minecraft/world/item/ItemStack": {
+   "super": "java/lang/Object",
+   "interfaces": [],
+   "rust": "compat::minecraft::item_stack::ITEM_STACK",
+   "abstract": false,
+   "interface": false
+  },
+  "net/minecraft/world/item/TooltipFlag": {
+   "super": null,
+   "interfaces": [],
+   "rust": "compat::minecraft::tooltip_flag::TOOLTIP_FLAG",
+   "abstract": true,
+   "interface": true
+  },
+  "org/slf4j/Logger": {
+   "super": null,
+   "interfaces": [],
+   "rust": "compat::slf4j::LOGGER",
+   "abstract": true,
+   "interface": true
+  },
+  "org/slf4j/LoggerFactory": {
+   "super": "java/lang/Object",
+   "interfaces": [],
+   "rust": "compat::slf4j::LOGGER_FACTORY",
+   "abstract": false,
+   "interface": false
+  }
+ },
+ "members": {
+  "com/supermartijn642/configlib/api/ConfigBuilders.newTomlConfig(Ljava/lang/String;Ljava/lang/String;Z)Lcom/supermartijn642/configlib/api/IConfigBuilder;": {
+   "rust": "compat::configlib::new_toml_config",
+   "kind": "static",
+   "receiver": false
+  },
+  "com/supermartijn642/configlib/api/IConfigBuilder.build()V": {
+   "rust": "compat::configlib::build",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "com/supermartijn642/configlib/api/IConfigBuilder.comment(Ljava/lang/String;)Lcom/supermartijn642/configlib/api/IConfigBuilder;": {
+   "rust": "compat::configlib::comment",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "com/supermartijn642/configlib/api/IConfigBuilder.define(Ljava/lang/String;Ljava/lang/Enum;)Ljava/util/function/Supplier;": {
+   "rust": "compat::configlib::define_enum",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "com/supermartijn642/configlib/api/IConfigBuilder.define(Ljava/lang/String;Ljava/lang/String;II)Ljava/util/function/Supplier;": {
+   "rust": "compat::configlib::define_string",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "com/supermartijn642/configlib/api/IConfigBuilder.define(Ljava/lang/String;Z)Ljava/util/function/Supplier;": {
+   "rust": "compat::configlib::define_bool",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "com/supermartijn642/configlib/api/IConfigBuilder.dontSync()Lcom/supermartijn642/configlib/api/IConfigBuilder;": {
+   "rust": "compat::configlib::dont_sync",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "com/supermartijn642/configlib/api/IConfigBuilder.pop()Lcom/supermartijn642/configlib/api/IConfigBuilder;": {
+   "rust": "compat::configlib::pop",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "com/supermartijn642/configlib/api/IConfigBuilder.push(Ljava/lang/String;)Lcom/supermartijn642/configlib/api/IConfigBuilder;": {
+   "rust": "compat::configlib::push",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "net/fabricmc/fabric/api/client/item/v1/ItemTooltipCallback.EVENT:Lnet/fabricmc/fabric/api/event/Event;": {
+   "rust": "compat::fabric::item_tooltip::event",
+   "kind": "field",
+   "receiver": false
+  },
+  "net/fabricmc/fabric/api/event/Event.register(Ljava/lang/Object;)V": {
+   "rust": "compat::fabric::event::register",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "net/fabricmc/loader/api/FabricLoader.getInstance()Lnet/fabricmc/loader/api/FabricLoader;": {
+   "rust": "compat::fabric::loader::get_instance",
+   "kind": "static",
+   "receiver": false
+  },
+  "net/fabricmc/loader/api/FabricLoader.isModLoaded(Ljava/lang/String;)Z": {
+   "rust": "compat::fabric::loader::is_mod_loaded",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "net/minecraft/ChatFormatting.AQUA:Lnet/minecraft/ChatFormatting;": {
+   "rust": "compat::minecraft::chat_formatting::aqua",
+   "kind": "field",
+   "receiver": false
+  },
+  "net/minecraft/ChatFormatting.BLACK:Lnet/minecraft/ChatFormatting;": {
+   "rust": "compat::minecraft::chat_formatting::black",
+   "kind": "field",
+   "receiver": false
+  },
+  "net/minecraft/ChatFormatting.BLUE:Lnet/minecraft/ChatFormatting;": {
+   "rust": "compat::minecraft::chat_formatting::blue",
+   "kind": "field",
+   "receiver": false
+  },
+  "net/minecraft/ChatFormatting.BOLD:Lnet/minecraft/ChatFormatting;": {
+   "rust": "compat::minecraft::chat_formatting::bold",
+   "kind": "field",
+   "receiver": false
+  },
+  "net/minecraft/ChatFormatting.DARK_AQUA:Lnet/minecraft/ChatFormatting;": {
+   "rust": "compat::minecraft::chat_formatting::dark_aqua",
+   "kind": "field",
+   "receiver": false
+  },
+  "net/minecraft/ChatFormatting.DARK_BLUE:Lnet/minecraft/ChatFormatting;": {
+   "rust": "compat::minecraft::chat_formatting::dark_blue",
+   "kind": "field",
+   "receiver": false
+  },
+  "net/minecraft/ChatFormatting.DARK_GRAY:Lnet/minecraft/ChatFormatting;": {
+   "rust": "compat::minecraft::chat_formatting::dark_gray",
+   "kind": "field",
+   "receiver": false
+  },
+  "net/minecraft/ChatFormatting.DARK_GREEN:Lnet/minecraft/ChatFormatting;": {
+   "rust": "compat::minecraft::chat_formatting::dark_green",
+   "kind": "field",
+   "receiver": false
+  },
+  "net/minecraft/ChatFormatting.DARK_PURPLE:Lnet/minecraft/ChatFormatting;": {
+   "rust": "compat::minecraft::chat_formatting::dark_purple",
+   "kind": "field",
+   "receiver": false
+  },
+  "net/minecraft/ChatFormatting.DARK_RED:Lnet/minecraft/ChatFormatting;": {
+   "rust": "compat::minecraft::chat_formatting::dark_red",
+   "kind": "field",
+   "receiver": false
+  },
+  "net/minecraft/ChatFormatting.GOLD:Lnet/minecraft/ChatFormatting;": {
+   "rust": "compat::minecraft::chat_formatting::gold",
+   "kind": "field",
+   "receiver": false
+  },
+  "net/minecraft/ChatFormatting.GRAY:Lnet/minecraft/ChatFormatting;": {
+   "rust": "compat::minecraft::chat_formatting::gray",
+   "kind": "field",
+   "receiver": false
+  },
+  "net/minecraft/ChatFormatting.GREEN:Lnet/minecraft/ChatFormatting;": {
+   "rust": "compat::minecraft::chat_formatting::green",
+   "kind": "field",
+   "receiver": false
+  },
+  "net/minecraft/ChatFormatting.ITALIC:Lnet/minecraft/ChatFormatting;": {
+   "rust": "compat::minecraft::chat_formatting::italic",
+   "kind": "field",
+   "receiver": false
+  },
+  "net/minecraft/ChatFormatting.LIGHT_PURPLE:Lnet/minecraft/ChatFormatting;": {
+   "rust": "compat::minecraft::chat_formatting::light_purple",
+   "kind": "field",
+   "receiver": false
+  },
+  "net/minecraft/ChatFormatting.OBFUSCATED:Lnet/minecraft/ChatFormatting;": {
+   "rust": "compat::minecraft::chat_formatting::obfuscated",
+   "kind": "field",
+   "receiver": false
+  },
+  "net/minecraft/ChatFormatting.RED:Lnet/minecraft/ChatFormatting;": {
+   "rust": "compat::minecraft::chat_formatting::red",
+   "kind": "field",
+   "receiver": false
+  },
+  "net/minecraft/ChatFormatting.RESET:Lnet/minecraft/ChatFormatting;": {
+   "rust": "compat::minecraft::chat_formatting::reset",
+   "kind": "field",
+   "receiver": false
+  },
+  "net/minecraft/ChatFormatting.STRIKETHROUGH:Lnet/minecraft/ChatFormatting;": {
+   "rust": "compat::minecraft::chat_formatting::strikethrough",
+   "kind": "field",
+   "receiver": false
+  },
+  "net/minecraft/ChatFormatting.UNDERLINE:Lnet/minecraft/ChatFormatting;": {
+   "rust": "compat::minecraft::chat_formatting::underline",
+   "kind": "field",
+   "receiver": false
+  },
+  "net/minecraft/ChatFormatting.WHITE:Lnet/minecraft/ChatFormatting;": {
+   "rust": "compat::minecraft::chat_formatting::white",
+   "kind": "field",
+   "receiver": false
+  },
+  "net/minecraft/ChatFormatting.YELLOW:Lnet/minecraft/ChatFormatting;": {
+   "rust": "compat::minecraft::chat_formatting::yellow",
+   "kind": "field",
+   "receiver": false
+  },
+  "net/minecraft/core/DefaultedRegistry.getKey(Ljava/lang/Object;)Lnet/minecraft/resources/Identifier;": {
+   "rust": "compat::minecraft::registries::get_key",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "net/minecraft/core/registries/BuiltInRegistries.ITEM:Lnet/minecraft/core/DefaultedRegistry;": {
+   "rust": "compat::minecraft::registries::item",
+   "kind": "field",
+   "receiver": false
+  },
+  "net/minecraft/network/chat/Component.getString()Ljava/lang/String;": {
+   "rust": "compat::minecraft::component::get_string",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "net/minecraft/network/chat/Component.literal(Ljava/lang/String;)Lnet/minecraft/network/chat/MutableComponent;": {
+   "rust": "compat::minecraft::component::literal",
+   "kind": "static",
+   "receiver": false
+  },
+  "net/minecraft/network/chat/Component.translatable(Ljava/lang/String;)Lnet/minecraft/network/chat/MutableComponent;": {
+   "rust": "compat::minecraft::component::translatable",
+   "kind": "static",
+   "receiver": false
+  },
+  "net/minecraft/network/chat/Component.translatable(Ljava/lang/String;[Ljava/lang/Object;)Lnet/minecraft/network/chat/MutableComponent;": {
+   "rust": "compat::minecraft::component::translatable_args",
+   "kind": "static",
+   "receiver": false
+  },
+  "net/minecraft/network/chat/MutableComponent.append(Lnet/minecraft/network/chat/Component;)Lnet/minecraft/network/chat/MutableComponent;": {
+   "rust": "compat::minecraft::component::append",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "net/minecraft/network/chat/MutableComponent.withStyle(Lnet/minecraft/ChatFormatting;)Lnet/minecraft/network/chat/MutableComponent;": {
+   "rust": "compat::minecraft::component::with_style",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "net/minecraft/resources/Identifier.getNamespace()Ljava/lang/String;": {
+   "rust": "compat::minecraft::identifier::get_namespace",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "net/minecraft/resources/Identifier.getPath()Ljava/lang/String;": {
+   "rust": "compat::minecraft::identifier::get_path",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "net/minecraft/world/item/ItemStack.getDamageValue()I": {
+   "rust": "compat::minecraft::item_stack::get_damage_value",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "net/minecraft/world/item/ItemStack.getItem()Lnet/minecraft/world/item/Item;": {
+   "rust": "compat::minecraft::item_stack::get_item",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "net/minecraft/world/item/ItemStack.getMaxDamage()I": {
+   "rust": "compat::minecraft::item_stack::get_max_damage",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "net/minecraft/world/item/ItemStack.isDamageableItem()Z": {
+   "rust": "compat::minecraft::item_stack::is_damageable_item",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "net/minecraft/world/item/ItemStack.isDamaged()Z": {
+   "rust": "compat::minecraft::item_stack::is_damaged",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "net/minecraft/world/item/TooltipFlag.isAdvanced()Z": {
+   "rust": "compat::minecraft::tooltip_flag::is_advanced",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "org/slf4j/Logger.debug(Ljava/lang/String;)V": {
+   "rust": "compat::slf4j::debug",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "org/slf4j/Logger.error(Ljava/lang/String;)V": {
+   "rust": "compat::slf4j::error",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "org/slf4j/Logger.info(Ljava/lang/String;)V": {
+   "rust": "compat::slf4j::info",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "org/slf4j/Logger.warn(Ljava/lang/String;)V": {
+   "rust": "compat::slf4j::warn",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "org/slf4j/LoggerFactory.getLogger(Ljava/lang/String;)Lorg/slf4j/Logger;": {
+   "rust": "compat::slf4j::get_logger",
+   "kind": "static",
+   "receiver": false
+  }
+ },
+ "hooks": [
+  {
+   "trigger": "net/fabricmc/fabric/api/client/item/v1/ItemTooltipCallback.EVENT:Lnet/fabricmc/fabric/api/event/Event;",
+   "method": "item_tooltip",
+   "signature": "fn item_tooltip(&self, host: &dyn ClientHost, event: &mut ItemTooltipEvent<'_>)",
+   "body": "compat::fabric::item_tooltip::dispatch(host, event)"
+  }
+ ]
+}

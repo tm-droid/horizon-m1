@@ -1,0 +1,13 @@
+[package]
+name = "jrt"
+version = "0.1.0"
+edition = "2021"
+description = "Java runtime for jport-converted mods (std only; copied as source into generated packages as src/jrt/)"
+
+[lib]
+path = "src/mod.rs"
+
+[dependencies]
+
+# Keep out of the repo's workspaces: this crate is also copied as plain source.
+[workspace]

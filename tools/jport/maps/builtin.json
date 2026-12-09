@@ -1,0 +1,254 @@
+{
+ "sodium": {
+  "status": "builtin",
+  "by": "horizon renderer",
+  "note": "README.md / docs/modpacks.md: Horizon is the performance replacement.",
+  "verified": true
+ },
+ "lithium": {
+  "status": "builtin",
+  "by": "horizon engine",
+  "note": "README.md / docs/modpacks.md: Horizon is the performance replacement.",
+  "verified": true
+ },
+ "ferritecore": {
+  "status": "builtin",
+  "by": "horizon engine",
+  "note": "README.md / docs/modpacks.md: Horizon is the performance replacement.",
+  "verified": true
+ },
+ "immediatelyfast": {
+  "status": "builtin",
+  "by": "horizon renderer",
+  "note": "README.md / docs/modpacks.md: Horizon is the performance replacement.",
+  "verified": true
+ },
+ "modernfix": {
+  "status": "builtin",
+  "by": "horizon engine",
+  "note": "docs/modpacks.md performance category: no port needed.",
+  "verified": true
+ },
+ "iris": {
+  "status": "builtin",
+  "by": "shader packs (docs/shaders.md)",
+  "note": "Iris/OptiFine-format shader packs are supported; Horizon also has its own WGSL packs.",
+  "verified": true
+ },
+ "continuity": {
+  "status": "builtin",
+  "by": "crates/horizon-optifine/src/ctm*.rs",
+  "note": "Connected textures supported (docs/resource-packs.md).",
+  "verified": true
+ },
+ "etf": {
+  "status": "builtin",
+  "by": "horizon-optifine",
+  "note": "Emissive/ETF-style textures supported (docs/resource-packs.md).",
+  "verified": true
+ },
+ "emf": {
+  "status": "builtin",
+  "by": "horizon-optifine cem/ + mobs/cem.rs",
+  "note": "Custom entity models (.jem/.jpm) supported.",
+  "verified": true
+ },
+ "polytone": {
+  "status": "builtin",
+  "by": "crates/horizon-polytone",
+  "note": "Polytone pack files are read by horizon-polytone.",
+  "verified": true
+ },
+ "entityculling": {
+  "status": "builtin",
+  "by": "graphics setting Entity Culling",
+  "note": "docs/graphics.md: setting, off by default.",
+  "verified": true
+ },
+ "dynamic_fps": {
+  "status": "native-mod",
+  "by": "Lyvt-Dev/dynamic-fps-for-rust",
+  "note": "Uses the native_framerate_limit hook (docs/native-mods.md).",
+  "verified": true
+ },
+ "fullbright": {
+  "status": "native-mod",
+  "by": "CayMac97/fullbright",
+  "note": "Listed in mods.lock.tsv.",
+  "verified": true
+ },
+ "toggle-sprint": {
+  "status": "native-mod",
+  "by": "CayMac97/toggle-sprint",
+  "note": "Listed in mods.lock.tsv.",
+  "verified": true
+ },
+ "armor-status": {
+  "status": "native-mod",
+  "by": "CayMac97/armor-status",
+  "note": "Listed in mods.lock.tsv.",
+  "verified": true
+ },
+ "status-effect-hud": {
+  "status": "native-mod",
+  "by": "CayMac97/status-effect-hud",
+  "note": "Listed in mods.lock.tsv.",
+  "verified": true
+ },
+ "zoom": {
+  "status": "native-mod",
+  "by": "horizon-rust/horizon-mods native/zoom",
+  "note": "Covers Zoomify/OkZoomer use; exact feature parity not checked.",
+  "verified": true
+ },
+ "okzoomer": {
+  "status": "native-mod",
+  "by": "horizon-rust/horizon-mods native/zoom",
+  "note": "Feature parity not checked. (unverified)",
+  "verified": false
+ },
+ "fps-overlay": {
+  "status": "native-mod",
+  "by": "horizon-rust/horizon-mods native/fps-overlay",
+  "note": "Native mod in horizon-mods repo.",
+  "verified": true
+ },
+ "keystrokes": {
+  "status": "native-mod",
+  "by": "horizon-rust/horizon-mods native/keystrokes",
+  "note": "Native mod in horizon-mods repo.",
+  "verified": true
+ },
+ "minimap": {
+  "status": "native-mod",
+  "by": "horizon-rust/horizon-mods native/minimap; Minimap-Worldmap-and-waypoints-reworked",
+  "note": "Also an extras minimap hook.",
+  "verified": true
+ },
+ "appleskin": {
+  "status": "native-mod",
+  "by": "soufied/AppleSkin-Horizon",
+  "note": "Listed in mods.lock.tsv.",
+  "verified": true
+ },
+ "jade": {
+  "status": "native-mod",
+  "by": "Joeypc6/Jade-Horizon",
+  "note": "Listed in mods.lock.tsv.",
+  "verified": true
+ },
+ "chat_heads": {
+  "status": "native-mod",
+  "by": "Domanffe/chatheads",
+  "note": "Listed in mods.lock.tsv.",
+  "verified": true
+ },
+ "waypoints": {
+  "status": "native-mod",
+  "by": "Nirokx/horizon-waypoints",
+  "note": "Listed in mods.lock.tsv.",
+  "verified": true
+ },
+ "voicechat": {
+  "status": "native-mod",
+  "by": "horizon-rust/horizon-mods native/voicechat-server",
+  "note": "docs/native-mods.md mentions voicechat:* requests; client side not checked.",
+  "verified": true
+ },
+ "armor-hud": {
+  "status": "native-mod",
+  "by": "CayMac97/armor-status",
+  "note": "Same repo as armor-status.",
+  "verified": true
+ },
+ "moreculling": {
+  "status": "not-needed",
+  "by": "horizon culling",
+  "note": "Horizon has built-in culling settings; no moreculling-specific doc found. (unverified)",
+  "verified": false
+ },
+ "cullleaves": {
+  "status": "not-needed",
+  "by": "horizon renderer",
+  "note": "No doc found; leaf culling presumed built in. (unverified)",
+  "verified": false
+ },
+ "c2me": {
+  "status": "not-needed",
+  "by": "horizon worldgen/streaming",
+  "note": "Horizon has its own chunk generation; no doc names C2ME. (unverified)",
+  "verified": false
+ },
+ "badoptimizations": {
+  "status": "not-needed",
+  "by": "horizon renderer",
+  "note": "No doc found. (unverified)",
+  "verified": false
+ },
+ "fabric-api": {
+  "status": "library",
+  "by": "jport",
+  "note": "Replaced by Horizon hooks; see maps/fabric-events.json.",
+  "verified": true
+ },
+ "cloth-config": {
+  "status": "library",
+  "by": "jport",
+  "note": "Use register_configs hook and settings helpers. (unverified)",
+  "verified": false
+ },
+ "yacl": {
+  "status": "library",
+  "by": "jport",
+  "note": "Use register_configs hook and settings helpers. (unverified)",
+  "verified": false
+ },
+ "modmenu": {
+  "status": "library",
+  "by": "jport",
+  "note": "Horizon has its own mods menu. (unverified)",
+  "verified": false
+ },
+ "kotlin": {
+  "status": "library",
+  "by": "jport",
+  "note": "Language runtime; native mods are Rust.",
+  "verified": true
+ },
+ "malilib": {
+  "status": "library",
+  "by": "jport",
+  "note": "Library; port its users instead. (unverified)",
+  "verified": false
+ },
+ "architectury": {
+  "status": "library",
+  "by": "jport",
+  "note": "Library; port its users instead. (unverified)",
+  "verified": false
+ },
+ "fabric-language-kotlin": {
+  "status": "library",
+  "by": "-",
+  "note": "Kotlin runtime for Java mods; ports are Rust",
+  "verified": true
+ },
+ "yet_another_config_lib_v3": {
+  "status": "library",
+  "by": "-",
+  "note": "YACL config library; ported mods use the settings hook",
+  "verified": true
+ },
+ "supermartijn642configlib": {
+  "status": "library",
+  "by": "-",
+  "note": "config library; ported mods use the settings hook",
+  "verified": true
+ },
+ "zoomify": {
+  "status": "native-mod",
+  "by": "horizon-mods native/zoom",
+  "note": "Horizon's own zoom native mod",
+  "verified": true
+ }
+}

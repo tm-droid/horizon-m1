@@ -1,0 +1,8 @@
+[package]
+name = "mod-m1-durability-numbers"
+version = "1.0.0"
+edition = "2024"
+
+[dependencies]
+# Fetched into .horizon/sdk/ by `cargo horizon-mod`; the launcher builds against its own copy.
+horizon-mod-api = { path = ".horizon/sdk/api/crates/horizon-mod-api" }

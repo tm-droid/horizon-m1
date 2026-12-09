@@ -62,4 +62,7 @@ jobs:
           test_horizon_convert test_horizon_converter_carry test_horizon_converter_cem
           test_horizon_converter_mods test_horizon_converter_packs test_horizon_converter_prune
           test_horizon_converter_review test_horizon_converter_settings test_horizon_fresh_flight
-          test_horizon_prepare
+          test_horizon_prepare test_build_m1_f1bb66f
+      # The Java mod converter (jport). Tests that need the Mac's JDK, the launcher's Rust or a mod jar skip.
+      - name: jport tests
+        run: python -m unittest discover -s tools/jport/tests

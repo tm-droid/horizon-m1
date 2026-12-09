@@ -17,6 +17,7 @@ __pycache__/
 !/outputs/**/*.patch
 !/outputs/**/*.md
 !/outputs/**/*-stack.txt
+!/outputs/horizon-runtime/m1-mods-*.tsv
 !/outputs/**/*.py
 !/outputs/**/*.sh
 !/outputs/horizon-native/**/*.rs

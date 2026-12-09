@@ -1,0 +1,1265 @@
+{
+ "horizon_commit": "f1bb66f",
+ "entries": [
+  {
+   "fabric": "net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents#CLIENT_STARTED",
+   "hooks": [
+    "client_setup"
+   ],
+   "confidence": "close",
+   "note": "FMLClientSetupEvent runs once the client is set up; Horizon has no separate CLIENT_STARTED moment."
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents#CLIENT_STOPPING",
+   "hooks": [
+    "client_stopping"
+   ],
+   "confidence": "exact",
+   "note": ""
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents#CLIENT_STOPPED",
+   "hooks": [
+    "client_stopping"
+   ],
+   "confidence": "partial",
+   "note": "Fires before shutdown, not after. Gone in 26.x."
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents#START_CLIENT_TICK",
+   "hooks": [
+    "client_tick_pre"
+   ],
+   "confidence": "exact",
+   "note": ""
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents#END_CLIENT_TICK",
+   "hooks": [
+    "client_tick_post"
+   ],
+   "confidence": "exact",
+   "note": ""
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents#START_WORLD_TICK",
+   "hooks": [
+    "level_tick_pre"
+   ],
+   "confidence": "partial",
+   "note": "level_tick_pre is per level on the server thread, not the client world."
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents#END_WORLD_TICK",
+   "hooks": [
+    "level_tick_post"
+   ],
+   "confidence": "partial",
+   "note": "level_tick_post is per level on the server thread."
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientChunkEvents#CHUNK_LOAD",
+   "hooks": [
+    "chunk_load"
+   ],
+   "confidence": "partial",
+   "note": "Server-side chunk event; no client-chunk hook."
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientChunkEvents#CHUNK_UNLOAD",
+   "hooks": [
+    "chunk_unload"
+   ],
+   "confidence": "partial",
+   "note": "Server-side chunk event."
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientEntityEvents#ENTITY_LOAD",
+   "hooks": [
+    "entity_join_level"
+   ],
+   "confidence": "close",
+   "note": ""
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientEntityEvents#ENTITY_UNLOAD",
+   "hooks": [
+    "entity_leave_level"
+   ],
+   "confidence": "close",
+   "note": ""
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientBlockEntityEvents#BLOCK_ENTITY_LOAD",
+   "hooks": [],
+   "confidence": "missing",
+   "note": "Needs a client block-entity load hook.",
+   "status": "missing"
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents#JOIN",
+   "hooks": [
+    "client_level_load"
+   ],
+   "confidence": "close",
+   "note": "client_level_load also fires on each dimension change: keep a joined flag."
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents#DISCONNECT",
+   "hooks": [
+    "client_disconnecting"
+   ],
+   "confidence": "exact",
+   "note": ""
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents#INIT",
+   "hooks": [
+    "client_level_load"
+   ],
+   "confidence": "partial",
+   "note": "No pre-join init hook."
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.client.networking.v1.ClientLoginConnectionEvents#INIT",
+   "hooks": [],
+   "confidence": "missing",
+   "note": "Needs a client login-phase hook.",
+   "status": "missing"
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking#registerGlobalReceiver",
+   "hooks": [
+    "client_packet"
+   ],
+   "confidence": "partial",
+   "note": "Raw play packets from the server (no typed channel payloads); send with helper send_payload_to_server."
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking#send",
+   "hooks": [],
+   "confidence": "partial",
+   "note": "A send, not a receive: use the Host helper send_payload_to_server.",
+   "helper": "send_payload_to_server"
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry#playC2S",
+   "hooks": [],
+   "confidence": "missing",
+   "note": "No server-side hook for custom payloads from a client in the new hook set.",
+   "status": "missing"
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry#playS2C",
+   "hooks": [
+    "client_packet"
+   ],
+   "confidence": "partial",
+   "note": "Raw play-packet handler; no typed payload registry."
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking#registerGlobalReceiver",
+   "hooks": [],
+   "confidence": "missing",
+   "note": "No server-side hook for custom payloads from a client in the new hook set; send with helper player_send_packet.",
+   "status": "missing"
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents#JOIN",
+   "hooks": [
+    "player_logged_in"
+   ],
+   "confidence": "exact",
+   "note": ""
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents#DISCONNECT",
+   "hooks": [
+    "player_logged_out"
+   ],
+   "confidence": "exact",
+   "note": ""
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents#INIT",
+   "hooks": [
+    "player_login"
+   ],
+   "confidence": "close",
+   "note": ""
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.networking.v1.ServerLoginConnectionEvents#QUERY_START",
+   "hooks": [],
+   "confidence": "missing",
+   "note": "Needs a server login-query hook.",
+   "status": "missing"
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback#EVENT",
+   "hooks": [
+    "gui_layer_post"
+   ],
+   "confidence": "close",
+   "note": "Fabric draws freely with GuiGraphics; Horizon's hud places corner boxes drawn with native_fill/native_text."
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry#attachElementBefore",
+   "hooks": [
+    "gui_layer_pre"
+   ],
+   "confidence": "close",
+   "note": "Adds a drawer before a vanilla layer."
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry#attachElementAfter",
+   "hooks": [
+    "gui_layer_post"
+   ],
+   "confidence": "close",
+   "note": ""
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents#START",
+   "hooks": [],
+   "confidence": "missing",
+   "note": "frame runs after the world and Horizon's extras, not before the world.",
+   "status": "missing"
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents#BEFORE_ENTITIES",
+   "hooks": [],
+   "confidence": "missing",
+   "note": "Needs a before-entities world draw hook.",
+   "status": "missing"
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents#AFTER_ENTITIES",
+   "hooks": [
+    "world_drawn"
+   ],
+   "confidence": "partial",
+   "note": "world_drawn runs after the whole world."
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents#AFTER_TRANSLUCENT",
+   "hooks": [
+    "world_drawn"
+   ],
+   "confidence": "close",
+   "note": ""
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents#LAST",
+   "hooks": [
+    "world_drawn"
+   ],
+   "confidence": "close",
+   "note": ""
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents#END",
+   "hooks": [
+    "world_drawn"
+   ],
+   "confidence": "close",
+   "note": ""
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents#BLOCK_OUTLINE",
+   "hooks": [
+    "block_highlight"
+   ],
+   "confidence": "exact",
+   "note": "Cancel to suppress the outline."
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents#BEFORE_DEBUG_RENDER",
+   "hooks": [
+    "world_drawn"
+   ],
+   "confidence": "partial",
+   "note": ""
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.client.rendering.v1.LivingEntityFeatureRendererRegistrationCallback#EVENT",
+   "hooks": [],
+   "confidence": "missing",
+   "note": "Needs an entity feature-layer registration hook.",
+   "status": "missing"
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry#register",
+   "hooks": [],
+   "confidence": "missing",
+   "note": "Needs a custom entity renderer hook.",
+   "status": "missing"
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry#register",
+   "hooks": [],
+   "confidence": "missing",
+   "note": "Needs a block-entity renderer registration hook; helpers draw_quad/draw_cube/draw_block exist. No quad-drawing helper in the new host API.",
+   "status": "missing"
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry#registerModelLayer",
+   "hooks": [],
+   "confidence": "missing",
+   "note": "Needs a model-layer registry hook.",
+   "status": "missing"
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry#BLOCK",
+   "hooks": [
+    "biome_colors"
+   ],
+   "confidence": "partial",
+   "note": "Biome tint only."
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry#ITEM",
+   "hooks": [],
+   "confidence": "missing",
+   "note": "Needs an item colour provider hook.",
+   "status": "missing"
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.client.rendering.v1.TooltipComponentCallback#EVENT",
+   "hooks": [
+    "tooltip_component"
+   ],
+   "confidence": "exact",
+   "note": ""
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.client.rendering.v1.ArmorRenderer#register",
+   "hooks": [],
+   "confidence": "missing",
+   "note": "Needs an armor renderer hook.",
+   "status": "missing"
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.client.rendering.v1.CoreShaderRegistrationCallback#EVENT",
+   "hooks": [
+    "shader_params"
+   ],
+   "confidence": "partial",
+   "note": "Horizon uses WGSL packs, not GLSL core shaders."
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.client.rendering.v1.SpecialBlockRendererRegistry#register",
+   "hooks": [],
+   "confidence": "missing",
+   "note": "Needs a special block renderer hook.",
+   "status": "missing"
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.client.rendering.v1.FabricBlockRenderLayerMap#putBlock",
+   "hooks": [],
+   "confidence": "missing",
+   "note": "Needs a block render-layer hook.",
+   "status": "missing"
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.client.particle.v1.ParticleFactoryRegistry#register",
+   "hooks": [],
+   "confidence": "missing",
+   "note": "Needs a custom particle registration hook.",
+   "status": "missing"
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.client.model.loading.v1.ModelLoadingPlugin#register",
+   "hooks": [],
+   "confidence": "missing",
+   "note": "Needs a model loading hook.",
+   "status": "missing"
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.client.screen.v1.ScreenEvents#BEFORE_INIT",
+   "hooks": [
+    "screen_opening"
+   ],
+   "confidence": "partial",
+   "note": "Fabric fires on every (re)init, resize included; screen_opening once per open."
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.client.screen.v1.ScreenEvents#AFTER_INIT",
+   "hooks": [
+    "screen_init_post"
+   ],
+   "confidence": "exact",
+   "note": ""
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.client.screen.v1.ScreenEvents#remove",
+   "hooks": [
+    "screen_closing"
+   ],
+   "confidence": "close",
+   "note": ""
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.client.screen.v1.ScreenEvents#beforeRender",
+   "hooks": [],
+   "confidence": "missing",
+   "note": "screen_draw draws a mod block's own screen; no pre-render hook for any screen.",
+   "status": "missing"
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.client.screen.v1.ScreenEvents#afterRender",
+   "hooks": [
+    "screen_render_post"
+   ],
+   "confidence": "exact",
+   "note": ""
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents#allowMouseClick",
+   "hooks": [
+    "screen_mouse_button_pressed_pre"
+   ],
+   "confidence": "exact",
+   "note": "Cancel contract."
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents#allowMouseRelease",
+   "hooks": [
+    "screen_mouse_button_released_pre"
+   ],
+   "confidence": "exact",
+   "note": ""
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents#allowMouseScroll",
+   "hooks": [
+    "screen_mouse_scrolled_pre"
+   ],
+   "confidence": "exact",
+   "note": ""
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents#allowMouseDrag",
+   "hooks": [
+    "screen_mouse_dragged_pre"
+   ],
+   "confidence": "exact",
+   "note": ""
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents#allowKeyPress",
+   "hooks": [
+    "screen_key_pressed_pre"
+   ],
+   "confidence": "exact",
+   "note": ""
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents#allowKeyRelease",
+   "hooks": [
+    "screen_key_released_pre"
+   ],
+   "confidence": "exact",
+   "note": ""
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents#allowCharType",
+   "hooks": [
+    "screen_char_typed_pre"
+   ],
+   "confidence": "close",
+   "note": ""
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.client.screen.v1.Screens#getButtons",
+   "hooks": [
+    "menu_button"
+   ],
+   "confidence": "partial",
+   "note": "Title/pause menu buttons only."
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.client.screen.v1.ScreenEvents#beforeTick",
+   "hooks": [],
+   "confidence": "missing",
+   "note": "Needs a screen tick hook.",
+   "status": "missing"
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.client.gui.v1.ToastEvents#ADD",
+   "hooks": [
+    "toast_add"
+   ],
+   "confidence": "close",
+   "note": ""
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper#registerKeyBinding",
+   "hooks": [],
+   "confidence": "partial",
+   "note": "No hook: register with helper mod_key (read via key hook).",
+   "helper": "mod_key"
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper#getBoundKeyOf",
+   "hooks": [],
+   "confidence": "partial",
+   "note": "Read the bound key with helper mod_key (saved key and modifiers of a registration).",
+   "helper": "mod_key"
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.client.message.v1.ClientSendMessageEvents#ALLOW_CHAT",
+   "hooks": [],
+   "confidence": "missing",
+   "note": "Client side before sending; perform_command and player_chat are server side.",
+   "status": "missing"
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.client.message.v1.ClientSendMessageEvents#ALLOW_COMMAND",
+   "hooks": [],
+   "confidence": "missing",
+   "note": "Client side before sending; perform_command is the server running a mod command.",
+   "status": "missing"
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents#ALLOW_CHAT",
+   "hooks": [
+    "client_chat_received"
+   ],
+   "confidence": "exact",
+   "note": ""
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents#ALLOW_GAME",
+   "hooks": [
+    "client_chat_received"
+   ],
+   "confidence": "close",
+   "note": ""
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents#CHAT",
+   "hooks": [
+    "client_chat_received"
+   ],
+   "confidence": "close",
+   "note": ""
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback#EVENT",
+   "hooks": [
+    "register_client_commands"
+   ],
+   "confidence": "exact",
+   "note": ""
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.client.command.v2.ClientCommandManager#literal",
+   "hooks": [
+    "register_client_commands"
+   ],
+   "confidence": "exact",
+   "note": ""
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.client.sound.v1.FabricSoundInstance#register",
+   "hooks": [
+    "play_sound_source"
+   ],
+   "confidence": "partial",
+   "note": ""
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.client.resource.v1.ResourceManagerHelper#registerReloadListener",
+   "hooks": [
+    "client_resources_reloaded"
+   ],
+   "confidence": "close",
+   "note": "Runs after reload; no listener registry."
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.client.itemgroup.v1.FabricItemGroup#builder",
+   "hooks": [],
+   "confidence": "missing",
+   "note": "Needs a creative tab registration hook.",
+   "status": "missing"
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents#MODIFY_ENTRIES_ALL",
+   "hooks": [],
+   "confidence": "missing",
+   "note": "Needs a creative tab entries hook.",
+   "status": "missing"
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents#SERVER_STARTING",
+   "hooks": [
+    "server_about_to_start"
+   ],
+   "confidence": "close",
+   "note": ""
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents#SERVER_STARTED",
+   "hooks": [
+    "server_started"
+   ],
+   "confidence": "exact",
+   "note": ""
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents#SERVER_STOPPING",
+   "hooks": [
+    "server_stopping"
+   ],
+   "confidence": "exact",
+   "note": ""
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents#END_DATA_PACK_RELOAD",
+   "hooks": [
+    "tags_updated"
+   ],
+   "confidence": "partial",
+   "note": "tags_updated fires once a reload has applied its tags; there is no success flag and no hook for the reload as a whole."
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents#START_SERVER_TICK",
+   "hooks": [
+    "server_tick"
+   ],
+   "confidence": "exact",
+   "note": "server_tick's ServerTickStart / ServerTickEnd phase."
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents#END_SERVER_TICK",
+   "hooks": [
+    "server_tick"
+   ],
+   "confidence": "exact",
+   "note": "server_tick's ServerTickStart / ServerTickEnd phase."
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents#START_WORLD_TICK",
+   "hooks": [
+    "level_tick_pre"
+   ],
+   "confidence": "exact",
+   "note": ""
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents#END_WORLD_TICK",
+   "hooks": [
+    "level_tick_post"
+   ],
+   "confidence": "exact",
+   "note": ""
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.event.lifecycle.v1.ServerWorldEvents#LOAD",
+   "hooks": [
+    "level_load"
+   ],
+   "confidence": "exact",
+   "note": ""
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.event.lifecycle.v1.ServerWorldEvents#UNLOAD",
+   "hooks": [
+    "level_unload"
+   ],
+   "confidence": "exact",
+   "note": ""
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents#CHUNK_LOAD",
+   "hooks": [
+    "chunk_load"
+   ],
+   "confidence": "exact",
+   "note": ""
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents#CHUNK_UNLOAD",
+   "hooks": [
+    "chunk_unload"
+   ],
+   "confidence": "exact",
+   "note": ""
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents#ENTITY_LOAD",
+   "hooks": [
+    "entity_join_level"
+   ],
+   "confidence": "close",
+   "note": ""
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents#ENTITY_UNLOAD",
+   "hooks": [
+    "entity_leave_level"
+   ],
+   "confidence": "close",
+   "note": ""
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.event.lifecycle.v1.CommonLifecycleEvents#TAGS_LOADED",
+   "hooks": [
+    "tags_updated"
+   ],
+   "confidence": "close",
+   "note": "NeoForge's TagsUpdatedEvent; `cause` tells a server data load from a client sync."
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback#EVENT",
+   "hooks": [
+    "register_commands"
+   ],
+   "confidence": "close",
+   "note": "Fabric also re-fires on /reload and passes the environment."
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents#ALLOW_DAMAGE",
+   "hooks": [
+    "living_incoming_damage"
+   ],
+   "confidence": "exact",
+   "note": "Cancel contract; amount is written back."
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents#ALLOW_DEATH",
+   "hooks": [
+    "living_death"
+   ],
+   "confidence": "close",
+   "note": ""
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents#AFTER_DEATH",
+   "hooks": [
+    "living_death"
+   ],
+   "confidence": "close",
+   "note": ""
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents#AFTER_DAMAGE",
+   "hooks": [],
+   "confidence": "missing",
+   "note": "Needs a post-damage hook (living_damage-after).",
+   "status": "missing"
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents#COPY_FROM",
+   "hooks": [
+    "player_clone"
+   ],
+   "confidence": "exact",
+   "note": ""
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents#AFTER_RESPAWN",
+   "hooks": [
+    "player_respawned"
+   ],
+   "confidence": "exact",
+   "note": ""
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.entity.event.v1.ServerEntityWorldChangeEvents#AFTER_PLAYER_CHANGE_WORLD",
+   "hooks": [
+    "player_changed_dimension"
+   ],
+   "confidence": "exact",
+   "note": ""
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.entity.event.v1.ServerEntityCombatEvents#AFTER_KILLED_OTHER_ENTITY",
+   "hooks": [
+    "living_death"
+   ],
+   "confidence": "partial",
+   "note": ""
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.entity.event.v1.EntitySleepEvents#START_SLEEPING",
+   "hooks": [],
+   "confidence": "missing",
+   "note": "Needs a sleep hook.",
+   "status": "missing"
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents#BEFORE",
+   "hooks": [
+    "break_block"
+   ],
+   "confidence": "exact",
+   "note": ""
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents#AFTER",
+   "hooks": [
+    "player_destroyed_block"
+   ],
+   "confidence": "close",
+   "note": ""
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.event.player.AttackBlockCallback#EVENT",
+   "hooks": [
+    "left_click_block"
+   ],
+   "confidence": "exact",
+   "note": ""
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.event.player.UseBlockCallback#EVENT",
+   "hooks": [
+    "right_click_block"
+   ],
+   "confidence": "close",
+   "note": "Horizon's hook is server only and claims/cancels; Fabric also runs it client side and its SUCCESS/FAIL/PASS result collapses to one flag."
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.event.player.UseItemCallback#EVENT",
+   "hooks": [
+    "use_item"
+   ],
+   "confidence": "close",
+   "note": "Horizon's hook is server only and claims/cancels; Fabric also runs it client side and its SUCCESS/FAIL/PASS result collapses to one flag."
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.event.player.UseEntityCallback#EVENT",
+   "hooks": [
+    "entity_interact"
+   ],
+   "confidence": "exact",
+   "note": ""
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.event.player.AttackEntityCallback#EVENT",
+   "hooks": [
+    "attack_entity"
+   ],
+   "confidence": "close",
+   "note": "Horizon's hook is server only and claims/cancels; Fabric also runs it client side and its SUCCESS/FAIL/PASS result collapses to one flag."
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.event.player.PlayerPickItemEvents#BLOCK",
+   "hooks": [],
+   "confidence": "missing",
+   "note": "Needs a pick-block hook.",
+   "status": "missing"
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.loot.v3.LootTableEvents#MODIFY",
+   "hooks": [
+    "loot_table_load"
+   ],
+   "confidence": "exact",
+   "note": ""
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.loot.v3.LootTableEvents#REPLACE",
+   "hooks": [
+    "loot_table_load"
+   ],
+   "confidence": "close",
+   "note": ""
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.event.registry.DynamicRegistrySetupCallback#EVENT",
+   "hooks": [],
+   "confidence": "missing",
+   "note": "No hook while dynamic registries are built.",
+   "status": "missing"
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.event.registry.RegistryEntryAddedCallback#event",
+   "hooks": [
+    "blocks",
+    "items"
+   ],
+   "confidence": "partial",
+   "note": "Registration hooks only."
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.object.builder.v1.block.FabricBlockSettings#create",
+   "hooks": [
+    "blocks"
+   ],
+   "confidence": "close",
+   "note": "blocks hook registers custom blocks."
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.object.builder.v1.item.FabricItemSettings#create",
+   "hooks": [
+    "items"
+   ],
+   "confidence": "close",
+   "note": "items hook registers custom items."
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.registry.FuelRegistry#INSTANCE",
+   "hooks": [],
+   "confidence": "missing",
+   "note": "Needs a fuel registry hook.",
+   "status": "missing"
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.registry.CompostingChanceRegistry#INSTANCE",
+   "hooks": [],
+   "confidence": "missing",
+   "note": "Needs a composting hook.",
+   "status": "missing"
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.registry.FlammableBlockRegistry#getDefaultInstance",
+   "hooks": [],
+   "confidence": "missing",
+   "note": "Needs a flammability hook.",
+   "status": "missing"
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.registry.OxidizableBlocksRegistry#registerOxidizableBlockPair",
+   "hooks": [],
+   "confidence": "missing",
+   "note": "Needs an oxidation hook.",
+   "status": "missing"
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.registry.StrippableBlockRegistry#register",
+   "hooks": [],
+   "confidence": "missing",
+   "note": "Needs a strippable-block hook.",
+   "status": "missing"
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry#register",
+   "hooks": [],
+   "confidence": "missing",
+   "note": "Needs an entity attribute hook.",
+   "status": "missing"
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.object.builder.v1.entity.FabricEntityType$Builder#create",
+   "hooks": [],
+   "confidence": "missing",
+   "note": "Needs a custom entity type hook.",
+   "status": "missing"
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.object.builder.v1.world.poi.PointOfInterestHelper#register",
+   "hooks": [],
+   "confidence": "missing",
+   "note": "Needs a POI hook.",
+   "status": "missing"
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.object.builder.v1.trade.TradeOfferHelper#registerVillagerOffers",
+   "hooks": [],
+   "confidence": "missing",
+   "note": "Needs a villager trade hook.",
+   "status": "missing"
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.biome.v1.BiomeModifications#addFeature",
+   "hooks": [],
+   "confidence": "missing",
+   "note": "Needs a worldgen biome-modification hook.",
+   "status": "missing"
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.item.v1.DefaultItemComponentEvents#MODIFY",
+   "hooks": [
+    "modify_default_components"
+   ],
+   "confidence": "exact",
+   "note": ""
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.item.v1.ModifyItemAttributeModifiersCallback#EVENT",
+   "hooks": [],
+   "confidence": "missing",
+   "note": "Needs an item attribute modifier hook.",
+   "status": "missing"
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.resource.ResourceManagerHelper#registerReloadListener",
+   "hooks": [
+    "add_server_reload_listeners"
+   ],
+   "confidence": "close",
+   "note": "Server data variant."
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.resource.v1.ResourceLoader#registerReloader",
+   "hooks": [
+    "add_server_reload_listeners"
+   ],
+   "confidence": "close",
+   "note": ""
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents#CANCELED",
+   "hooks": [],
+   "confidence": "missing",
+   "note": "Needs a break-cancelled hook.",
+   "status": "missing"
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.transfer.v1.storage.Storage#SIDED",
+   "hooks": [],
+   "confidence": "missing",
+   "note": "Needs a transfer-API/storage hook; helper item_container_* covers items only.",
+   "status": "missing"
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.transfer.v1.fluid.FluidStorage#SIDED",
+   "hooks": [],
+   "confidence": "missing",
+   "note": "Needs a fluid storage hook.",
+   "status": "missing"
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerType#create",
+   "hooks": [],
+   "confidence": "missing",
+   "note": "Needs a custom menu type hook; helper open_menu opens vanilla menus.",
+   "status": "missing"
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.client.screenhandler.v1.ScreenRegistry#register",
+   "hooks": [],
+   "confidence": "missing",
+   "note": "Needs a container screen registration hook; mod_screen helper draws custom screens.",
+   "status": "missing",
+   "helper": "mod_screen"
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents#AFTER_SETUP",
+   "hooks": [
+    "camera_pose"
+   ],
+   "confidence": "partial",
+   "note": ""
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.client.rendering.v1.RenderStateDataKey#create",
+   "hooks": [],
+   "confidence": "missing",
+   "note": "Needs render-state data hook.",
+   "status": "missing"
+  },
+  {
+   "fabric": "net.fabricmc.api.ModInitializer#onInitialize",
+   "hooks": [
+    "blocks",
+    "items",
+    "register_commands",
+    "register_configs"
+   ],
+   "confidence": "partial",
+   "note": "Entry point maps to hooks() plus registration hooks."
+  },
+  {
+   "fabric": "net.fabricmc.api.ClientModInitializer#onInitializeClient",
+   "hooks": [
+    "client_setup"
+   ],
+   "confidence": "partial",
+   "note": "Entry point maps to hooks(); client_setup is the closest setup moment."
+  },
+  {
+   "fabric": "net.fabricmc.api.DedicatedServerModInitializer#onInitializeServer",
+   "hooks": [
+    "server_about_to_start"
+   ],
+   "confidence": "partial",
+   "note": ""
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback#EVENT",
+   "hooks": [
+    "tooltip"
+   ],
+   "confidence": "close",
+   "note": "Horizon's tooltip hook: an item's tooltip lines wherever one is shown"
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper#registerKeyMapping",
+   "hooks": [],
+   "confidence": "partial",
+   "note": "No hook: register with helper mod_key (read via key hook). Same as KeyBindingHelper#registerKeyBinding.",
+   "helper": "mod_key"
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper#getBoundKeyOf",
+   "hooks": [],
+   "confidence": "partial",
+   "note": "Same as KeyBindingHelper#getBoundKeyOf: helper mod_key.",
+   "helper": "mod_key"
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents#MODIFY_OUTPUT_ALL",
+   "hooks": [],
+   "confidence": "missing",
+   "note": "Needs a creative tab entries hook. Same as ItemGroupEvents#MODIFY_ENTRIES_ALL.",
+   "status": "missing"
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.client.screen.v1.ScreenEvents#beforeExtract",
+   "hooks": [],
+   "confidence": "missing",
+   "note": "screen_draw draws a mod block's own screen; no pre-render hook for any screen. Same as ScreenEvents#beforeRender.",
+   "status": "missing"
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.client.screen.v1.ScreenEvents#afterExtract",
+   "hooks": [
+    "screen_render_post"
+   ],
+   "confidence": "exact",
+   "note": "Same as ScreenEvents#afterRender."
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents#BEFORE_BLOCK_OUTLINE",
+   "hooks": [
+    "block_highlight"
+   ],
+   "confidence": "exact",
+   "note": "Return false to skip the outline (1.21.10+)."
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents#END_MAIN",
+   "hooks": [
+    "world_drawn"
+   ],
+   "confidence": "close",
+   "note": "1.21.10+."
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents#BEFORE_TRANSLUCENT",
+   "hooks": [
+    "world_drawn"
+   ],
+   "confidence": "partial",
+   "note": "world_drawn runs after the whole world (1.21.10+)."
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents#AFTER_ENTITIES",
+   "hooks": [
+    "world_drawn"
+   ],
+   "confidence": "partial",
+   "note": "world_drawn runs after the whole world (1.21.10+)."
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents#BEFORE_ENTITIES",
+   "hooks": [],
+   "confidence": "missing",
+   "note": "Needs a before-entities world draw hook (1.21.10+).",
+   "status": "missing"
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents#START_MAIN",
+   "hooks": [],
+   "confidence": "missing",
+   "note": "No hook before the world draws (1.21.10+).",
+   "status": "missing"
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents#BEFORE_BLOCK_OUTLINE",
+   "hooks": [
+    "block_highlight"
+   ],
+   "confidence": "exact",
+   "note": "26.x; return false to skip the outline."
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents#END_MAIN",
+   "hooks": [
+    "world_drawn"
+   ],
+   "confidence": "close",
+   "note": "26.x submit-based; redraw with Horizon's draw helpers."
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents#AFTER_TRANSLUCENT_FEATURES",
+   "hooks": [
+    "world_drawn"
+   ],
+   "confidence": "partial",
+   "note": "26.x; world_drawn runs after the whole world."
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents#START_MAIN",
+   "hooks": [],
+   "confidence": "missing",
+   "note": "26.x; no hook before the world draws.",
+   "status": "missing"
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry#addLast",
+   "hooks": [
+    "gui_layer_post"
+   ],
+   "confidence": "partial",
+   "note": "A full-screen drawer; Horizon's hud places corner boxes."
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry#addFirst",
+   "hooks": [
+    "gui_layer_pre"
+   ],
+   "confidence": "partial",
+   "note": "Drawn first in Fabric; Horizon's hud draws after the minimap."
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry#removeElement",
+   "hooks": [
+    "gui_layer_pre"
+   ],
+   "confidence": "partial",
+   "note": "Cancel that vanilla layer in gui_layer_pre."
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry#replaceElement",
+   "hooks": [
+    "gui_layer_pre"
+   ],
+   "confidence": "partial",
+   "note": "Cancel the layer and draw your own; the original can't be called."
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents#MODIFY_GAME",
+   "hooks": [
+    "client_chat_received"
+   ],
+   "confidence": "close",
+   "note": "Replace event.message."
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.client.message.v1.ClientSendMessageEvents#MODIFY_CHAT",
+   "hooks": [],
+   "confidence": "missing",
+   "note": "No client pre-send hook.",
+   "status": "missing"
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents#BEFORE_SAVE",
+   "hooks": [],
+   "confidence": "missing",
+   "note": "No Horizon hook yet.",
+   "status": "missing"
+  },
+  {
+   "fabric": "net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents#AFTER_SAVE",
+   "hooks": [],
+   "confidence": "missing",
+   "note": "No Horizon hook yet.",
+   "status": "missing"
+  }
+ ]
+}

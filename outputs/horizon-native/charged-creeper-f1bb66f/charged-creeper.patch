@@ -1,0 +1,69 @@
+From c85a7138b4c270e80eaa95640a86887bb947ee36 Mon Sep 17 00:00:00 2001
+From: tm-droid <155957055+tm-droid@users.noreply.github.com>
+Date: Wed, 25 Nov 2026 19:24:51 +0800
+Subject: [PATCH] charged-creeper
+
+---
+ crates/horizon-client/src/mobs/render.rs | 44 ++++++++++++++----------
+ 1 file changed, 25 insertions(+), 19 deletions(-)
+
+diff --git a/crates/horizon-client/src/mobs/render.rs b/crates/horizon-client/src/mobs/render.rs
+index 0bf2226..4644c41 100644
+--- a/crates/horizon-client/src/mobs/render.rs
++++ b/crates/horizon-client/src/mobs/render.rs
+@@ -2405,27 +2405,33 @@ fn render_visible(
+     }
+     // EnergySwirlLayer: the armour model, additive, scrolling over the sprite.
+     if let Some((model, texture, x_offset)) = energy_swirl(m, s.age)
+-        && let Some(part) = m.kind.layer(model)
+         && let Some([u0, v0, u1, v1]) = atlas(texture)
+     {
+-        layer_poses.reset(part);
+-        anim::setup(m, &s, &mut layer_poses, &data.animations);
+-        // `RenderTypes.energySwirl`'s texture offset, as the sprite-local UV.
+-        let (du, dv) = (x_offset % 1.0, s.age * 0.01 % 1.0);
+-        let start = out.len();
+-        draw(
+-            part,
+-            base,
+-            &layer_poses,
+-            [du, dv, 1.0 + du, 1.0 + dv],
+-            crate::breaking::stage_light([u1 - u0, v1 - v0]),
+-            crate::breaking::stage_light([u0, v0]),
+-            crate::gfx::ENERGY_SWIRL_OVERLAY,
+-            out,
+-        );
+-        // No lighting: the colour bytes carry the sprite's size (fs_energy_swirl).
+-        for vertex in &mut out[start..] {
+-            vertex.normal = [0; 4];
++        let custom = cem.layer(model).filter(|_| model == "creeper#armor");
++        let part = custom.map(|layer| &layer.model).or_else(|| m.kind.layer(model));
++        if let Some(part) = part {
++            layer_poses.reset(part);
++            anim::setup(m, &s, &mut layer_poses, &data.animations);
++            if let Some(animation) = custom.and_then(|layer| layer.animation.as_ref()) {
++                animation.run(m, &s, &mut layer_poses);
++            }
++            // `RenderTypes.energySwirl`'s texture offset, as the sprite-local UV.
++            let (du, dv) = (x_offset % 1.0, s.age * 0.01 % 1.0);
++            let start = out.len();
++            draw(
++                part,
++                base,
++                &layer_poses,
++                [du, dv, 1.0 + du, 1.0 + dv],
++                crate::breaking::stage_light([u1 - u0, v1 - v0]),
++                crate::breaking::stage_light([u0, v0]),
++                crate::gfx::ENERGY_SWIRL_OVERLAY,
++                out,
++            );
++            // No lighting: the colour bytes carry the sprite's size (fs_energy_swirl).
++            for vertex in &mut out[start..] {
++                vertex.normal = [0; 4];
++            }
+         }
+     }
+     if shell_last {
+-- 
+2.54.0 (Apple Git-157)
+

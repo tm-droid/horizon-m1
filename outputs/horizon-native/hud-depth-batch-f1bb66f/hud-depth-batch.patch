@@ -1,0 +1,252 @@
+diff --git a/crates/horizon-client-render/src/hud.rs b/crates/horizon-client-render/src/hud.rs
+index 2b7bcb9..243cc69 100644
+--- a/crates/horizon-client-render/src/hud.rs
++++ b/crates/horizon-client-render/src/hud.rs
+@@ -20,6 +20,7 @@ mod animate;
+ mod atlas_32x_tests;
+ pub mod cit_glint;
+ mod clip_corner;
++mod depth_batches;
+ mod gui_sprite;
+ mod menu_pictures;
+ mod model_reducing;
+@@ -2731,6 +2732,8 @@ pub struct HudRenderer {
+     /// Target pixels per window pixel: above 1 for a screenshot drawn larger than the
+     /// window (`Renderer::screenshot_quality`).
+     pub zoom: f32,
++    /// Draw GUI item models with disjoint scissors in one pass (`depth_batches`).
++    batch_depth: bool,
+ }
+ impl HudRenderer {
+     pub fn new(
+@@ -3012,6 +3015,7 @@ impl HudRenderer {
+             atlas_view: view.clone(),
+             pack_text: None,
+             zoom: 1.0,
++            batch_depth: std::env::var("HORIZON_HUD_DEPTH_BATCH").as_deref() != Ok("0"),
+         })
+     }
+     /// Draw the CIT glint layers of `textures` (the pack's enchantment rules); `None` or no
+@@ -3179,23 +3183,10 @@ impl HudRenderer {
+         let runs = batch.runs_in(vertices);
+         let mut at = 0;
+         while at < runs.len() {
+-            let clip = match runs[at].1 {
+-                Blend::Depth(clip) | Blend::DepthGlint(clip) => Some(clip),
+-                _ => None,
+-            };
+-            let end = if let Some(clip) = clip {
+-                // The model's glint shares its pass and depth buffer.
+-                at + 1
+-                    + runs[at + 1..]
+-                        .iter()
+-                        .take_while(|(_, b)| *b == Blend::DepthGlint(clip))
+-                        .count()
+-            } else {
+-                runs[at..]
+-                    .iter()
+-                    .position(|(_, b)| matches!(b, Blend::Depth(_) | Blend::DepthGlint(_)))
+-                    .map_or(runs.len(), |n| at + n)
+-            };
++            let clip = depth_batches::depth_clip(&runs[at].1);
++            // A model's glint shares its pass and depth buffer, and so do other models whose
++            // scissors don't overlap it (`depth_batches`).
++            let end = depth_batches::group_end(&runs, at, self.zoom, size, self.batch_depth);
+             let mut pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
+                 label: Some("HUD"),
+                 timestamp_writes: timing.as_deref_mut().and_then(|t| t.writes("HUD")),
+@@ -3212,17 +3203,14 @@ impl HudRenderer {
+             });
+             pass.set_bind_group(0, &self.group, &[]);
+             pass.set_vertex_buffer(0, self.buffer.slice(..));
+-            if let Some(clip) = clip {
+-                let [x, y, w, h] = clip.map(|v| (v as f32 * self.zoom) as u32);
+-                let (x, y) = (x.min(size[0]), y.min(size[1]));
+-                let (w, h) = (w.min(size[0] - x), h.min(size[1] - y));
+-                if w == 0 || h == 0 {
+-                    at = end;
+-                    continue;
+-                }
+-                pass.set_scissor_rect(x, y, w, h);
+-            }
+             for (range, blend) in &runs[at..end] {
++                if let Some(clip) = depth_batches::depth_clip(blend) {
++                    let [x, y, w, h] = depth_batches::scissor(clip, self.zoom, size);
++                    if w == 0 || h == 0 {
++                        continue;
++                    }
++                    pass.set_scissor_rect(x, y, w, h);
++                }
+                 let pipeline = match blend {
+                     Blend::Picture(id) => {
+                         self.draw_picture(&mut pass, *id, range.clone(), coverage.is_some());
+diff --git a/crates/horizon-client-render/src/hud/depth_batches.rs b/crates/horizon-client-render/src/hud/depth_batches.rs
+new file mode 100644
+index 0000000..6b826d6
+--- /dev/null
++++ b/crates/horizon-client-render/src/hud/depth_batches.rs
+@@ -0,0 +1,164 @@
++//! Keep independent GUI item depth buffers in one HUD pass where their scissors do not overlap.
++//!
++//! Each GUI item model (`Blend::Depth`, with its glint runs `Blend::DepthGlint` of the same clip)
++//! used to open its own render pass to get a cleared depth buffer. Every depth write is confined to
++//! its scissor, so items whose scissors are disjoint can share one clear: an inventory of items
++//! becomes one pass instead of one per item. Any overlap with an item already in the pass starts a
++//! new pass; ordinary blend runs keep their original order and pass boundaries.
++//! `HORIZON_HUD_DEPTH_BATCH=0` turns it off.
++use super::Blend;
++use std::ops::Range;
++
++/// The renderer's conversion from a GUI-pixel clip to a framebuffer scissor.
++pub(super) fn scissor(clip: [u32; 4], zoom: f32, size: [u32; 2]) -> [u32; 4] {
++    let [x, y, w, h] = clip.map(|v| (v as f32 * zoom) as u32);
++    let (x, y) = (x.min(size[0]), y.min(size[1]));
++    [x, y, w.min(size[0] - x), h.min(size[1] - y)]
++}
++
++fn overlaps(a: [u32; 4], b: [u32; 4]) -> bool {
++    a[2] != 0
++        && a[3] != 0
++        && b[2] != 0
++        && b[3] != 0
++        && a[0] < b[0] + b[2]
++        && b[0] < a[0] + a[2]
++        && a[1] < b[1] + b[3]
++        && b[1] < a[1] + a[3]
++}
++
++/// The clip of a depth run (an item model or its glint).
++pub(super) fn depth_clip(blend: &Blend) -> Option<[u32; 4]> {
++    match *blend {
++        Blend::Depth(clip) | Blend::DepthGlint(clip) => Some(clip),
++        _ => None,
++    }
++}
++
++/// One item: its `Depth` run at `at` and the glint runs of the same clip after it.
++fn item_end(runs: &[(Range<u32>, Blend)], at: usize, clip: [u32; 4]) -> usize {
++    at + 1
++        + runs[at + 1..]
++            .iter()
++            .take_while(|(_, b)| *b == Blend::DepthGlint(clip))
++            .count()
++}
++
++/// The end of the pass that starts at `at`.
++pub(super) fn group_end(
++    runs: &[(Range<u32>, Blend)],
++    at: usize,
++    zoom: f32,
++    size: [u32; 2],
++    batch_depth: bool,
++) -> usize {
++    let Some(clip) = depth_clip(&runs[at].1) else {
++        return runs[at..]
++            .iter()
++            .position(|(_, b)| depth_clip(b).is_some())
++            .map_or(runs.len(), |n| at + n);
++    };
++    let mut end = item_end(runs, at, clip);
++    if !batch_depth {
++        return end;
++    }
++    // No allocation: the items already in the pass are the `Depth` runs in `at..end`.
++    while let Some((_, Blend::Depth(next))) = runs.get(end) {
++        let rect = scissor(*next, zoom, size);
++        let clash = runs[at..end].iter().any(|(_, b)| match b {
++            Blend::Depth(taken) => overlaps(scissor(*taken, zoom, size), rect),
++            _ => false,
++        });
++        if clash {
++            break;
++        }
++        end = item_end(runs, end, *next);
++    }
++    end
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++    fn depth(rect: [u32; 4]) -> (Range<u32>, Blend) {
++        (0..6, Blend::Depth(rect))
++    }
++    fn glint(rect: [u32; 4]) -> (Range<u32>, Blend) {
++        (6..12, Blend::DepthGlint(rect))
++    }
++    fn end(runs: &[(Range<u32>, Blend)]) -> usize {
++        group_end(runs, 0, 1.0, [100, 100], true)
++    }
++    #[test]
++    fn touching_items_share_a_clear() {
++        assert_eq!(
++            end(&[
++                depth([0, 0, 10, 10]),
++                depth([10, 0, 10, 10]),
++                depth([20, 0, 10, 10])
++            ]),
++            3
++        );
++    }
++    #[test]
++    fn overlap_with_any_earlier_item_starts_a_new_pass() {
++        assert_eq!(
++            end(&[
++                depth([0, 0, 10, 10]),
++                depth([20, 0, 10, 10]),
++                depth([5, 5, 10, 10])
++            ]),
++            2
++        );
++    }
++    #[test]
++    fn glints_stay_with_their_item() {
++        let a = [0, 0, 10, 10];
++        let b = [20, 0, 10, 10];
++        assert_eq!(end(&[depth(a), glint(a), depth(b), glint(b), glint(b)]), 5);
++        assert_eq!(end(&[depth(a), glint(a), depth([5, 0, 10, 10])]), 2);
++    }
++    #[test]
++    fn intervening_alpha_preserves_the_boundary() {
++        assert_eq!(
++            end(&[
++                depth([0, 0, 10, 10]),
++                (6..12, Blend::Alpha),
++                depth([20, 0, 10, 10])
++            ]),
++            1
++        );
++        assert_eq!(
++            end(&[
++                (0..6, Blend::Alpha),
++                (6..12, Blend::Alpha),
++                depth([0, 0, 10, 10])
++            ]),
++            2
++        );
++    }
++    #[test]
++    fn uses_physical_clipped_scissors() {
++        assert_eq!(scissor([8, 9, 10, 10], 1.5, [20, 20]), [12, 13, 8, 7]);
++        assert_eq!(
++            scissor([120, 120, 10, 10], 1.0, [100, 100]),
++            [100, 100, 0, 0]
++        );
++        assert_eq!(end(&[depth([120, 120, 10, 10]), depth([0, 0, 10, 10])]), 2);
++    }
++    #[test]
++    fn off_keeps_one_item_per_pass() {
++        let a = [0, 0, 10, 10];
++        let runs = [depth(a), glint(a), depth([20, 0, 10, 10])];
++        assert_eq!(group_end(&runs, 0, 1.0, [100, 100], false), 2);
++    }
++    #[test]
++    fn later_groups_use_their_own_start() {
++        let runs = [
++            depth([0, 0, 10, 10]),
++            depth([5, 0, 10, 10]),
++            depth([20, 0, 10, 10]),
++        ];
++        assert_eq!(group_end(&runs, 1, 1.0, [100, 100], true), 3);
++    }
++}

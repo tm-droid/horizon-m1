@@ -1,0 +1,6 @@
+{
+  "enabledPlugins": {
+    "astral@astral-sh": true,
+    "pyright-lsp@claude-plugins-official": true
+  }
+}

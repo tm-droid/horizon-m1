@@ -1,0 +1,3984 @@
+{
+ "classes": {
+  "[B": {
+   "super": "java/lang/Object",
+   "interfaces": [],
+   "rust": "jrt::array::ARRAY_B",
+   "abstract": false,
+   "interface": false
+  },
+  "[C": {
+   "super": "java/lang/Object",
+   "interfaces": [],
+   "rust": "jrt::array::ARRAY_C",
+   "abstract": false,
+   "interface": false
+  },
+  "[D": {
+   "super": "java/lang/Object",
+   "interfaces": [],
+   "rust": "jrt::array::ARRAY_D",
+   "abstract": false,
+   "interface": false
+  },
+  "[F": {
+   "super": "java/lang/Object",
+   "interfaces": [],
+   "rust": "jrt::array::ARRAY_F",
+   "abstract": false,
+   "interface": false
+  },
+  "[I": {
+   "super": "java/lang/Object",
+   "interfaces": [],
+   "rust": "jrt::array::ARRAY_I",
+   "abstract": false,
+   "interface": false
+  },
+  "[J": {
+   "super": "java/lang/Object",
+   "interfaces": [],
+   "rust": "jrt::array::ARRAY_J",
+   "abstract": false,
+   "interface": false
+  },
+  "[Ljava/lang/Object;": {
+   "super": "java/lang/Object",
+   "interfaces": [],
+   "rust": "jrt::array::ARRAY_OBJECT",
+   "abstract": false,
+   "interface": false
+  },
+  "[Ljava/lang/String;": {
+   "super": "java/lang/Object",
+   "interfaces": [],
+   "rust": "jrt::array::ARRAY_STRING",
+   "abstract": false,
+   "interface": false
+  },
+  "[S": {
+   "super": "java/lang/Object",
+   "interfaces": [],
+   "rust": "jrt::array::ARRAY_S",
+   "abstract": false,
+   "interface": false
+  },
+  "[Z": {
+   "super": "java/lang/Object",
+   "interfaces": [],
+   "rust": "jrt::array::ARRAY_Z",
+   "abstract": false,
+   "interface": false
+  },
+  "java/io/PrintStream": {
+   "super": "java/lang/Object",
+   "interfaces": [],
+   "rust": "jrt::system::PRINT_STREAM",
+   "abstract": false,
+   "interface": false
+  },
+  "java/lang/AbstractMethodError": {
+   "super": "java/lang/IncompatibleClassChangeError",
+   "interfaces": [],
+   "rust": "jrt::exceptions::ABSTRACT_METHOD_ERROR",
+   "abstract": false,
+   "interface": false
+  },
+  "java/lang/ArithmeticException": {
+   "super": "java/lang/RuntimeException",
+   "interfaces": [],
+   "rust": "jrt::exceptions::ARITHMETIC_EXCEPTION",
+   "abstract": false,
+   "interface": false
+  },
+  "java/lang/ArrayIndexOutOfBoundsException": {
+   "super": "java/lang/IndexOutOfBoundsException",
+   "interfaces": [],
+   "rust": "jrt::exceptions::ARRAY_INDEX_OUT_OF_BOUNDS_EXCEPTION",
+   "abstract": false,
+   "interface": false
+  },
+  "java/lang/Boolean": {
+   "super": "java/lang/Object",
+   "interfaces": [
+    "java/lang/Comparable"
+   ],
+   "rust": "jrt::boxed::BOOLEAN",
+   "abstract": false,
+   "interface": false
+  },
+  "java/lang/Byte": {
+   "super": "java/lang/Number",
+   "interfaces": [
+    "java/lang/Comparable"
+   ],
+   "rust": "jrt::boxed::BYTE",
+   "abstract": false,
+   "interface": false
+  },
+  "java/lang/CharSequence": {
+   "super": null,
+   "interfaces": [],
+   "rust": "jrt::object::CHAR_SEQUENCE",
+   "abstract": true,
+   "interface": true
+  },
+  "java/lang/Character": {
+   "super": "java/lang/Object",
+   "interfaces": [
+    "java/lang/Comparable"
+   ],
+   "rust": "jrt::boxed::CHARACTER",
+   "abstract": false,
+   "interface": false
+  },
+  "java/lang/Class": {
+   "super": "java/lang/Object",
+   "interfaces": [],
+   "rust": "jrt::objects::CLASS",
+   "abstract": false,
+   "interface": false
+  },
+  "java/lang/ClassCastException": {
+   "super": "java/lang/RuntimeException",
+   "interfaces": [],
+   "rust": "jrt::exceptions::CLASS_CAST_EXCEPTION",
+   "abstract": false,
+   "interface": false
+  },
+  "java/lang/Comparable": {
+   "super": null,
+   "interfaces": [],
+   "rust": "jrt::object::COMPARABLE",
+   "abstract": true,
+   "interface": true
+  },
+  "java/lang/Double": {
+   "super": "java/lang/Number",
+   "interfaces": [
+    "java/lang/Comparable"
+   ],
+   "rust": "jrt::boxed::DOUBLE",
+   "abstract": false,
+   "interface": false
+  },
+  "java/lang/Enum": {
+   "super": "java/lang/Object",
+   "interfaces": [
+    "java/lang/Comparable"
+   ],
+   "rust": "jrt::object::ENUM",
+   "abstract": false,
+   "interface": false
+  },
+  "java/lang/Error": {
+   "super": "java/lang/Throwable",
+   "interfaces": [],
+   "rust": "jrt::exceptions::ERROR",
+   "abstract": false,
+   "interface": false
+  },
+  "java/lang/Exception": {
+   "super": "java/lang/Throwable",
+   "interfaces": [],
+   "rust": "jrt::exceptions::EXCEPTION",
+   "abstract": false,
+   "interface": false
+  },
+  "java/lang/Float": {
+   "super": "java/lang/Number",
+   "interfaces": [
+    "java/lang/Comparable"
+   ],
+   "rust": "jrt::boxed::FLOAT",
+   "abstract": false,
+   "interface": false
+  },
+  "java/lang/IllegalArgumentException": {
+   "super": "java/lang/RuntimeException",
+   "interfaces": [],
+   "rust": "jrt::exceptions::ILLEGAL_ARGUMENT_EXCEPTION",
+   "abstract": false,
+   "interface": false
+  },
+  "java/lang/IllegalStateException": {
+   "super": "java/lang/RuntimeException",
+   "interfaces": [],
+   "rust": "jrt::exceptions::ILLEGAL_STATE_EXCEPTION",
+   "abstract": false,
+   "interface": false
+  },
+  "java/lang/IncompatibleClassChangeError": {
+   "super": "java/lang/LinkageError",
+   "interfaces": [],
+   "rust": "jrt::exceptions::INCOMPATIBLE_CLASS_CHANGE_ERROR",
+   "abstract": false,
+   "interface": false
+  },
+  "java/lang/IndexOutOfBoundsException": {
+   "super": "java/lang/RuntimeException",
+   "interfaces": [],
+   "rust": "jrt::exceptions::INDEX_OUT_OF_BOUNDS_EXCEPTION",
+   "abstract": false,
+   "interface": false
+  },
+  "java/lang/Integer": {
+   "super": "java/lang/Number",
+   "interfaces": [
+    "java/lang/Comparable"
+   ],
+   "rust": "jrt::boxed::INTEGER",
+   "abstract": false,
+   "interface": false
+  },
+  "java/lang/Iterable": {
+   "super": null,
+   "interfaces": [],
+   "rust": "jrt::object::ITERABLE",
+   "abstract": true,
+   "interface": true
+  },
+  "java/lang/LinkageError": {
+   "super": "java/lang/Error",
+   "interfaces": [],
+   "rust": "jrt::exceptions::LINKAGE_ERROR",
+   "abstract": false,
+   "interface": false
+  },
+  "java/lang/Long": {
+   "super": "java/lang/Number",
+   "interfaces": [
+    "java/lang/Comparable"
+   ],
+   "rust": "jrt::boxed::LONG",
+   "abstract": false,
+   "interface": false
+  },
+  "java/lang/NegativeArraySizeException": {
+   "super": "java/lang/RuntimeException",
+   "interfaces": [],
+   "rust": "jrt::exceptions::NEGATIVE_ARRAY_SIZE_EXCEPTION",
+   "abstract": false,
+   "interface": false
+  },
+  "java/lang/NoClassDefFoundError": {
+   "super": "java/lang/LinkageError",
+   "interfaces": [],
+   "rust": "jrt::exceptions::NO_CLASS_DEF_FOUND_ERROR",
+   "abstract": false,
+   "interface": false
+  },
+  "java/lang/NullPointerException": {
+   "super": "java/lang/RuntimeException",
+   "interfaces": [],
+   "rust": "jrt::exceptions::NULL_POINTER_EXCEPTION",
+   "abstract": false,
+   "interface": false
+  },
+  "java/lang/Number": {
+   "super": "java/lang/Object",
+   "interfaces": [],
+   "rust": "jrt::object::NUMBER",
+   "abstract": false,
+   "interface": false
+  },
+  "java/lang/NumberFormatException": {
+   "super": "java/lang/IllegalArgumentException",
+   "interfaces": [],
+   "rust": "jrt::exceptions::NUMBER_FORMAT_EXCEPTION",
+   "abstract": false,
+   "interface": false
+  },
+  "java/lang/Object": {
+   "super": null,
+   "interfaces": [],
+   "rust": "jrt::object::OBJECT",
+   "abstract": true,
+   "interface": false
+  },
+  "java/lang/Record": {
+   "super": "java/lang/Object",
+   "interfaces": [],
+   "rust": "jrt::object::RECORD",
+   "abstract": false,
+   "interface": false
+  },
+  "java/lang/Runnable": {
+   "super": null,
+   "interfaces": [],
+   "rust": "jrt::func::RUNNABLE",
+   "abstract": true,
+   "interface": true
+  },
+  "java/lang/RuntimeException": {
+   "super": "java/lang/Exception",
+   "interfaces": [],
+   "rust": "jrt::exceptions::RUNTIME_EXCEPTION",
+   "abstract": false,
+   "interface": false
+  },
+  "java/lang/Short": {
+   "super": "java/lang/Number",
+   "interfaces": [
+    "java/lang/Comparable"
+   ],
+   "rust": "jrt::boxed::SHORT",
+   "abstract": false,
+   "interface": false
+  },
+  "java/lang/String": {
+   "super": "java/lang/Object",
+   "interfaces": [
+    "java/lang/Comparable",
+    "java/lang/CharSequence"
+   ],
+   "rust": "jrt::string::STRING",
+   "abstract": false,
+   "interface": false
+  },
+  "java/lang/StringBuilder": {
+   "super": "java/lang/Object",
+   "interfaces": [
+    "java/lang/CharSequence",
+    "java/lang/Comparable"
+   ],
+   "rust": "jrt::sb::STRING_BUILDER",
+   "abstract": false,
+   "interface": false
+  },
+  "java/lang/StringIndexOutOfBoundsException": {
+   "super": "java/lang/IndexOutOfBoundsException",
+   "interfaces": [],
+   "rust": "jrt::exceptions::STRING_INDEX_OUT_OF_BOUNDS_EXCEPTION",
+   "abstract": false,
+   "interface": false
+  },
+  "java/lang/Throwable": {
+   "super": "java/lang/Object",
+   "interfaces": [],
+   "rust": "jrt::exceptions::THROWABLE",
+   "abstract": false,
+   "interface": false
+  },
+  "java/lang/UnsupportedOperationException": {
+   "super": "java/lang/RuntimeException",
+   "interfaces": [],
+   "rust": "jrt::exceptions::UNSUPPORTED_OPERATION_EXCEPTION",
+   "abstract": false,
+   "interface": false
+  },
+  "java/util/AbstractMap$SimpleEntry": {
+   "super": "java/lang/Object",
+   "interfaces": [
+    "java/util/Map$Entry"
+   ],
+   "rust": "jrt::map::SIMPLE_ENTRY",
+   "abstract": false,
+   "interface": false
+  },
+  "java/util/ArrayList": {
+   "super": "java/lang/Object",
+   "interfaces": [
+    "java/util/List"
+   ],
+   "rust": "jrt::list::ARRAY_LIST",
+   "abstract": false,
+   "interface": false
+  },
+  "java/util/Collection": {
+   "super": null,
+   "interfaces": [
+    "java/lang/Iterable"
+   ],
+   "rust": "jrt::object::COLLECTION",
+   "abstract": true,
+   "interface": true
+  },
+  "java/util/Comparator": {
+   "super": null,
+   "interfaces": [],
+   "rust": "jrt::func::COMPARATOR",
+   "abstract": true,
+   "interface": true
+  },
+  "java/util/HashMap": {
+   "super": "java/lang/Object",
+   "interfaces": [
+    "java/util/Map"
+   ],
+   "rust": "jrt::map::HASH_MAP",
+   "abstract": false,
+   "interface": false
+  },
+  "java/util/HashMap$EntrySet": {
+   "super": "java/lang/Object",
+   "interfaces": [
+    "java/util/Set"
+   ],
+   "rust": "jrt::list::ENTRY_SET_VIEW",
+   "abstract": false,
+   "interface": false
+  },
+  "java/util/HashMap$KeySet": {
+   "super": "java/lang/Object",
+   "interfaces": [
+    "java/util/Set"
+   ],
+   "rust": "jrt::list::KEY_SET_VIEW",
+   "abstract": false,
+   "interface": false
+  },
+  "java/util/HashMap$Values": {
+   "super": "java/lang/Object",
+   "interfaces": [
+    "java/util/Collection"
+   ],
+   "rust": "jrt::list::VALUES_VIEW",
+   "abstract": false,
+   "interface": false
+  },
+  "java/util/HashSet": {
+   "super": "java/lang/Object",
+   "interfaces": [
+    "java/util/Set"
+   ],
+   "rust": "jrt::map::HASH_SET",
+   "abstract": false,
+   "interface": false
+  },
+  "java/util/ImmutableCollections$ListN": {
+   "super": "java/lang/Object",
+   "interfaces": [
+    "java/util/List"
+   ],
+   "rust": "jrt::list::IMMUTABLE_LIST",
+   "abstract": false,
+   "interface": false
+  },
+  "java/util/ImmutableCollections$MapN": {
+   "super": "java/lang/Object",
+   "interfaces": [
+    "java/util/Map"
+   ],
+   "rust": "jrt::map::IMMUTABLE_MAP",
+   "abstract": false,
+   "interface": false
+  },
+  "java/util/ImmutableCollections$SetN": {
+   "super": "java/lang/Object",
+   "interfaces": [
+    "java/util/Set"
+   ],
+   "rust": "jrt::map::IMMUTABLE_SET",
+   "abstract": false,
+   "interface": false
+  },
+  "java/util/Iterator": {
+   "super": null,
+   "interfaces": [],
+   "rust": "jrt::object::ITERATOR",
+   "abstract": true,
+   "interface": true
+  },
+  "java/util/LinkedHashMap": {
+   "super": "java/util/HashMap",
+   "interfaces": [
+    "java/util/Map"
+   ],
+   "rust": "jrt::map::LINKED_HASH_MAP",
+   "abstract": false,
+   "interface": false
+  },
+  "java/util/LinkedHashSet": {
+   "super": "java/util/HashSet",
+   "interfaces": [
+    "java/util/Set"
+   ],
+   "rust": "jrt::map::LINKED_HASH_SET",
+   "abstract": false,
+   "interface": false
+  },
+  "java/util/LinkedList": {
+   "super": "java/lang/Object",
+   "interfaces": [
+    "java/util/List"
+   ],
+   "rust": "jrt::list::LINKED_LIST",
+   "abstract": false,
+   "interface": false
+  },
+  "java/util/List": {
+   "super": null,
+   "interfaces": [
+    "java/util/Collection"
+   ],
+   "rust": "jrt::object::LIST",
+   "abstract": true,
+   "interface": true
+  },
+  "java/util/Map": {
+   "super": null,
+   "interfaces": [],
+   "rust": "jrt::object::MAP",
+   "abstract": true,
+   "interface": true
+  },
+  "java/util/Map$Entry": {
+   "super": null,
+   "interfaces": [],
+   "rust": "jrt::object::MAP_ENTRY",
+   "abstract": true,
+   "interface": true
+  },
+  "java/util/NoSuchElementException": {
+   "super": "java/lang/RuntimeException",
+   "interfaces": [],
+   "rust": "jrt::exceptions::NO_SUCH_ELEMENT_EXCEPTION",
+   "abstract": false,
+   "interface": false
+  },
+  "java/util/Optional": {
+   "super": "java/lang/Object",
+   "interfaces": [],
+   "rust": "jrt::optional::OPTIONAL",
+   "abstract": false,
+   "interface": false
+  },
+  "java/util/Set": {
+   "super": null,
+   "interfaces": [
+    "java/util/Collection"
+   ],
+   "rust": "jrt::object::SET",
+   "abstract": true,
+   "interface": true
+  },
+  "java/util/function/BiConsumer": {
+   "super": null,
+   "interfaces": [],
+   "rust": "jrt::func::BI_CONSUMER",
+   "abstract": true,
+   "interface": true
+  },
+  "java/util/function/BiFunction": {
+   "super": null,
+   "interfaces": [],
+   "rust": "jrt::func::BI_FUNCTION",
+   "abstract": true,
+   "interface": true
+  },
+  "java/util/function/BiPredicate": {
+   "super": null,
+   "interfaces": [],
+   "rust": "jrt::func::BI_PREDICATE",
+   "abstract": true,
+   "interface": true
+  },
+  "java/util/function/BinaryOperator": {
+   "super": null,
+   "interfaces": [
+    "java/util/function/BiFunction"
+   ],
+   "rust": "jrt::func::BINARY_OPERATOR",
+   "abstract": true,
+   "interface": true
+  },
+  "java/util/function/Consumer": {
+   "super": null,
+   "interfaces": [],
+   "rust": "jrt::func::CONSUMER",
+   "abstract": true,
+   "interface": true
+  },
+  "java/util/function/Function": {
+   "super": null,
+   "interfaces": [],
+   "rust": "jrt::func::FUNCTION",
+   "abstract": true,
+   "interface": true
+  },
+  "java/util/function/IntConsumer": {
+   "super": null,
+   "interfaces": [],
+   "rust": "jrt::func::INT_CONSUMER",
+   "abstract": true,
+   "interface": true
+  },
+  "java/util/function/IntFunction": {
+   "super": null,
+   "interfaces": [],
+   "rust": "jrt::func::INT_FUNCTION",
+   "abstract": true,
+   "interface": true
+  },
+  "java/util/function/IntPredicate": {
+   "super": null,
+   "interfaces": [],
+   "rust": "jrt::func::INT_PREDICATE",
+   "abstract": true,
+   "interface": true
+  },
+  "java/util/function/IntUnaryOperator": {
+   "super": null,
+   "interfaces": [],
+   "rust": "jrt::func::INT_UNARY_OPERATOR",
+   "abstract": true,
+   "interface": true
+  },
+  "java/util/function/Predicate": {
+   "super": null,
+   "interfaces": [],
+   "rust": "jrt::func::PREDICATE",
+   "abstract": true,
+   "interface": true
+  },
+  "java/util/function/Supplier": {
+   "super": null,
+   "interfaces": [],
+   "rust": "jrt::func::SUPPLIER",
+   "abstract": true,
+   "interface": true
+  },
+  "java/util/function/ToIntFunction": {
+   "super": null,
+   "interfaces": [],
+   "rust": "jrt::func::TO_INT_FUNCTION",
+   "abstract": true,
+   "interface": true
+  },
+  "java/util/function/UnaryOperator": {
+   "super": null,
+   "interfaces": [
+    "java/util/function/Function"
+   ],
+   "rust": "jrt::func::UNARY_OPERATOR",
+   "abstract": true,
+   "interface": true
+  },
+  "java/util/stream/BaseStream": {
+   "super": null,
+   "interfaces": [],
+   "rust": "jrt::stream::BASE_STREAM",
+   "abstract": true,
+   "interface": true
+  },
+  "java/util/stream/Collector": {
+   "super": null,
+   "interfaces": [],
+   "rust": "jrt::stream::COLLECTOR",
+   "abstract": true,
+   "interface": true
+  },
+  "java/util/stream/Collectors$CollectorImpl": {
+   "super": "java/lang/Object",
+   "interfaces": [
+    "java/util/stream/Collector"
+   ],
+   "rust": "jrt::stream::COLLECTORS_IMPL",
+   "abstract": false,
+   "interface": false
+  },
+  "java/util/stream/IntStream": {
+   "super": null,
+   "interfaces": [
+    "java/util/stream/BaseStream"
+   ],
+   "rust": "jrt::stream::INT_STREAM",
+   "abstract": true,
+   "interface": true
+  },
+  "java/util/stream/Stream": {
+   "super": null,
+   "interfaces": [
+    "java/util/stream/BaseStream"
+   ],
+   "rust": "jrt::stream::STREAM",
+   "abstract": true,
+   "interface": true
+  },
+  "jrt/RustFn": {
+   "super": "java/lang/Object",
+   "interfaces": [
+    "java/util/Comparator",
+    "java/util/function/Function"
+   ],
+   "rust": "jrt::func::RUST_FN",
+   "abstract": false,
+   "interface": false
+  },
+  "p/Outer$Color": {
+   "super": "java/lang/Enum",
+   "interfaces": [],
+   "rust": "jrt::enums::COLOR",
+   "abstract": false,
+   "interface": false
+  }
+ },
+ "members": {
+  "java/io/PrintStream.print(I)V": {
+   "rust": "jrt::system::print_i",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/io/PrintStream.print(Ljava/lang/Object;)V": {
+   "rust": "jrt::system::print_obj",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/io/PrintStream.print(Ljava/lang/String;)V": {
+   "rust": "jrt::system::print_obj",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/io/PrintStream.println()V": {
+   "rust": "jrt::system::println",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/io/PrintStream.println(C)V": {
+   "rust": "jrt::system::println_c",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/io/PrintStream.println(D)V": {
+   "rust": "jrt::system::println_d",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/io/PrintStream.println(F)V": {
+   "rust": "jrt::system::println_f",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/io/PrintStream.println(I)V": {
+   "rust": "jrt::system::println_i",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/io/PrintStream.println(J)V": {
+   "rust": "jrt::system::println_j",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/io/PrintStream.println(Ljava/lang/Object;)V": {
+   "rust": "jrt::system::println_obj",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/io/PrintStream.println(Ljava/lang/String;)V": {
+   "rust": "jrt::system::println_obj",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/io/PrintStream.println(Z)V": {
+   "rust": "jrt::system::println_z",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/AbstractMethodError.<init>()V": {
+   "rust": "jrt::exceptions::new_abstract_method_error",
+   "kind": "ctor",
+   "receiver": false
+  },
+  "java/lang/AbstractMethodError.<init>(Ljava/lang/String;)V": {
+   "rust": "jrt::exceptions::new_abstract_method_error_msg",
+   "kind": "ctor",
+   "receiver": false
+  },
+  "java/lang/AbstractMethodError.<init>(Ljava/lang/String;Ljava/lang/Throwable;)V": {
+   "rust": "jrt::exceptions::new_abstract_method_error_cause",
+   "kind": "ctor",
+   "receiver": false
+  },
+  "java/lang/ArithmeticException.<init>()V": {
+   "rust": "jrt::exceptions::new_arithmetic_exception",
+   "kind": "ctor",
+   "receiver": false
+  },
+  "java/lang/ArithmeticException.<init>(Ljava/lang/String;)V": {
+   "rust": "jrt::exceptions::new_arithmetic_exception_msg",
+   "kind": "ctor",
+   "receiver": false
+  },
+  "java/lang/ArithmeticException.<init>(Ljava/lang/String;Ljava/lang/Throwable;)V": {
+   "rust": "jrt::exceptions::new_arithmetic_exception_cause",
+   "kind": "ctor",
+   "receiver": false
+  },
+  "java/lang/ArrayIndexOutOfBoundsException.<init>()V": {
+   "rust": "jrt::exceptions::new_array_index_out_of_bounds_exception",
+   "kind": "ctor",
+   "receiver": false
+  },
+  "java/lang/ArrayIndexOutOfBoundsException.<init>(Ljava/lang/String;)V": {
+   "rust": "jrt::exceptions::new_array_index_out_of_bounds_exception_msg",
+   "kind": "ctor",
+   "receiver": false
+  },
+  "java/lang/ArrayIndexOutOfBoundsException.<init>(Ljava/lang/String;Ljava/lang/Throwable;)V": {
+   "rust": "jrt::exceptions::new_array_index_out_of_bounds_exception_cause",
+   "kind": "ctor",
+   "receiver": false
+  },
+  "java/lang/Boolean.FALSE:Ljava/lang/Boolean;": {
+   "rust": "jrt::boxed::boolean_false",
+   "kind": "field",
+   "receiver": false
+  },
+  "java/lang/Boolean.TRUE:Ljava/lang/Boolean;": {
+   "rust": "jrt::boxed::boolean_true",
+   "kind": "field",
+   "receiver": false
+  },
+  "java/lang/Boolean.booleanValue()Z": {
+   "rust": "jrt::boxed::boolean_value",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/Boolean.compareTo(Ljava/lang/Object;)I": {
+   "rust": "jrt::boxed::box_compare_to",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/Boolean.equals(Ljava/lang/Object;)Z": {
+   "rust": "jrt::boxed::box_equals",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/Boolean.hashCode()I": {
+   "rust": "jrt::boxed::box_hash_code",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/Boolean.parseBoolean(Ljava/lang/String;)Z": {
+   "rust": "jrt::boxed::parse_boolean",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/lang/Boolean.toString()Ljava/lang/String;": {
+   "rust": "jrt::boxed::box_to_string",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/Boolean.toString(Z)Ljava/lang/String;": {
+   "rust": "jrt::boxed::boolean_to_string",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/lang/Boolean.valueOf(Ljava/lang/String;)Ljava/lang/Boolean;": {
+   "rust": "jrt::boxed::boolean_value_of_str",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/lang/Boolean.valueOf(Z)Ljava/lang/Boolean;": {
+   "rust": "jrt::boxed::boolean_value_of",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/lang/Byte.byteValue()B": {
+   "rust": "jrt::boxed::byte_value",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/Byte.compareTo(Ljava/lang/Object;)I": {
+   "rust": "jrt::boxed::box_compare_to",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/Byte.doubleValue()D": {
+   "rust": "jrt::boxed::double_value",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/Byte.equals(Ljava/lang/Object;)Z": {
+   "rust": "jrt::boxed::box_equals",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/Byte.floatValue()F": {
+   "rust": "jrt::boxed::float_value",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/Byte.hashCode()I": {
+   "rust": "jrt::boxed::box_hash_code",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/Byte.intValue()I": {
+   "rust": "jrt::boxed::int_value",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/Byte.longValue()J": {
+   "rust": "jrt::boxed::long_value",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/Byte.shortValue()S": {
+   "rust": "jrt::boxed::short_value",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/Byte.toString()Ljava/lang/String;": {
+   "rust": "jrt::boxed::box_to_string",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/Byte.valueOf(B)Ljava/lang/Byte;": {
+   "rust": "jrt::boxed::byte_value_of",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/lang/Character.charValue()C": {
+   "rust": "jrt::boxed::char_value",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/Character.compareTo(Ljava/lang/Object;)I": {
+   "rust": "jrt::boxed::box_compare_to",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/Character.equals(Ljava/lang/Object;)Z": {
+   "rust": "jrt::boxed::box_equals",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/Character.hashCode()I": {
+   "rust": "jrt::boxed::box_hash_code",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/Character.isDigit(C)Z": {
+   "rust": "jrt::boxed::char_is_digit",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/lang/Character.isLetter(C)Z": {
+   "rust": "jrt::boxed::char_is_letter",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/lang/Character.isLetterOrDigit(C)Z": {
+   "rust": "jrt::boxed::char_is_letter_or_digit",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/lang/Character.isLowerCase(C)Z": {
+   "rust": "jrt::boxed::char_is_lower_case",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/lang/Character.isUpperCase(C)Z": {
+   "rust": "jrt::boxed::char_is_upper_case",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/lang/Character.isWhitespace(C)Z": {
+   "rust": "jrt::boxed::char_is_whitespace",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/lang/Character.toLowerCase(C)C": {
+   "rust": "jrt::boxed::char_to_lower_case",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/lang/Character.toString()Ljava/lang/String;": {
+   "rust": "jrt::boxed::box_to_string",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/Character.toString(C)Ljava/lang/String;": {
+   "rust": "jrt::boxed::char_to_string",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/lang/Character.toUpperCase(C)C": {
+   "rust": "jrt::boxed::char_to_upper_case",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/lang/Character.valueOf(C)Ljava/lang/Character;": {
+   "rust": "jrt::boxed::char_value_of",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/lang/Class.getName()Ljava/lang/String;": {
+   "rust": "jrt::objects::class_get_name",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/Class.getSimpleName()Ljava/lang/String;": {
+   "rust": "jrt::objects::class_get_simple_name",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/ClassCastException.<init>()V": {
+   "rust": "jrt::exceptions::new_class_cast_exception",
+   "kind": "ctor",
+   "receiver": false
+  },
+  "java/lang/ClassCastException.<init>(Ljava/lang/String;)V": {
+   "rust": "jrt::exceptions::new_class_cast_exception_msg",
+   "kind": "ctor",
+   "receiver": false
+  },
+  "java/lang/ClassCastException.<init>(Ljava/lang/String;Ljava/lang/Throwable;)V": {
+   "rust": "jrt::exceptions::new_class_cast_exception_cause",
+   "kind": "ctor",
+   "receiver": false
+  },
+  "java/lang/Double.byteValue()B": {
+   "rust": "jrt::boxed::byte_value",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/Double.compare(DD)I": {
+   "rust": "jrt::boxed::double_compare",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/lang/Double.compareTo(Ljava/lang/Object;)I": {
+   "rust": "jrt::boxed::box_compare_to",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/Double.doubleValue()D": {
+   "rust": "jrt::boxed::double_value",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/Double.equals(Ljava/lang/Object;)Z": {
+   "rust": "jrt::boxed::box_equals",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/Double.floatValue()F": {
+   "rust": "jrt::boxed::float_value",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/Double.hashCode()I": {
+   "rust": "jrt::boxed::box_hash_code",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/Double.intValue()I": {
+   "rust": "jrt::boxed::int_value",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/Double.isNaN(D)Z": {
+   "rust": "jrt::boxed::double_is_nan",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/lang/Double.longValue()J": {
+   "rust": "jrt::boxed::long_value",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/Double.parseDouble(Ljava/lang/String;)D": {
+   "rust": "jrt::boxed::parse_double",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/lang/Double.shortValue()S": {
+   "rust": "jrt::boxed::short_value",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/Double.toString()Ljava/lang/String;": {
+   "rust": "jrt::boxed::box_to_string",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/Double.toString(D)Ljava/lang/String;": {
+   "rust": "jrt::boxed::double_to_string",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/lang/Double.valueOf(D)Ljava/lang/Double;": {
+   "rust": "jrt::boxed::double_value_of",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/lang/Double.valueOf(Ljava/lang/String;)Ljava/lang/Double;": {
+   "rust": "jrt::boxed::double_value_of_str",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/lang/Enum.<init>(Ljava/lang/String;I)V": {
+   "rust": "jrt::enums::enum_init",
+   "kind": "ctor",
+   "receiver": false
+  },
+  "java/lang/Enum.compareTo(Ljava/lang/Enum;)I": {
+   "rust": "jrt::enums::compare_to",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/Enum.compareTo(Ljava/lang/Object;)I": {
+   "rust": "jrt::enums::compare_to",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/Enum.name()Ljava/lang/String;": {
+   "rust": "jrt::enums::name",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/Enum.ordinal()I": {
+   "rust": "jrt::enums::ordinal",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/Enum.toString()Ljava/lang/String;": {
+   "rust": "jrt::enums::to_string",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/Enum.valueOf(Ljava/lang/Class;Ljava/lang/String;)Ljava/lang/Enum;": {
+   "rust": "jrt::enums::enum_value_of",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/lang/Error.<init>()V": {
+   "rust": "jrt::exceptions::new_error",
+   "kind": "ctor",
+   "receiver": false
+  },
+  "java/lang/Error.<init>(Ljava/lang/String;)V": {
+   "rust": "jrt::exceptions::new_error_msg",
+   "kind": "ctor",
+   "receiver": false
+  },
+  "java/lang/Error.<init>(Ljava/lang/String;Ljava/lang/Throwable;)V": {
+   "rust": "jrt::exceptions::new_error_cause",
+   "kind": "ctor",
+   "receiver": false
+  },
+  "java/lang/Exception.<init>()V": {
+   "rust": "jrt::exceptions::new_exception",
+   "kind": "ctor",
+   "receiver": false
+  },
+  "java/lang/Exception.<init>(Ljava/lang/String;)V": {
+   "rust": "jrt::exceptions::new_exception_msg",
+   "kind": "ctor",
+   "receiver": false
+  },
+  "java/lang/Exception.<init>(Ljava/lang/String;Ljava/lang/Throwable;)V": {
+   "rust": "jrt::exceptions::new_exception_cause",
+   "kind": "ctor",
+   "receiver": false
+  },
+  "java/lang/Exception.getCause()Ljava/lang/Throwable;": {
+   "rust": "jrt::exceptions::get_cause",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/Exception.getMessage()Ljava/lang/String;": {
+   "rust": "jrt::exceptions::get_message",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/Exception.printStackTrace()V": {
+   "rust": "jrt::exceptions::print_stack_trace",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/Float.byteValue()B": {
+   "rust": "jrt::boxed::byte_value",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/Float.compare(FF)I": {
+   "rust": "jrt::boxed::float_compare",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/lang/Float.compareTo(Ljava/lang/Object;)I": {
+   "rust": "jrt::boxed::box_compare_to",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/Float.doubleValue()D": {
+   "rust": "jrt::boxed::double_value",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/Float.equals(Ljava/lang/Object;)Z": {
+   "rust": "jrt::boxed::box_equals",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/Float.floatValue()F": {
+   "rust": "jrt::boxed::float_value",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/Float.hashCode()I": {
+   "rust": "jrt::boxed::box_hash_code",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/Float.intValue()I": {
+   "rust": "jrt::boxed::int_value",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/Float.longValue()J": {
+   "rust": "jrt::boxed::long_value",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/Float.parseFloat(Ljava/lang/String;)F": {
+   "rust": "jrt::boxed::parse_float",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/lang/Float.shortValue()S": {
+   "rust": "jrt::boxed::short_value",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/Float.toString()Ljava/lang/String;": {
+   "rust": "jrt::boxed::box_to_string",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/Float.toString(F)Ljava/lang/String;": {
+   "rust": "jrt::boxed::float_to_string",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/lang/Float.valueOf(F)Ljava/lang/Float;": {
+   "rust": "jrt::boxed::float_value_of",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/lang/IllegalArgumentException.<init>()V": {
+   "rust": "jrt::exceptions::new_illegal_argument_exception",
+   "kind": "ctor",
+   "receiver": false
+  },
+  "java/lang/IllegalArgumentException.<init>(Ljava/lang/String;)V": {
+   "rust": "jrt::exceptions::new_illegal_argument_exception_msg",
+   "kind": "ctor",
+   "receiver": false
+  },
+  "java/lang/IllegalArgumentException.<init>(Ljava/lang/String;Ljava/lang/Throwable;)V": {
+   "rust": "jrt::exceptions::new_illegal_argument_exception_cause",
+   "kind": "ctor",
+   "receiver": false
+  },
+  "java/lang/IllegalStateException.<init>()V": {
+   "rust": "jrt::exceptions::new_illegal_state_exception",
+   "kind": "ctor",
+   "receiver": false
+  },
+  "java/lang/IllegalStateException.<init>(Ljava/lang/String;)V": {
+   "rust": "jrt::exceptions::new_illegal_state_exception_msg",
+   "kind": "ctor",
+   "receiver": false
+  },
+  "java/lang/IllegalStateException.<init>(Ljava/lang/String;Ljava/lang/Throwable;)V": {
+   "rust": "jrt::exceptions::new_illegal_state_exception_cause",
+   "kind": "ctor",
+   "receiver": false
+  },
+  "java/lang/IncompatibleClassChangeError.<init>()V": {
+   "rust": "jrt::exceptions::new_incompatible_class_change_error",
+   "kind": "ctor",
+   "receiver": false
+  },
+  "java/lang/IncompatibleClassChangeError.<init>(Ljava/lang/String;)V": {
+   "rust": "jrt::exceptions::new_incompatible_class_change_error_msg",
+   "kind": "ctor",
+   "receiver": false
+  },
+  "java/lang/IncompatibleClassChangeError.<init>(Ljava/lang/String;Ljava/lang/Throwable;)V": {
+   "rust": "jrt::exceptions::new_incompatible_class_change_error_cause",
+   "kind": "ctor",
+   "receiver": false
+  },
+  "java/lang/IndexOutOfBoundsException.<init>()V": {
+   "rust": "jrt::exceptions::new_index_out_of_bounds_exception",
+   "kind": "ctor",
+   "receiver": false
+  },
+  "java/lang/IndexOutOfBoundsException.<init>(Ljava/lang/String;)V": {
+   "rust": "jrt::exceptions::new_index_out_of_bounds_exception_msg",
+   "kind": "ctor",
+   "receiver": false
+  },
+  "java/lang/IndexOutOfBoundsException.<init>(Ljava/lang/String;Ljava/lang/Throwable;)V": {
+   "rust": "jrt::exceptions::new_index_out_of_bounds_exception_cause",
+   "kind": "ctor",
+   "receiver": false
+  },
+  "java/lang/Integer.MAX_VALUE:I": {
+   "rust": "jrt::boxed::INTEGER_MAX_VALUE",
+   "kind": "field",
+   "receiver": false
+  },
+  "java/lang/Integer.MIN_VALUE:I": {
+   "rust": "jrt::boxed::INTEGER_MIN_VALUE",
+   "kind": "field",
+   "receiver": false
+  },
+  "java/lang/Integer.byteValue()B": {
+   "rust": "jrt::boxed::byte_value",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/Integer.compare(II)I": {
+   "rust": "jrt::boxed::integer_compare",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/lang/Integer.compareTo(Ljava/lang/Object;)I": {
+   "rust": "jrt::boxed::box_compare_to",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/Integer.doubleValue()D": {
+   "rust": "jrt::boxed::double_value",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/Integer.equals(Ljava/lang/Object;)Z": {
+   "rust": "jrt::boxed::box_equals",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/Integer.floatValue()F": {
+   "rust": "jrt::boxed::float_value",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/Integer.hashCode()I": {
+   "rust": "jrt::boxed::box_hash_code",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/Integer.hashCode(I)I": {
+   "rust": "jrt::boxed::integer_hash_code",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/lang/Integer.intValue()I": {
+   "rust": "jrt::boxed::int_value",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/Integer.longValue()J": {
+   "rust": "jrt::boxed::long_value",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/Integer.max(II)I": {
+   "rust": "jrt::boxed::integer_max",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/lang/Integer.min(II)I": {
+   "rust": "jrt::boxed::integer_min",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/lang/Integer.parseInt(Ljava/lang/String;)I": {
+   "rust": "jrt::boxed::parse_int_i",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/lang/Integer.shortValue()S": {
+   "rust": "jrt::boxed::short_value",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/Integer.sum(II)I": {
+   "rust": "jrt::boxed::integer_sum",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/lang/Integer.toBinaryString(I)Ljava/lang/String;": {
+   "rust": "jrt::boxed::integer_to_binary_string",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/lang/Integer.toHexString(I)Ljava/lang/String;": {
+   "rust": "jrt::boxed::integer_to_hex_string",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/lang/Integer.toString()Ljava/lang/String;": {
+   "rust": "jrt::boxed::box_to_string",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/Integer.toString(I)Ljava/lang/String;": {
+   "rust": "jrt::boxed::integer_to_string",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/lang/Integer.valueOf(I)Ljava/lang/Integer;": {
+   "rust": "jrt::boxed::integer_value_of",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/lang/Integer.valueOf(Ljava/lang/String;)Ljava/lang/Integer;": {
+   "rust": "jrt::boxed::integer_value_of_str",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/lang/Iterable.forEach(Ljava/util/function/Consumer;)V": {
+   "rust": "jrt::collection::for_each",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/Iterable.iterator()Ljava/util/Iterator;": {
+   "rust": "jrt::collection::iterator",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/LinkageError.<init>()V": {
+   "rust": "jrt::exceptions::new_linkage_error",
+   "kind": "ctor",
+   "receiver": false
+  },
+  "java/lang/LinkageError.<init>(Ljava/lang/String;)V": {
+   "rust": "jrt::exceptions::new_linkage_error_msg",
+   "kind": "ctor",
+   "receiver": false
+  },
+  "java/lang/LinkageError.<init>(Ljava/lang/String;Ljava/lang/Throwable;)V": {
+   "rust": "jrt::exceptions::new_linkage_error_cause",
+   "kind": "ctor",
+   "receiver": false
+  },
+  "java/lang/Long.MAX_VALUE:J": {
+   "rust": "jrt::boxed::LONG_MAX_VALUE",
+   "kind": "field",
+   "receiver": false
+  },
+  "java/lang/Long.MIN_VALUE:J": {
+   "rust": "jrt::boxed::LONG_MIN_VALUE",
+   "kind": "field",
+   "receiver": false
+  },
+  "java/lang/Long.byteValue()B": {
+   "rust": "jrt::boxed::byte_value",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/Long.compare(JJ)I": {
+   "rust": "jrt::boxed::long_compare",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/lang/Long.compareTo(Ljava/lang/Object;)I": {
+   "rust": "jrt::boxed::box_compare_to",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/Long.doubleValue()D": {
+   "rust": "jrt::boxed::double_value",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/Long.equals(Ljava/lang/Object;)Z": {
+   "rust": "jrt::boxed::box_equals",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/Long.floatValue()F": {
+   "rust": "jrt::boxed::float_value",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/Long.hashCode()I": {
+   "rust": "jrt::boxed::box_hash_code",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/Long.hashCode(J)I": {
+   "rust": "jrt::boxed::long_hash_code",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/lang/Long.intValue()I": {
+   "rust": "jrt::boxed::int_value",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/Long.longValue()J": {
+   "rust": "jrt::boxed::long_value",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/Long.parseLong(Ljava/lang/String;)J": {
+   "rust": "jrt::boxed::parse_long",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/lang/Long.shortValue()S": {
+   "rust": "jrt::boxed::short_value",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/Long.toString()Ljava/lang/String;": {
+   "rust": "jrt::boxed::box_to_string",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/Long.toString(J)Ljava/lang/String;": {
+   "rust": "jrt::boxed::long_to_string",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/lang/Long.valueOf(J)Ljava/lang/Long;": {
+   "rust": "jrt::boxed::long_value_of",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/lang/Long.valueOf(Ljava/lang/String;)Ljava/lang/Long;": {
+   "rust": "jrt::boxed::long_value_of_str",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/lang/Math.abs(D)D": {
+   "rust": "jrt::math::abs_d",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/lang/Math.abs(F)F": {
+   "rust": "jrt::math::abs_f",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/lang/Math.abs(I)I": {
+   "rust": "jrt::math::abs_i",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/lang/Math.abs(J)J": {
+   "rust": "jrt::math::abs_j",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/lang/Math.atan2(DD)D": {
+   "rust": "jrt::math::atan2",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/lang/Math.ceil(D)D": {
+   "rust": "jrt::math::ceil",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/lang/Math.clamp(DDD)D": {
+   "rust": "jrt::math::clamp_d",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/lang/Math.clamp(FFF)F": {
+   "rust": "jrt::math::clamp_f",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/lang/Math.clamp(JII)I": {
+   "rust": "jrt::math::clamp_jii",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/lang/Math.clamp(JJJ)J": {
+   "rust": "jrt::math::clamp_jjj",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/lang/Math.cos(D)D": {
+   "rust": "jrt::math::cos",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/lang/Math.exp(D)D": {
+   "rust": "jrt::math::exp",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/lang/Math.floor(D)D": {
+   "rust": "jrt::math::floor",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/lang/Math.floorDiv(II)I": {
+   "rust": "jrt::math::floor_div",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/lang/Math.floorMod(II)I": {
+   "rust": "jrt::math::floor_mod",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/lang/Math.log(D)D": {
+   "rust": "jrt::math::log",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/lang/Math.max(DD)D": {
+   "rust": "jrt::math::max_d",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/lang/Math.max(FF)F": {
+   "rust": "jrt::math::max_f",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/lang/Math.max(II)I": {
+   "rust": "jrt::math::max_i",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/lang/Math.max(JJ)J": {
+   "rust": "jrt::math::max_j",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/lang/Math.min(DD)D": {
+   "rust": "jrt::math::min_d",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/lang/Math.min(FF)F": {
+   "rust": "jrt::math::min_f",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/lang/Math.min(II)I": {
+   "rust": "jrt::math::min_i",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/lang/Math.min(JJ)J": {
+   "rust": "jrt::math::min_j",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/lang/Math.pow(DD)D": {
+   "rust": "jrt::math::pow",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/lang/Math.round(D)J": {
+   "rust": "jrt::math::round_d",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/lang/Math.round(F)I": {
+   "rust": "jrt::math::round_f",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/lang/Math.signum(D)D": {
+   "rust": "jrt::math::signum_d",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/lang/Math.signum(F)F": {
+   "rust": "jrt::math::signum_f",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/lang/Math.sin(D)D": {
+   "rust": "jrt::math::sin",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/lang/Math.sqrt(D)D": {
+   "rust": "jrt::math::sqrt",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/lang/NegativeArraySizeException.<init>()V": {
+   "rust": "jrt::exceptions::new_negative_array_size_exception",
+   "kind": "ctor",
+   "receiver": false
+  },
+  "java/lang/NegativeArraySizeException.<init>(Ljava/lang/String;)V": {
+   "rust": "jrt::exceptions::new_negative_array_size_exception_msg",
+   "kind": "ctor",
+   "receiver": false
+  },
+  "java/lang/NegativeArraySizeException.<init>(Ljava/lang/String;Ljava/lang/Throwable;)V": {
+   "rust": "jrt::exceptions::new_negative_array_size_exception_cause",
+   "kind": "ctor",
+   "receiver": false
+  },
+  "java/lang/NoClassDefFoundError.<init>()V": {
+   "rust": "jrt::exceptions::new_no_class_def_found_error",
+   "kind": "ctor",
+   "receiver": false
+  },
+  "java/lang/NoClassDefFoundError.<init>(Ljava/lang/String;)V": {
+   "rust": "jrt::exceptions::new_no_class_def_found_error_msg",
+   "kind": "ctor",
+   "receiver": false
+  },
+  "java/lang/NoClassDefFoundError.<init>(Ljava/lang/String;Ljava/lang/Throwable;)V": {
+   "rust": "jrt::exceptions::new_no_class_def_found_error_cause",
+   "kind": "ctor",
+   "receiver": false
+  },
+  "java/lang/NullPointerException.<init>()V": {
+   "rust": "jrt::exceptions::new_null_pointer_exception",
+   "kind": "ctor",
+   "receiver": false
+  },
+  "java/lang/NullPointerException.<init>(Ljava/lang/String;)V": {
+   "rust": "jrt::exceptions::new_null_pointer_exception_msg",
+   "kind": "ctor",
+   "receiver": false
+  },
+  "java/lang/NullPointerException.<init>(Ljava/lang/String;Ljava/lang/Throwable;)V": {
+   "rust": "jrt::exceptions::new_null_pointer_exception_cause",
+   "kind": "ctor",
+   "receiver": false
+  },
+  "java/lang/Number.byteValue()B": {
+   "rust": "jrt::boxed::byte_value",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/Number.doubleValue()D": {
+   "rust": "jrt::boxed::double_value",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/Number.floatValue()F": {
+   "rust": "jrt::boxed::float_value",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/Number.intValue()I": {
+   "rust": "jrt::boxed::int_value",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/Number.longValue()J": {
+   "rust": "jrt::boxed::long_value",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/Number.shortValue()S": {
+   "rust": "jrt::boxed::short_value",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/NumberFormatException.<init>()V": {
+   "rust": "jrt::exceptions::new_number_format_exception",
+   "kind": "ctor",
+   "receiver": false
+  },
+  "java/lang/NumberFormatException.<init>(Ljava/lang/String;)V": {
+   "rust": "jrt::exceptions::new_number_format_exception_msg",
+   "kind": "ctor",
+   "receiver": false
+  },
+  "java/lang/NumberFormatException.<init>(Ljava/lang/String;Ljava/lang/Throwable;)V": {
+   "rust": "jrt::exceptions::new_number_format_exception_cause",
+   "kind": "ctor",
+   "receiver": false
+  },
+  "java/lang/Object.<init>()V": {
+   "rust": "jrt::objects::new_object",
+   "kind": "ctor",
+   "receiver": false
+  },
+  "java/lang/Object.equals(Ljava/lang/Object;)Z": {
+   "rust": "jrt::objects::object_equals",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/Object.getClass()Ljava/lang/Class;": {
+   "rust": "jrt::objects::get_class",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/Object.hashCode()I": {
+   "rust": "jrt::objects::object_hash_code",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/Object.toString()Ljava/lang/String;": {
+   "rust": "jrt::objects::object_to_string",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/Runnable.run()V": {
+   "rust": "jrt::func::runnable_run",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/RuntimeException.<init>()V": {
+   "rust": "jrt::exceptions::new_runtime_exception",
+   "kind": "ctor",
+   "receiver": false
+  },
+  "java/lang/RuntimeException.<init>(Ljava/lang/String;)V": {
+   "rust": "jrt::exceptions::new_runtime_exception_msg",
+   "kind": "ctor",
+   "receiver": false
+  },
+  "java/lang/RuntimeException.<init>(Ljava/lang/String;Ljava/lang/Throwable;)V": {
+   "rust": "jrt::exceptions::new_runtime_exception_cause",
+   "kind": "ctor",
+   "receiver": false
+  },
+  "java/lang/RuntimeException.getCause()Ljava/lang/Throwable;": {
+   "rust": "jrt::exceptions::get_cause",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/RuntimeException.getMessage()Ljava/lang/String;": {
+   "rust": "jrt::exceptions::get_message",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/RuntimeException.printStackTrace()V": {
+   "rust": "jrt::exceptions::print_stack_trace",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/Short.byteValue()B": {
+   "rust": "jrt::boxed::byte_value",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/Short.compareTo(Ljava/lang/Object;)I": {
+   "rust": "jrt::boxed::box_compare_to",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/Short.doubleValue()D": {
+   "rust": "jrt::boxed::double_value",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/Short.equals(Ljava/lang/Object;)Z": {
+   "rust": "jrt::boxed::box_equals",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/Short.floatValue()F": {
+   "rust": "jrt::boxed::float_value",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/Short.hashCode()I": {
+   "rust": "jrt::boxed::box_hash_code",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/Short.intValue()I": {
+   "rust": "jrt::boxed::int_value",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/Short.longValue()J": {
+   "rust": "jrt::boxed::long_value",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/Short.shortValue()S": {
+   "rust": "jrt::boxed::short_value",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/Short.toString()Ljava/lang/String;": {
+   "rust": "jrt::boxed::box_to_string",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/Short.valueOf(S)Ljava/lang/Short;": {
+   "rust": "jrt::boxed::short_value_of",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/lang/String.charAt(I)C": {
+   "rust": "jrt::string::char_at",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/String.compareTo(Ljava/lang/String;)I": {
+   "rust": "jrt::string::compare_to",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/String.concat(Ljava/lang/String;)Ljava/lang/String;": {
+   "rust": "jrt::string::concat_str",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/String.contains(Ljava/lang/CharSequence;)Z": {
+   "rust": "jrt::string::contains",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/String.endsWith(Ljava/lang/String;)Z": {
+   "rust": "jrt::string::ends_with",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/String.equals(Ljava/lang/Object;)Z": {
+   "rust": "jrt::string::equals",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/String.equalsIgnoreCase(Ljava/lang/String;)Z": {
+   "rust": "jrt::string::equals_ignore_case",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/String.hashCode()I": {
+   "rust": "jrt::string::hash_code",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/String.indexOf(I)I": {
+   "rust": "jrt::string::index_of_char",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/String.indexOf(Ljava/lang/String;)I": {
+   "rust": "jrt::string::index_of_str",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/String.indexOf(Ljava/lang/String;I)I": {
+   "rust": "jrt::string::index_of_str_from",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/String.intern()Ljava/lang/String;": {
+   "rust": "jrt::string::intern",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/String.isEmpty()Z": {
+   "rust": "jrt::string::is_empty",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/String.length()I": {
+   "rust": "jrt::string::length",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/String.matches(Ljava/lang/String;)Z": {
+   "rust": "jrt::string::matches",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/String.replace(CC)Ljava/lang/String;": {
+   "rust": "jrt::string::replace_char",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/String.replace(Ljava/lang/CharSequence;Ljava/lang/CharSequence;)Ljava/lang/String;": {
+   "rust": "jrt::string::replace_cs",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/String.replaceAll(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;": {
+   "rust": "jrt::string::replace_all",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/String.replaceFirst(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;": {
+   "rust": "jrt::string::replace_first",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/String.split(Ljava/lang/String;)[Ljava/lang/String;": {
+   "rust": "jrt::string::split",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/String.startsWith(Ljava/lang/String;)Z": {
+   "rust": "jrt::string::starts_with",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/String.strip()Ljava/lang/String;": {
+   "rust": "jrt::string::strip",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/String.substring(I)Ljava/lang/String;": {
+   "rust": "jrt::string::substring1",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/String.substring(II)Ljava/lang/String;": {
+   "rust": "jrt::string::substring2",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/String.toCharArray()[C": {
+   "rust": "jrt::string::to_char_array",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/String.toLowerCase()Ljava/lang/String;": {
+   "rust": "jrt::string::to_lower_case",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/String.toString()Ljava/lang/String;": {
+   "rust": "jrt::string::to_string",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/String.toUpperCase()Ljava/lang/String;": {
+   "rust": "jrt::string::to_upper_case",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/String.trim()Ljava/lang/String;": {
+   "rust": "jrt::string::trim",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/String.valueOf(C)Ljava/lang/String;": {
+   "rust": "jrt::string::value_of_c",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/lang/String.valueOf(D)Ljava/lang/String;": {
+   "rust": "jrt::string::value_of_d",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/lang/String.valueOf(F)Ljava/lang/String;": {
+   "rust": "jrt::string::value_of_f",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/lang/String.valueOf(I)Ljava/lang/String;": {
+   "rust": "jrt::string::value_of_i",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/lang/String.valueOf(J)Ljava/lang/String;": {
+   "rust": "jrt::string::value_of_j",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/lang/String.valueOf(Ljava/lang/Object;)Ljava/lang/String;": {
+   "rust": "jrt::string::value_of_obj",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/lang/String.valueOf(Z)Ljava/lang/String;": {
+   "rust": "jrt::string::value_of_z",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/lang/StringBuilder.<init>()V": {
+   "rust": "jrt::sb::new_sb",
+   "kind": "ctor",
+   "receiver": false
+  },
+  "java/lang/StringBuilder.<init>(I)V": {
+   "rust": "jrt::sb::new_sb_cap",
+   "kind": "ctor",
+   "receiver": false
+  },
+  "java/lang/StringBuilder.<init>(Ljava/lang/CharSequence;)V": {
+   "rust": "jrt::sb::new_sb_str",
+   "kind": "ctor",
+   "receiver": false
+  },
+  "java/lang/StringBuilder.<init>(Ljava/lang/String;)V": {
+   "rust": "jrt::sb::new_sb_str",
+   "kind": "ctor",
+   "receiver": false
+  },
+  "java/lang/StringBuilder.append(C)Ljava/lang/StringBuilder;": {
+   "rust": "jrt::sb::append_c",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/StringBuilder.append(D)Ljava/lang/StringBuilder;": {
+   "rust": "jrt::sb::append_d",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/StringBuilder.append(F)Ljava/lang/StringBuilder;": {
+   "rust": "jrt::sb::append_f",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/StringBuilder.append(I)Ljava/lang/StringBuilder;": {
+   "rust": "jrt::sb::append_i",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/StringBuilder.append(J)Ljava/lang/StringBuilder;": {
+   "rust": "jrt::sb::append_j",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/StringBuilder.append(Ljava/lang/CharSequence;)Ljava/lang/StringBuilder;": {
+   "rust": "jrt::sb::append_obj",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/StringBuilder.append(Ljava/lang/Object;)Ljava/lang/StringBuilder;": {
+   "rust": "jrt::sb::append_obj",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/StringBuilder.append(Ljava/lang/String;)Ljava/lang/StringBuilder;": {
+   "rust": "jrt::sb::append_obj",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/StringBuilder.append(Z)Ljava/lang/StringBuilder;": {
+   "rust": "jrt::sb::append_z",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/StringBuilder.charAt(I)C": {
+   "rust": "jrt::sb::char_at",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/StringBuilder.delete(II)Ljava/lang/StringBuilder;": {
+   "rust": "jrt::sb::delete",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/StringBuilder.deleteCharAt(I)Ljava/lang/StringBuilder;": {
+   "rust": "jrt::sb::delete_char_at",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/StringBuilder.insert(IC)Ljava/lang/StringBuilder;": {
+   "rust": "jrt::sb::insert_c",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/StringBuilder.insert(ILjava/lang/String;)Ljava/lang/StringBuilder;": {
+   "rust": "jrt::sb::insert_str",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/StringBuilder.isEmpty()Z": {
+   "rust": "jrt::sb::is_empty",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/StringBuilder.length()I": {
+   "rust": "jrt::sb::length",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/StringBuilder.reverse()Ljava/lang/StringBuilder;": {
+   "rust": "jrt::sb::reverse",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/StringBuilder.setCharAt(IC)V": {
+   "rust": "jrt::sb::set_char_at",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/StringBuilder.setLength(I)V": {
+   "rust": "jrt::sb::set_length",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/StringBuilder.toString()Ljava/lang/String;": {
+   "rust": "jrt::sb::to_string",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/StringIndexOutOfBoundsException.<init>()V": {
+   "rust": "jrt::exceptions::new_string_index_out_of_bounds_exception",
+   "kind": "ctor",
+   "receiver": false
+  },
+  "java/lang/StringIndexOutOfBoundsException.<init>(Ljava/lang/String;)V": {
+   "rust": "jrt::exceptions::new_string_index_out_of_bounds_exception_msg",
+   "kind": "ctor",
+   "receiver": false
+  },
+  "java/lang/StringIndexOutOfBoundsException.<init>(Ljava/lang/String;Ljava/lang/Throwable;)V": {
+   "rust": "jrt::exceptions::new_string_index_out_of_bounds_exception_cause",
+   "kind": "ctor",
+   "receiver": false
+  },
+  "java/lang/System.currentTimeMillis()J": {
+   "rust": "jrt::system::current_time_millis",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/lang/System.err:Ljava/io/PrintStream;": {
+   "rust": "jrt::system::err",
+   "kind": "field",
+   "receiver": false
+  },
+  "java/lang/System.identityHashCode(Ljava/lang/Object;)I": {
+   "rust": "jrt::system::identity_hash_code",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/lang/System.lineSeparator()Ljava/lang/String;": {
+   "rust": "jrt::system::line_separator",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/lang/System.nanoTime()J": {
+   "rust": "jrt::system::nano_time",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/lang/System.out:Ljava/io/PrintStream;": {
+   "rust": "jrt::system::out",
+   "kind": "field",
+   "receiver": false
+  },
+  "java/lang/Throwable.<init>()V": {
+   "rust": "jrt::exceptions::new_throwable",
+   "kind": "ctor",
+   "receiver": false
+  },
+  "java/lang/Throwable.<init>(Ljava/lang/String;)V": {
+   "rust": "jrt::exceptions::new_throwable_msg",
+   "kind": "ctor",
+   "receiver": false
+  },
+  "java/lang/Throwable.<init>(Ljava/lang/String;Ljava/lang/Throwable;)V": {
+   "rust": "jrt::exceptions::new_throwable_cause",
+   "kind": "ctor",
+   "receiver": false
+  },
+  "java/lang/Throwable.getCause()Ljava/lang/Throwable;": {
+   "rust": "jrt::exceptions::get_cause",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/Throwable.getMessage()Ljava/lang/String;": {
+   "rust": "jrt::exceptions::get_message",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/Throwable.printStackTrace()V": {
+   "rust": "jrt::exceptions::print_stack_trace",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/lang/UnsupportedOperationException.<init>()V": {
+   "rust": "jrt::exceptions::new_unsupported_operation_exception",
+   "kind": "ctor",
+   "receiver": false
+  },
+  "java/lang/UnsupportedOperationException.<init>(Ljava/lang/String;)V": {
+   "rust": "jrt::exceptions::new_unsupported_operation_exception_msg",
+   "kind": "ctor",
+   "receiver": false
+  },
+  "java/lang/UnsupportedOperationException.<init>(Ljava/lang/String;Ljava/lang/Throwable;)V": {
+   "rust": "jrt::exceptions::new_unsupported_operation_exception_cause",
+   "kind": "ctor",
+   "receiver": false
+  },
+  "java/util/ArrayList.<init>()V": {
+   "rust": "jrt::list::new_array_list",
+   "kind": "ctor",
+   "receiver": false
+  },
+  "java/util/ArrayList.<init>(I)V": {
+   "rust": "jrt::list::new_array_list_cap",
+   "kind": "ctor",
+   "receiver": false
+  },
+  "java/util/ArrayList.<init>(Ljava/util/Collection;)V": {
+   "rust": "jrt::list::new_array_list_coll",
+   "kind": "ctor",
+   "receiver": false
+  },
+  "java/util/ArrayList.add(ILjava/lang/Object;)V": {
+   "rust": "jrt::list::add_at",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/ArrayList.add(Ljava/lang/Object;)Z": {
+   "rust": "jrt::collection::add",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/ArrayList.addAll(Ljava/util/Collection;)Z": {
+   "rust": "jrt::collection::add_all",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/ArrayList.clear()V": {
+   "rust": "jrt::collection::clear",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/ArrayList.contains(Ljava/lang/Object;)Z": {
+   "rust": "jrt::collection::contains",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/ArrayList.containsAll(Ljava/util/Collection;)Z": {
+   "rust": "jrt::collection::contains_all",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/ArrayList.forEach(Ljava/util/function/Consumer;)V": {
+   "rust": "jrt::collection::for_each",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/ArrayList.get(I)Ljava/lang/Object;": {
+   "rust": "jrt::list::get",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/ArrayList.indexOf(Ljava/lang/Object;)I": {
+   "rust": "jrt::list::index_of",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/ArrayList.isEmpty()Z": {
+   "rust": "jrt::collection::is_empty",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/ArrayList.iterator()Ljava/util/Iterator;": {
+   "rust": "jrt::collection::iterator",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/ArrayList.lastIndexOf(Ljava/lang/Object;)I": {
+   "rust": "jrt::list::last_index_of",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/ArrayList.remove(I)Ljava/lang/Object;": {
+   "rust": "jrt::list::remove_at",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/ArrayList.remove(Ljava/lang/Object;)Z": {
+   "rust": "jrt::collection::remove",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/ArrayList.removeAll(Ljava/util/Collection;)Z": {
+   "rust": "jrt::collection::remove_all",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/ArrayList.removeIf(Ljava/util/function/Predicate;)Z": {
+   "rust": "jrt::collection::remove_if",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/ArrayList.replaceAll(Ljava/util/function/UnaryOperator;)V": {
+   "rust": "jrt::list::replace_all",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/ArrayList.retainAll(Ljava/util/Collection;)Z": {
+   "rust": "jrt::collection::retain_all",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/ArrayList.set(ILjava/lang/Object;)Ljava/lang/Object;": {
+   "rust": "jrt::list::set",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/ArrayList.size()I": {
+   "rust": "jrt::collection::size",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/ArrayList.sort(Ljava/util/Comparator;)V": {
+   "rust": "jrt::list::sort",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/ArrayList.stream()Ljava/util/stream/Stream;": {
+   "rust": "jrt::collection::stream",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/ArrayList.subList(II)Ljava/util/List;": {
+   "rust": "jrt::list::sub_list",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/ArrayList.toArray()[Ljava/lang/Object;": {
+   "rust": "jrt::collection::to_array",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/Arrays.asList([Ljava/lang/Object;)Ljava/util/List;": {
+   "rust": "jrt::array::as_list",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/util/Arrays.copyOf([II)[I": {
+   "rust": "jrt::array::copy_of_i",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/util/Arrays.copyOf([Ljava/lang/Object;I)[Ljava/lang/Object;": {
+   "rust": "jrt::array::copy_of_obj",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/util/Arrays.fill([II)V": {
+   "rust": "jrt::array::fill_i",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/util/Arrays.fill([Ljava/lang/Object;Ljava/lang/Object;)V": {
+   "rust": "jrt::array::fill_obj",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/util/Arrays.hashCode([Ljava/lang/Object;)I": {
+   "rust": "jrt::objects::objects_hash",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/util/Arrays.stream([I)Ljava/util/stream/IntStream;": {
+   "rust": "jrt::array::stream_int",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/util/Arrays.stream([Ljava/lang/Object;)Ljava/util/stream/Stream;": {
+   "rust": "jrt::array::stream_obj",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/util/Collection.add(Ljava/lang/Object;)Z": {
+   "rust": "jrt::collection::add",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/Collection.addAll(Ljava/util/Collection;)Z": {
+   "rust": "jrt::collection::add_all",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/Collection.clear()V": {
+   "rust": "jrt::collection::clear",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/Collection.contains(Ljava/lang/Object;)Z": {
+   "rust": "jrt::collection::contains",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/Collection.containsAll(Ljava/util/Collection;)Z": {
+   "rust": "jrt::collection::contains_all",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/Collection.forEach(Ljava/util/function/Consumer;)V": {
+   "rust": "jrt::collection::for_each",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/Collection.isEmpty()Z": {
+   "rust": "jrt::collection::is_empty",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/Collection.iterator()Ljava/util/Iterator;": {
+   "rust": "jrt::collection::iterator",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/Collection.remove(Ljava/lang/Object;)Z": {
+   "rust": "jrt::collection::remove",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/Collection.removeAll(Ljava/util/Collection;)Z": {
+   "rust": "jrt::collection::remove_all",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/Collection.removeIf(Ljava/util/function/Predicate;)Z": {
+   "rust": "jrt::collection::remove_if",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/Collection.retainAll(Ljava/util/Collection;)Z": {
+   "rust": "jrt::collection::retain_all",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/Collection.size()I": {
+   "rust": "jrt::collection::size",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/Collection.stream()Ljava/util/stream/Stream;": {
+   "rust": "jrt::collection::stream",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/Collection.toArray()[Ljava/lang/Object;": {
+   "rust": "jrt::collection::to_array",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/Collections.addAll(Ljava/util/Collection;[Ljava/lang/Object;)Z": {
+   "rust": "jrt::collection::collections_add_all",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/util/Collections.emptyList()Ljava/util/List;": {
+   "rust": "jrt::collection::empty_list",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/util/Collections.emptyMap()Ljava/util/Map;": {
+   "rust": "jrt::collection::empty_map",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/util/Collections.emptySet()Ljava/util/Set;": {
+   "rust": "jrt::collection::empty_set",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/util/Collections.max(Ljava/util/Collection;)Ljava/lang/Object;": {
+   "rust": "jrt::collection::max",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/util/Collections.min(Ljava/util/Collection;)Ljava/lang/Object;": {
+   "rust": "jrt::collection::min",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/util/Collections.reverse(Ljava/util/List;)V": {
+   "rust": "jrt::collection::reverse",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/util/Collections.reverseOrder()Ljava/util/Comparator;": {
+   "rust": "jrt::func::reverse_order",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/util/Collections.singletonList(Ljava/lang/Object;)Ljava/util/List;": {
+   "rust": "jrt::collection::singleton_list",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/util/Collections.sort(Ljava/util/List;)V": {
+   "rust": "jrt::collection::collections_sort",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/util/Collections.sort(Ljava/util/List;Ljava/util/Comparator;)V": {
+   "rust": "jrt::collection::collections_sort_cmp",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/util/Collections.unmodifiableCollection(Ljava/util/Collection;)Ljava/util/Collection;": {
+   "rust": "jrt::collection::unmodifiable_view",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/util/Collections.unmodifiableList(Ljava/util/List;)Ljava/util/List;": {
+   "rust": "jrt::collection::unmodifiable_view",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/util/Collections.unmodifiableMap(Ljava/util/Map;)Ljava/util/Map;": {
+   "rust": "jrt::collection::unmodifiable_view",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/util/Collections.unmodifiableSet(Ljava/util/Set;)Ljava/util/Set;": {
+   "rust": "jrt::collection::unmodifiable_view",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/util/Comparator.compare(Ljava/lang/Object;Ljava/lang/Object;)I": {
+   "rust": "jrt::func::comparator_compare",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/Comparator.comparing(Ljava/util/function/Function;)Ljava/util/Comparator;": {
+   "rust": "jrt::func::comparing",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/util/Comparator.naturalOrder()Ljava/util/Comparator;": {
+   "rust": "jrt::func::natural_order",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/util/Comparator.reverseOrder()Ljava/util/Comparator;": {
+   "rust": "jrt::func::reverse_order",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/util/Comparator.reversed()Ljava/util/Comparator;": {
+   "rust": "jrt::func::reversed",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/Comparator.thenComparing(Ljava/util/Comparator;)Ljava/util/Comparator;": {
+   "rust": "jrt::func::then_comparing",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/HashMap.<init>()V": {
+   "rust": "jrt::map::new_hash_map",
+   "kind": "ctor",
+   "receiver": false
+  },
+  "java/util/HashMap.<init>(I)V": {
+   "rust": "jrt::map::new_hash_map_cap",
+   "kind": "ctor",
+   "receiver": false
+  },
+  "java/util/HashMap.<init>(Ljava/util/Map;)V": {
+   "rust": "jrt::map::new_hash_map_copy",
+   "kind": "ctor",
+   "receiver": false
+  },
+  "java/util/HashMap.clear()V": {
+   "rust": "jrt::map::clear",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/HashMap.computeIfAbsent(Ljava/lang/Object;Ljava/util/function/Function;)Ljava/lang/Object;": {
+   "rust": "jrt::map::compute_if_absent",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/HashMap.containsKey(Ljava/lang/Object;)Z": {
+   "rust": "jrt::map::contains_key",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/HashMap.containsValue(Ljava/lang/Object;)Z": {
+   "rust": "jrt::map::contains_value",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/HashMap.entrySet()Ljava/util/Set;": {
+   "rust": "jrt::map::entry_set",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/HashMap.forEach(Ljava/util/function/BiConsumer;)V": {
+   "rust": "jrt::map::for_each",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/HashMap.get(Ljava/lang/Object;)Ljava/lang/Object;": {
+   "rust": "jrt::map::get",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/HashMap.getOrDefault(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;": {
+   "rust": "jrt::map::get_or_default",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/HashMap.isEmpty()Z": {
+   "rust": "jrt::map::is_empty",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/HashMap.keySet()Ljava/util/Set;": {
+   "rust": "jrt::map::key_set",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/HashMap.merge(Ljava/lang/Object;Ljava/lang/Object;Ljava/util/function/BiFunction;)Ljava/lang/Object;": {
+   "rust": "jrt::map::merge",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/HashMap.put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;": {
+   "rust": "jrt::map::put",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/HashMap.putAll(Ljava/util/Map;)V": {
+   "rust": "jrt::map::put_all",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/HashMap.putIfAbsent(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;": {
+   "rust": "jrt::map::put_if_absent",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/HashMap.remove(Ljava/lang/Object;)Ljava/lang/Object;": {
+   "rust": "jrt::map::remove",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/HashMap.size()I": {
+   "rust": "jrt::map::size",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/HashMap.values()Ljava/util/Collection;": {
+   "rust": "jrt::map::values",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/HashSet.<init>()V": {
+   "rust": "jrt::map::new_hash_set",
+   "kind": "ctor",
+   "receiver": false
+  },
+  "java/util/HashSet.<init>(I)V": {
+   "rust": "jrt::map::new_hash_set_cap",
+   "kind": "ctor",
+   "receiver": false
+  },
+  "java/util/HashSet.<init>(Ljava/util/Collection;)V": {
+   "rust": "jrt::map::new_hash_set_coll",
+   "kind": "ctor",
+   "receiver": false
+  },
+  "java/util/HashSet.add(Ljava/lang/Object;)Z": {
+   "rust": "jrt::collection::add",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/HashSet.addAll(Ljava/util/Collection;)Z": {
+   "rust": "jrt::collection::add_all",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/HashSet.clear()V": {
+   "rust": "jrt::collection::clear",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/HashSet.contains(Ljava/lang/Object;)Z": {
+   "rust": "jrt::collection::contains",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/HashSet.containsAll(Ljava/util/Collection;)Z": {
+   "rust": "jrt::collection::contains_all",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/HashSet.forEach(Ljava/util/function/Consumer;)V": {
+   "rust": "jrt::collection::for_each",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/HashSet.isEmpty()Z": {
+   "rust": "jrt::collection::is_empty",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/HashSet.iterator()Ljava/util/Iterator;": {
+   "rust": "jrt::collection::iterator",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/HashSet.remove(Ljava/lang/Object;)Z": {
+   "rust": "jrt::collection::remove",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/HashSet.removeAll(Ljava/util/Collection;)Z": {
+   "rust": "jrt::collection::remove_all",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/HashSet.removeIf(Ljava/util/function/Predicate;)Z": {
+   "rust": "jrt::collection::remove_if",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/HashSet.retainAll(Ljava/util/Collection;)Z": {
+   "rust": "jrt::collection::retain_all",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/HashSet.size()I": {
+   "rust": "jrt::collection::size",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/HashSet.stream()Ljava/util/stream/Stream;": {
+   "rust": "jrt::collection::stream",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/HashSet.toArray()[Ljava/lang/Object;": {
+   "rust": "jrt::collection::to_array",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/Iterator.hasNext()Z": {
+   "rust": "jrt::collection::has_next",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/Iterator.next()Ljava/lang/Object;": {
+   "rust": "jrt::collection::next",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/Iterator.remove()V": {
+   "rust": "jrt::collection::iter_remove",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/LinkedHashMap.<init>()V": {
+   "rust": "jrt::map::new_linked_hash_map",
+   "kind": "ctor",
+   "receiver": false
+  },
+  "java/util/LinkedHashMap.<init>(Ljava/util/Map;)V": {
+   "rust": "jrt::map::new_linked_hash_map_copy",
+   "kind": "ctor",
+   "receiver": false
+  },
+  "java/util/LinkedHashMap.clear()V": {
+   "rust": "jrt::map::clear",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/LinkedHashMap.computeIfAbsent(Ljava/lang/Object;Ljava/util/function/Function;)Ljava/lang/Object;": {
+   "rust": "jrt::map::compute_if_absent",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/LinkedHashMap.containsKey(Ljava/lang/Object;)Z": {
+   "rust": "jrt::map::contains_key",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/LinkedHashMap.containsValue(Ljava/lang/Object;)Z": {
+   "rust": "jrt::map::contains_value",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/LinkedHashMap.entrySet()Ljava/util/Set;": {
+   "rust": "jrt::map::entry_set",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/LinkedHashMap.forEach(Ljava/util/function/BiConsumer;)V": {
+   "rust": "jrt::map::for_each",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/LinkedHashMap.get(Ljava/lang/Object;)Ljava/lang/Object;": {
+   "rust": "jrt::map::get",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/LinkedHashMap.getOrDefault(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;": {
+   "rust": "jrt::map::get_or_default",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/LinkedHashMap.isEmpty()Z": {
+   "rust": "jrt::map::is_empty",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/LinkedHashMap.keySet()Ljava/util/Set;": {
+   "rust": "jrt::map::key_set",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/LinkedHashMap.merge(Ljava/lang/Object;Ljava/lang/Object;Ljava/util/function/BiFunction;)Ljava/lang/Object;": {
+   "rust": "jrt::map::merge",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/LinkedHashMap.put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;": {
+   "rust": "jrt::map::put",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/LinkedHashMap.putAll(Ljava/util/Map;)V": {
+   "rust": "jrt::map::put_all",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/LinkedHashMap.putIfAbsent(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;": {
+   "rust": "jrt::map::put_if_absent",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/LinkedHashMap.remove(Ljava/lang/Object;)Ljava/lang/Object;": {
+   "rust": "jrt::map::remove",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/LinkedHashMap.size()I": {
+   "rust": "jrt::map::size",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/LinkedHashMap.values()Ljava/util/Collection;": {
+   "rust": "jrt::map::values",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/LinkedHashSet.<init>()V": {
+   "rust": "jrt::map::new_linked_hash_set",
+   "kind": "ctor",
+   "receiver": false
+  },
+  "java/util/LinkedHashSet.<init>(Ljava/util/Collection;)V": {
+   "rust": "jrt::map::new_linked_hash_set_coll",
+   "kind": "ctor",
+   "receiver": false
+  },
+  "java/util/LinkedHashSet.add(Ljava/lang/Object;)Z": {
+   "rust": "jrt::collection::add",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/LinkedHashSet.addAll(Ljava/util/Collection;)Z": {
+   "rust": "jrt::collection::add_all",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/LinkedHashSet.clear()V": {
+   "rust": "jrt::collection::clear",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/LinkedHashSet.contains(Ljava/lang/Object;)Z": {
+   "rust": "jrt::collection::contains",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/LinkedHashSet.containsAll(Ljava/util/Collection;)Z": {
+   "rust": "jrt::collection::contains_all",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/LinkedHashSet.forEach(Ljava/util/function/Consumer;)V": {
+   "rust": "jrt::collection::for_each",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/LinkedHashSet.isEmpty()Z": {
+   "rust": "jrt::collection::is_empty",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/LinkedHashSet.iterator()Ljava/util/Iterator;": {
+   "rust": "jrt::collection::iterator",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/LinkedHashSet.remove(Ljava/lang/Object;)Z": {
+   "rust": "jrt::collection::remove",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/LinkedHashSet.removeAll(Ljava/util/Collection;)Z": {
+   "rust": "jrt::collection::remove_all",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/LinkedHashSet.removeIf(Ljava/util/function/Predicate;)Z": {
+   "rust": "jrt::collection::remove_if",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/LinkedHashSet.retainAll(Ljava/util/Collection;)Z": {
+   "rust": "jrt::collection::retain_all",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/LinkedHashSet.size()I": {
+   "rust": "jrt::collection::size",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/LinkedHashSet.stream()Ljava/util/stream/Stream;": {
+   "rust": "jrt::collection::stream",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/LinkedHashSet.toArray()[Ljava/lang/Object;": {
+   "rust": "jrt::collection::to_array",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/LinkedList.<init>()V": {
+   "rust": "jrt::list::new_linked_list",
+   "kind": "ctor",
+   "receiver": false
+  },
+  "java/util/LinkedList.<init>(Ljava/util/Collection;)V": {
+   "rust": "jrt::list::new_linked_list_coll",
+   "kind": "ctor",
+   "receiver": false
+  },
+  "java/util/LinkedList.add(ILjava/lang/Object;)V": {
+   "rust": "jrt::list::add_at",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/LinkedList.add(Ljava/lang/Object;)Z": {
+   "rust": "jrt::collection::add",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/LinkedList.addAll(Ljava/util/Collection;)Z": {
+   "rust": "jrt::collection::add_all",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/LinkedList.addLast(Ljava/lang/Object;)V": {
+   "rust": "jrt::collection::add",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/LinkedList.clear()V": {
+   "rust": "jrt::collection::clear",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/LinkedList.contains(Ljava/lang/Object;)Z": {
+   "rust": "jrt::collection::contains",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/LinkedList.containsAll(Ljava/util/Collection;)Z": {
+   "rust": "jrt::collection::contains_all",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/LinkedList.forEach(Ljava/util/function/Consumer;)V": {
+   "rust": "jrt::collection::for_each",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/LinkedList.get(I)Ljava/lang/Object;": {
+   "rust": "jrt::list::get",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/LinkedList.getFirst()Ljava/lang/Object;": {
+   "rust": "jrt::list::get_first",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/LinkedList.getLast()Ljava/lang/Object;": {
+   "rust": "jrt::list::get_last",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/LinkedList.indexOf(Ljava/lang/Object;)I": {
+   "rust": "jrt::list::index_of",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/LinkedList.isEmpty()Z": {
+   "rust": "jrt::collection::is_empty",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/LinkedList.iterator()Ljava/util/Iterator;": {
+   "rust": "jrt::collection::iterator",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/LinkedList.lastIndexOf(Ljava/lang/Object;)I": {
+   "rust": "jrt::list::last_index_of",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/LinkedList.remove(I)Ljava/lang/Object;": {
+   "rust": "jrt::list::remove_at",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/LinkedList.remove(Ljava/lang/Object;)Z": {
+   "rust": "jrt::collection::remove",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/LinkedList.removeAll(Ljava/util/Collection;)Z": {
+   "rust": "jrt::collection::remove_all",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/LinkedList.removeIf(Ljava/util/function/Predicate;)Z": {
+   "rust": "jrt::collection::remove_if",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/LinkedList.replaceAll(Ljava/util/function/UnaryOperator;)V": {
+   "rust": "jrt::list::replace_all",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/LinkedList.retainAll(Ljava/util/Collection;)Z": {
+   "rust": "jrt::collection::retain_all",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/LinkedList.set(ILjava/lang/Object;)Ljava/lang/Object;": {
+   "rust": "jrt::list::set",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/LinkedList.size()I": {
+   "rust": "jrt::collection::size",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/LinkedList.sort(Ljava/util/Comparator;)V": {
+   "rust": "jrt::list::sort",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/LinkedList.stream()Ljava/util/stream/Stream;": {
+   "rust": "jrt::collection::stream",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/LinkedList.subList(II)Ljava/util/List;": {
+   "rust": "jrt::list::sub_list",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/LinkedList.toArray()[Ljava/lang/Object;": {
+   "rust": "jrt::collection::to_array",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/List.add(ILjava/lang/Object;)V": {
+   "rust": "jrt::list::add_at",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/List.add(Ljava/lang/Object;)Z": {
+   "rust": "jrt::collection::add",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/List.addAll(Ljava/util/Collection;)Z": {
+   "rust": "jrt::collection::add_all",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/List.addLast(Ljava/lang/Object;)V": {
+   "rust": "jrt::collection::add",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/List.clear()V": {
+   "rust": "jrt::collection::clear",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/List.contains(Ljava/lang/Object;)Z": {
+   "rust": "jrt::collection::contains",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/List.containsAll(Ljava/util/Collection;)Z": {
+   "rust": "jrt::collection::contains_all",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/List.copyOf(Ljava/util/Collection;)Ljava/util/List;": {
+   "rust": "jrt::list::list_copy_of",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/util/List.forEach(Ljava/util/function/Consumer;)V": {
+   "rust": "jrt::collection::for_each",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/List.get(I)Ljava/lang/Object;": {
+   "rust": "jrt::list::get",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/List.getFirst()Ljava/lang/Object;": {
+   "rust": "jrt::list::get_first",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/List.getLast()Ljava/lang/Object;": {
+   "rust": "jrt::list::get_last",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/List.indexOf(Ljava/lang/Object;)I": {
+   "rust": "jrt::list::index_of",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/List.isEmpty()Z": {
+   "rust": "jrt::collection::is_empty",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/List.iterator()Ljava/util/Iterator;": {
+   "rust": "jrt::collection::iterator",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/List.lastIndexOf(Ljava/lang/Object;)I": {
+   "rust": "jrt::list::last_index_of",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/List.of()Ljava/util/List;": {
+   "rust": "jrt::list::list_of0",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/util/List.of(Ljava/lang/Object;)Ljava/util/List;": {
+   "rust": "jrt::list::list_of1",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/util/List.of(Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/List;": {
+   "rust": "jrt::list::list_of2",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/util/List.of(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/List;": {
+   "rust": "jrt::list::list_of3",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/util/List.of(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/List;": {
+   "rust": "jrt::list::list_of4",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/util/List.of([Ljava/lang/Object;)Ljava/util/List;": {
+   "rust": "jrt::list::list_of_array",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/util/List.remove(I)Ljava/lang/Object;": {
+   "rust": "jrt::list::remove_at",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/List.remove(Ljava/lang/Object;)Z": {
+   "rust": "jrt::collection::remove",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/List.removeAll(Ljava/util/Collection;)Z": {
+   "rust": "jrt::collection::remove_all",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/List.removeIf(Ljava/util/function/Predicate;)Z": {
+   "rust": "jrt::collection::remove_if",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/List.replaceAll(Ljava/util/function/UnaryOperator;)V": {
+   "rust": "jrt::list::replace_all",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/List.retainAll(Ljava/util/Collection;)Z": {
+   "rust": "jrt::collection::retain_all",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/List.set(ILjava/lang/Object;)Ljava/lang/Object;": {
+   "rust": "jrt::list::set",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/List.size()I": {
+   "rust": "jrt::collection::size",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/List.sort(Ljava/util/Comparator;)V": {
+   "rust": "jrt::list::sort",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/List.stream()Ljava/util/stream/Stream;": {
+   "rust": "jrt::collection::stream",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/List.subList(II)Ljava/util/List;": {
+   "rust": "jrt::list::sub_list",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/List.toArray()[Ljava/lang/Object;": {
+   "rust": "jrt::collection::to_array",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/Map$Entry.getKey()Ljava/lang/Object;": {
+   "rust": "jrt::map::entry_get_key",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/Map$Entry.getValue()Ljava/lang/Object;": {
+   "rust": "jrt::map::entry_get_value",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/Map$Entry.setValue(Ljava/lang/Object;)Ljava/lang/Object;": {
+   "rust": "jrt::map::entry_set_value",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/Map.clear()V": {
+   "rust": "jrt::map::clear",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/Map.computeIfAbsent(Ljava/lang/Object;Ljava/util/function/Function;)Ljava/lang/Object;": {
+   "rust": "jrt::map::compute_if_absent",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/Map.containsKey(Ljava/lang/Object;)Z": {
+   "rust": "jrt::map::contains_key",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/Map.containsValue(Ljava/lang/Object;)Z": {
+   "rust": "jrt::map::contains_value",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/Map.entry(Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/Map$Entry;": {
+   "rust": "jrt::map::map_entry",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/util/Map.entrySet()Ljava/util/Set;": {
+   "rust": "jrt::map::entry_set",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/Map.forEach(Ljava/util/function/BiConsumer;)V": {
+   "rust": "jrt::map::for_each",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/Map.get(Ljava/lang/Object;)Ljava/lang/Object;": {
+   "rust": "jrt::map::get",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/Map.getOrDefault(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;": {
+   "rust": "jrt::map::get_or_default",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/Map.isEmpty()Z": {
+   "rust": "jrt::map::is_empty",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/Map.keySet()Ljava/util/Set;": {
+   "rust": "jrt::map::key_set",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/Map.merge(Ljava/lang/Object;Ljava/lang/Object;Ljava/util/function/BiFunction;)Ljava/lang/Object;": {
+   "rust": "jrt::map::merge",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/Map.of()Ljava/util/Map;": {
+   "rust": "jrt::map::map_of0",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/util/Map.of(Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/Map;": {
+   "rust": "jrt::map::map_of1",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/util/Map.of(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/Map;": {
+   "rust": "jrt::map::map_of2",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/util/Map.of(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/Map;": {
+   "rust": "jrt::map::map_of3",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/util/Map.put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;": {
+   "rust": "jrt::map::put",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/Map.putAll(Ljava/util/Map;)V": {
+   "rust": "jrt::map::put_all",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/Map.putIfAbsent(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;": {
+   "rust": "jrt::map::put_if_absent",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/Map.remove(Ljava/lang/Object;)Ljava/lang/Object;": {
+   "rust": "jrt::map::remove",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/Map.size()I": {
+   "rust": "jrt::map::size",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/Map.values()Ljava/util/Collection;": {
+   "rust": "jrt::map::values",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/NoSuchElementException.<init>()V": {
+   "rust": "jrt::exceptions::new_no_such_element_exception",
+   "kind": "ctor",
+   "receiver": false
+  },
+  "java/util/NoSuchElementException.<init>(Ljava/lang/String;)V": {
+   "rust": "jrt::exceptions::new_no_such_element_exception_msg",
+   "kind": "ctor",
+   "receiver": false
+  },
+  "java/util/NoSuchElementException.<init>(Ljava/lang/String;Ljava/lang/Throwable;)V": {
+   "rust": "jrt::exceptions::new_no_such_element_exception_cause",
+   "kind": "ctor",
+   "receiver": false
+  },
+  "java/util/Objects.equals(Ljava/lang/Object;Ljava/lang/Object;)Z": {
+   "rust": "jrt::objects::objects_equals",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/util/Objects.hash([Ljava/lang/Object;)I": {
+   "rust": "jrt::objects::objects_hash",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/util/Objects.hashCode(Ljava/lang/Object;)I": {
+   "rust": "jrt::objects::objects_hash_code",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/util/Objects.isNull(Ljava/lang/Object;)Z": {
+   "rust": "jrt::objects::is_null",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/util/Objects.nonNull(Ljava/lang/Object;)Z": {
+   "rust": "jrt::objects::non_null",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/util/Objects.requireNonNull(Ljava/lang/Object;)Ljava/lang/Object;": {
+   "rust": "jrt::objects::require_non_null",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/util/Objects.requireNonNull(Ljava/lang/Object;Ljava/lang/String;)Ljava/lang/Object;": {
+   "rust": "jrt::objects::require_non_null_msg",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/util/Objects.requireNonNullElse(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;": {
+   "rust": "jrt::objects::require_non_null_else",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/util/Objects.toString(Ljava/lang/Object;)Ljava/lang/String;": {
+   "rust": "jrt::objects::objects_to_string",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/util/Optional.empty()Ljava/util/Optional;": {
+   "rust": "jrt::optional::empty",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/util/Optional.filter(Ljava/util/function/Predicate;)Ljava/util/Optional;": {
+   "rust": "jrt::optional::filter",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/Optional.get()Ljava/lang/Object;": {
+   "rust": "jrt::optional::get",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/Optional.ifPresent(Ljava/util/function/Consumer;)V": {
+   "rust": "jrt::optional::if_present",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/Optional.isEmpty()Z": {
+   "rust": "jrt::optional::is_empty",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/Optional.isPresent()Z": {
+   "rust": "jrt::optional::is_present",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/Optional.map(Ljava/util/function/Function;)Ljava/util/Optional;": {
+   "rust": "jrt::optional::map",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/Optional.of(Ljava/lang/Object;)Ljava/util/Optional;": {
+   "rust": "jrt::optional::of",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/util/Optional.ofNullable(Ljava/lang/Object;)Ljava/util/Optional;": {
+   "rust": "jrt::optional::of_nullable",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/util/Optional.orElse(Ljava/lang/Object;)Ljava/lang/Object;": {
+   "rust": "jrt::optional::or_else",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/Optional.orElseGet(Ljava/util/function/Supplier;)Ljava/lang/Object;": {
+   "rust": "jrt::optional::or_else_get",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/Optional.orElseThrow()Ljava/lang/Object;": {
+   "rust": "jrt::optional::get",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/Optional.orElseThrow(Ljava/util/function/Supplier;)Ljava/lang/Object;": {
+   "rust": "jrt::optional::or_else_throw",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/Set.add(Ljava/lang/Object;)Z": {
+   "rust": "jrt::collection::add",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/Set.addAll(Ljava/util/Collection;)Z": {
+   "rust": "jrt::collection::add_all",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/Set.clear()V": {
+   "rust": "jrt::collection::clear",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/Set.contains(Ljava/lang/Object;)Z": {
+   "rust": "jrt::collection::contains",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/Set.containsAll(Ljava/util/Collection;)Z": {
+   "rust": "jrt::collection::contains_all",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/Set.copyOf(Ljava/util/Collection;)Ljava/util/Set;": {
+   "rust": "jrt::map::set_copy_of",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/util/Set.forEach(Ljava/util/function/Consumer;)V": {
+   "rust": "jrt::collection::for_each",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/Set.isEmpty()Z": {
+   "rust": "jrt::collection::is_empty",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/Set.iterator()Ljava/util/Iterator;": {
+   "rust": "jrt::collection::iterator",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/Set.of()Ljava/util/Set;": {
+   "rust": "jrt::map::set_of0",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/util/Set.of(Ljava/lang/Object;)Ljava/util/Set;": {
+   "rust": "jrt::map::set_of1",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/util/Set.of(Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/Set;": {
+   "rust": "jrt::map::set_of2",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/util/Set.of(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/Set;": {
+   "rust": "jrt::map::set_of3",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/util/Set.of([Ljava/lang/Object;)Ljava/util/Set;": {
+   "rust": "jrt::map::set_of_array",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/util/Set.remove(Ljava/lang/Object;)Z": {
+   "rust": "jrt::collection::remove",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/Set.removeAll(Ljava/util/Collection;)Z": {
+   "rust": "jrt::collection::remove_all",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/Set.removeIf(Ljava/util/function/Predicate;)Z": {
+   "rust": "jrt::collection::remove_if",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/Set.retainAll(Ljava/util/Collection;)Z": {
+   "rust": "jrt::collection::retain_all",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/Set.size()I": {
+   "rust": "jrt::collection::size",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/Set.stream()Ljava/util/stream/Stream;": {
+   "rust": "jrt::collection::stream",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/Set.toArray()[Ljava/lang/Object;": {
+   "rust": "jrt::collection::to_array",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/function/BiConsumer.accept(Ljava/lang/Object;Ljava/lang/Object;)V": {
+   "rust": "jrt::func::bi_consumer_accept",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/function/BiFunction.apply(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;": {
+   "rust": "jrt::func::bi_function_apply",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/function/BiPredicate.test(Ljava/lang/Object;Ljava/lang/Object;)Z": {
+   "rust": "jrt::func::bi_predicate_test",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/function/Consumer.accept(Ljava/lang/Object;)V": {
+   "rust": "jrt::func::consumer_accept",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/function/Function.apply(Ljava/lang/Object;)Ljava/lang/Object;": {
+   "rust": "jrt::func::function_apply",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/function/IntConsumer.accept(I)V": {
+   "rust": "jrt::func::int_consumer_accept",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/function/IntFunction.apply(I)Ljava/lang/Object;": {
+   "rust": "jrt::func::int_function_apply",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/function/IntPredicate.test(I)Z": {
+   "rust": "jrt::func::int_predicate_test",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/function/IntUnaryOperator.applyAsInt(I)I": {
+   "rust": "jrt::func::int_unary_apply",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/function/Predicate.test(Ljava/lang/Object;)Z": {
+   "rust": "jrt::func::predicate_test",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/function/Supplier.get()Ljava/lang/Object;": {
+   "rust": "jrt::func::supplier_get",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/function/ToIntFunction.applyAsInt(Ljava/lang/Object;)I": {
+   "rust": "jrt::func::to_int_function_apply",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/stream/Collectors.counting()Ljava/util/stream/Collector;": {
+   "rust": "jrt::stream::collectors_counting",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/util/stream/Collectors.groupingBy(Ljava/util/function/Function;)Ljava/util/stream/Collector;": {
+   "rust": "jrt::stream::collectors_grouping_by",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/util/stream/Collectors.joining()Ljava/util/stream/Collector;": {
+   "rust": "jrt::stream::collectors_joining",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/util/stream/Collectors.joining(Ljava/lang/CharSequence;)Ljava/util/stream/Collector;": {
+   "rust": "jrt::stream::collectors_joining_sep",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/util/stream/Collectors.joining(Ljava/lang/CharSequence;Ljava/lang/CharSequence;Ljava/lang/CharSequence;)Ljava/util/stream/Collector;": {
+   "rust": "jrt::stream::collectors_joining_full",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/util/stream/Collectors.toList()Ljava/util/stream/Collector;": {
+   "rust": "jrt::stream::collectors_to_list",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/util/stream/Collectors.toMap(Ljava/util/function/Function;Ljava/util/function/Function;)Ljava/util/stream/Collector;": {
+   "rust": "jrt::stream::collectors_to_map",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/util/stream/Collectors.toSet()Ljava/util/stream/Collector;": {
+   "rust": "jrt::stream::collectors_to_set",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/util/stream/IntStream.boxed()Ljava/util/stream/Stream;": {
+   "rust": "jrt::stream::int_boxed",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/stream/IntStream.count()J": {
+   "rust": "jrt::stream::count",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/stream/IntStream.filter(Ljava/util/function/IntPredicate;)Ljava/util/stream/IntStream;": {
+   "rust": "jrt::stream::int_filter",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/stream/IntStream.forEach(Ljava/util/function/IntConsumer;)V": {
+   "rust": "jrt::stream::int_for_each",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/stream/IntStream.map(Ljava/util/function/IntUnaryOperator;)Ljava/util/stream/IntStream;": {
+   "rust": "jrt::stream::int_map",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/stream/IntStream.of([I)Ljava/util/stream/IntStream;": {
+   "rust": "jrt::stream::int_stream_of",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/util/stream/IntStream.range(II)Ljava/util/stream/IntStream;": {
+   "rust": "jrt::stream::int_range",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/util/stream/IntStream.rangeClosed(II)Ljava/util/stream/IntStream;": {
+   "rust": "jrt::stream::int_range_closed",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/util/stream/IntStream.sum()I": {
+   "rust": "jrt::stream::int_sum",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/stream/IntStream.toArray()[I": {
+   "rust": "jrt::stream::int_to_array",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/stream/Stream.allMatch(Ljava/util/function/Predicate;)Z": {
+   "rust": "jrt::stream::all_match",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/stream/Stream.anyMatch(Ljava/util/function/Predicate;)Z": {
+   "rust": "jrt::stream::any_match",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/stream/Stream.collect(Ljava/util/stream/Collector;)Ljava/lang/Object;": {
+   "rust": "jrt::stream::collect",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/stream/Stream.count()J": {
+   "rust": "jrt::stream::count",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/stream/Stream.distinct()Ljava/util/stream/Stream;": {
+   "rust": "jrt::stream::distinct",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/stream/Stream.empty()Ljava/util/stream/Stream;": {
+   "rust": "jrt::stream::empty",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/util/stream/Stream.filter(Ljava/util/function/Predicate;)Ljava/util/stream/Stream;": {
+   "rust": "jrt::stream::filter",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/stream/Stream.findAny()Ljava/util/Optional;": {
+   "rust": "jrt::stream::find_first",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/stream/Stream.findFirst()Ljava/util/Optional;": {
+   "rust": "jrt::stream::find_first",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/stream/Stream.flatMap(Ljava/util/function/Function;)Ljava/util/stream/Stream;": {
+   "rust": "jrt::stream::flat_map",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/stream/Stream.forEach(Ljava/util/function/Consumer;)V": {
+   "rust": "jrt::stream::for_each",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/stream/Stream.forEachOrdered(Ljava/util/function/Consumer;)V": {
+   "rust": "jrt::stream::for_each",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/stream/Stream.limit(J)Ljava/util/stream/Stream;": {
+   "rust": "jrt::stream::limit",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/stream/Stream.map(Ljava/util/function/Function;)Ljava/util/stream/Stream;": {
+   "rust": "jrt::stream::map",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/stream/Stream.mapToInt(Ljava/util/function/ToIntFunction;)Ljava/util/stream/IntStream;": {
+   "rust": "jrt::stream::map_to_int",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/stream/Stream.noneMatch(Ljava/util/function/Predicate;)Z": {
+   "rust": "jrt::stream::none_match",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/stream/Stream.of([Ljava/lang/Object;)Ljava/util/stream/Stream;": {
+   "rust": "jrt::stream::stream_of",
+   "kind": "static",
+   "receiver": false
+  },
+  "java/util/stream/Stream.peek(Ljava/util/function/Consumer;)Ljava/util/stream/Stream;": {
+   "rust": "jrt::stream::peek",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/stream/Stream.reduce(Ljava/lang/Object;Ljava/util/function/BinaryOperator;)Ljava/lang/Object;": {
+   "rust": "jrt::stream::reduce",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/stream/Stream.skip(J)Ljava/util/stream/Stream;": {
+   "rust": "jrt::stream::skip",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/stream/Stream.sorted()Ljava/util/stream/Stream;": {
+   "rust": "jrt::stream::sorted",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/stream/Stream.sorted(Ljava/util/Comparator;)Ljava/util/stream/Stream;": {
+   "rust": "jrt::stream::sorted_cmp",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/stream/Stream.toArray()[Ljava/lang/Object;": {
+   "rust": "jrt::stream::to_array",
+   "kind": "virtual",
+   "receiver": true
+  },
+  "java/util/stream/Stream.toList()Ljava/util/List;": {
+   "rust": "jrt::stream::to_list",
+   "kind": "virtual",
+   "receiver": true
+  }
+ }
+}

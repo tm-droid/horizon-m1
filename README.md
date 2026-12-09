@@ -286,7 +286,7 @@ What the packs do:
 - **Mobs and animation:** Fresh Animations with all extensions, Just Expressions, player animations, Minecarts with Wheels, Fresh Skeleton Physics.
 - **3D blocks and plants:** connected bricks and rocks, colorful leaves and grass, flowers, crops, fungi, vines, carpets, bookshelves, doors, ladders, rails, torches, beds, lanterns.
 - **Items:** Fresh food, buckets, ores, music discs, animated items, armor and trims, totems, glowing ores, a lower shield and fire overlay.
-- **Sky, sound and UI:** Dramatic Skys (slimmed for 8 GB), gentler weather sounds, villager voices, colored subtitles, item icons, darker containers, an improved font.
+- **Sky, sound and UI:** Cubic Sun & Moon (download it yourself: All Rights Reserved), gentler weather sounds, villager voices, colored subtitles, item icons, darker containers, an improved font.
 - **Horizon compatibility packs** (`Horizon-*-Compatibility`, `Tanush Fixes`, `Horizon-Texture-Fixes`): fixes made for Horizon so the packs above render correctly (mob parts, dyed sheep, swords, buckets). The source of `Horizon-Texture-Fixes` is in `dist/fixpack`.
 
 To switch the look in the game, go to **Options > Resource Packs** and **Options > Video Settings > Shader Packs**. The installer never overwrites pack files you already have, and packs you had enabled stay enabled. Pack authors and descriptions: `LICENSES/PACKS.md` in the zip.
@@ -384,6 +384,7 @@ Tuning and mod work for Horizon (native Rust/Metal Minecraft 26.3 client) on a M
 
 - `outputs/horizon-native/<fix>/` patches against Horizon commit `fdc87ae`, each with `NOTES.md`. Build stacks: `outputs/horizon-native/daily*-stack.txt` (current: `daily7-stack.txt`).
 - `outputs/horizon-runtime/build-fast-fdc87ae.py` builds a client from a stack plus the mods in `mods.lock.tsv` (repo + pinned commit per mod).
+- In progress: M1 on nightly `f1bb66f` with Java client mods converted by `tools/jport` and linked into the game (no JVM). Plan and status: `docs/merge-m1.md`; build: `outputs/horizon-runtime/build-m1-f1bb66f.py` with `m1-f1bb66f-stack.txt` and `m1-mods-f1bb66f.tsv`.
 - `outputs/bench-2026-11-10/` bench harness (`bench.py`), gallery test (`gallery.py`), run results (`runs/*.json`).
 - `tools/`, `tests/`: converter and test tools. `docs/`: research and reports.
 - `config/`: snapshot of the live game and launcher settings. `tools/config-sync.sh snapshot` copies live settings in (then commit); `tools/config-sync.sh restore` puts them back (game and launcher closed). Account files are not tracked.

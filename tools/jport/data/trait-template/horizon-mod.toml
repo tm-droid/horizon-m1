@@ -1,0 +1,13 @@
+id = "{{mod_id}}"
+name = "{{name}}"
+version = "0.1.0"
+description = ""
+authors = []
+api = "0.2"
+side = "{{side}}"
+capabilities = ["registries"]
+
+[native]
+game = "26.3"
+horizon = "{{horizon_commit}}"
+mixins = "{{mixins_commit}}"

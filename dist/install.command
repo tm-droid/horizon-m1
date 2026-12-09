@@ -206,7 +206,7 @@ make_app() {
 
 # 6. The full look: resource packs + shader. Never overwrites pack files; keeps the player's own packs enabled.
 print ""
-print -P "%BInstall the full look (63 resource packs + MakeUp shader)?%b"
+print -P "%BInstall the full look (the resource packs + MakeUp shader)?%b"
 print "  1) Full look   all packs + shader (recommended, about 58 fps on an M1 Air)"
 print "  2) Plain       no packs, no shader (fastest)"
 REPLY="${HM1_LOOK:-}"
