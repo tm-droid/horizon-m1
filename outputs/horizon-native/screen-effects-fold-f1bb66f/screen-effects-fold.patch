@@ -1,0 +1,259 @@
+diff --git a/crates/horizon-client-render/src/gfx.rs b/crates/horizon-client-render/src/gfx.rs
+index 8362df2..f139fc7 100644
+--- a/crates/horizon-client-render/src/gfx.rs
++++ b/crates/horizon-client-render/src/gfx.rs
+@@ -12449,7 +12449,64 @@ impl Renderer {
+         {
+             hdr.tonemap(encoder, timing.as_mut());
+         }
+-        if !frame.screen.is_empty() {
++        // What the HUD and menus draw on: the layered frame's HUD target, else the frame.
++        let hud = self
++            .hdr
++            .as_ref()
++            .and_then(|h| h.hud())
++            .map(|t| t.create_view(&Default::default()));
++        let hud_target = hud.as_ref().unwrap_or(view_target);
++        let coverage = self.hdr.as_ref().and_then(|h| h.coverage_view());
++        let wants_blur = frame
++            .menu_blur
++            .filter(|_| self.config.usage.contains(wgpu::TextureUsages::COPY_SRC));
++        // Without the room for its targets (#13624) the menu draws over the frame unblurred;
++        // the next screen that blurs tries again.
++        let mut menu_blur = wants_blur;
++        if menu_blur.is_some() {
++            let format = self.output.frame.overlay_format;
++            let device = &self.device;
++            let software = is_software(self.info.device_type);
++            let size = [self.config.width, self.config.height];
++            let blur = self
++                .menu_blur
++                .get_or_insert_with(|| crate::menu_blur::MenuBlur::new(device, format, software));
++            if !blur.ready(device, size) {
++                menu_blur = None;
++            }
++        }
++        let blur_at = menu_blur.map_or(0, |_| frame.hud.blur_at);
++        let hud_size = [self.config.width, self.config.height];
++        // The screen effects draw first in the HUD's first pass instead of a pass of their own
++        // when that pass loads the same target (the frame: no layered HUD target, so no HUD
++        // backdrop, and no coverage attachment their pipelines lack), has no depth buffer (they
++        // have none) and nothing draws between them (no 3d crosshair; with a menu blur, HUD
++        // before the blur). The same pixels, without a full-screen load and store of their own.
++        // `HORIZON_SCREEN_FOLD=0` keeps their own pass.
++        let fold_range = match menu_blur {
++            Some(_) => 0..blur_at,
++            None => blur_at..frame.hud.vertices.len() as u32,
++        };
++        let fold_screen = !frame.screen.is_empty()
++            && screen_fold_enabled()
++            && overlay.crosshair == 0
++            && hud.is_none()
++            && coverage.is_none()
++            && HudRenderer::first_pass_has_no_depth(frame.hud, hud_size, fold_range);
++        let draw_screen = |pass: &mut wgpu::RenderPass<'_>| {
++            pass.set_bind_group(0, &self.entity_group, &[]);
++            pass.set_index_buffer(self.indices.slice(..), wgpu::IndexFormat::Uint32);
++            pass.set_vertex_buffer(0, self.screen_buffer.slice(..));
++            for (i, quad) in frame.screen.iter().enumerate() {
++                let blend = match quad.blend {
++                    crate::screen_effects::Blend::Alpha => 0,
++                    crate::screen_effects::Blend::Vignette => 4,
++                };
++                pass.set_pipeline(&self.screen_pipelines[blend + (quad.sampling & 3) as usize]);
++                pass.draw_indexed(0..6, (i * 4) as i32, 0..1);
++            }
++        };
++        if !frame.screen.is_empty() && !fold_screen {
+             let attachments = [Some(wgpu::RenderPassColorAttachment {
+                 view: view_target,
+                 resolve_target: None,
+@@ -12465,29 +12522,13 @@ impl Renderer {
+                 color_attachments: &attachments,
+                 ..Default::default()
+             });
+-            pass.set_bind_group(0, &self.entity_group, &[]);
+-            pass.set_index_buffer(self.indices.slice(..), wgpu::IndexFormat::Uint32);
+-            pass.set_vertex_buffer(0, self.screen_buffer.slice(..));
+-            for (i, quad) in frame.screen.iter().enumerate() {
+-                let blend = match quad.blend {
+-                    crate::screen_effects::Blend::Alpha => 0,
+-                    crate::screen_effects::Blend::Vignette => 4,
+-                };
+-                pass.set_pipeline(&self.screen_pipelines[blend + (quad.sampling & 3) as usize]);
+-                pass.draw_indexed(0..6, (i * 4) as i32, 0..1);
+-            }
++            draw_screen(&mut pass);
+         }
++        let screen_first: Option<&dyn Fn(&mut wgpu::RenderPass<'_>)> =
++            fold_screen.then_some(&draw_screen);
+         if let Some(hdr) = &self.hdr {
+             hdr.hud_backdrop(encoder, timing.as_mut());
+         }
+-        // What the HUD and menus draw on: the layered frame's HUD target, else the frame.
+-        let hud = self
+-            .hdr
+-            .as_ref()
+-            .and_then(|h| h.hud())
+-            .map(|t| t.create_view(&Default::default()));
+-        let hud_target = hud.as_ref().unwrap_or(view_target);
+-        let coverage = self.hdr.as_ref().and_then(|h| h.coverage_view());
+         if let Some(view) = &coverage {
+             hud_coverage::clear(encoder, view);
+         }
+@@ -12532,34 +12573,16 @@ impl Renderer {
+             let first = overlay.first_crosshair;
+             pass.draw(0..4, first..first + overlay.crosshair);
+         }
+-        let wants_blur = frame
+-            .menu_blur
+-            .filter(|_| self.config.usage.contains(wgpu::TextureUsages::COPY_SRC));
+-        // Without the room for its targets (#13624) the menu draws over the frame unblurred;
+-        // the next screen that blurs tries again.
+-        let mut menu_blur = wants_blur;
+-        if menu_blur.is_some() {
+-            let format = self.output.frame.overlay_format;
+-            let device = &self.device;
+-            let software = is_software(self.info.device_type);
+-            let size = [self.config.width, self.config.height];
+-            let blur = self
+-                .menu_blur
+-                .get_or_insert_with(|| crate::menu_blur::MenuBlur::new(device, format, software));
+-            if !blur.ready(device, size) {
+-                menu_blur = None;
+-            }
+-        }
+-        let blur_at = menu_blur.map_or(0, |_| frame.hud.blur_at);
+         self.hud.draw_range(
+             encoder,
+             hud_target,
+             coverage.as_ref(),
+             self.depth.as_ref().expect(WINDOW_DEPTH),
+             frame.hud,
+-            [self.config.width, self.config.height],
++            hud_size,
+             0..blur_at,
+             timing.as_mut(),
++            screen_first.filter(|_| menu_blur.is_some()),
+         );
+         if let Some(radius) = menu_blur {
+             let format = self.output.frame.overlay_format;
+@@ -12611,9 +12634,10 @@ impl Renderer {
+             coverage.as_ref(),
+             self.depth.as_ref().expect(WINDOW_DEPTH),
+             frame.hud,
+-            [self.config.width, self.config.height],
++            hud_size,
+             blur_at..frame.hud.vertices.len() as u32,
+             timing.as_mut(),
++            screen_first.filter(|_| menu_blur.is_none()),
+         );
+         if overlay.real {
+             self.own_timing = timing;
+@@ -12621,6 +12645,11 @@ impl Renderer {
+         readback
+     }
+ }
++/// Whether the screen effects may draw in the HUD's first pass (`HORIZON_SCREEN_FOLD=0`: never).
++fn screen_fold_enabled() -> bool {
++    static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
++    *ON.get_or_init(|| std::env::var("HORIZON_SCREEN_FOLD").as_deref() != Ok("0"))
++}
+ /// Window frames are drawn only once their depth is made (`remake_depth`).
+ const WINDOW_DEPTH: &str = "the window's depth is made before its frames";
+ /// Window frames given up in a row for want of video memory before the game ends (#13624):
+diff --git a/crates/horizon-client-render/src/hud.rs b/crates/horizon-client-render/src/hud.rs
+index 243cc69..141ea04 100644
+--- a/crates/horizon-client-render/src/hud.rs
++++ b/crates/horizon-client-render/src/hud.rs
+@@ -3145,8 +3145,23 @@ impl HudRenderer {
+             size,
+             0..batch.vertices.len() as u32,
+             None,
++            None,
+         );
+     }
++    /// Whether `draw_range` of `vertices` draws anything and opens its first pass without a
++    /// depth buffer, so that `first` can draw there with pipelines that have none.
++    pub fn first_pass_has_no_depth(
++        batch: &HudBatch,
++        size: [u32; 2],
++        vertices: std::ops::Range<u32>,
++    ) -> bool {
++        !vertices.is_empty()
++            && !size.contains(&0)
++            && batch
++                .runs_in(vertices)
++                .first()
++                .is_some_and(|(_, blend)| depth_batches::depth_clip(blend).is_none())
++    }
+     /// Draw part of the prepared batch, preserving its blend/depth runs.
+     #[allow(clippy::too_many_arguments)]
+     pub fn draw_range(
+@@ -3159,6 +3174,8 @@ impl HudRenderer {
+         size: [u32; 2],
+         vertices: std::ops::Range<u32>,
+         mut timing: Option<&mut crate::gfx::pack_timing::PassTiming>,
++        // Drawn first in the first pass, which `first_pass_has_no_depth` must have approved.
++        first: Option<&dyn Fn(&mut wgpu::RenderPass<'_>)>,
+     ) {
+         if vertices.is_empty() || size.contains(&0) {
+             return;
+@@ -3201,6 +3218,13 @@ impl HudRenderer {
+                 }),
+                 ..Default::default()
+             });
++            if let Some(first) = first
++                && at == 0
++                && clip.is_none()
++                && coverage.is_none()
++            {
++                first(&mut pass);
++            }
+             pass.set_bind_group(0, &self.group, &[]);
+             pass.set_vertex_buffer(0, self.buffer.slice(..));
+             for (range, blend) in &runs[at..end] {
+@@ -3262,6 +3286,31 @@ mod coverage_tests;
+ mod tests {
+     use super::*;
+ 
++    #[test]
++    fn screen_effects_fold_only_into_a_first_pass_without_depth() {
++        let mut batch = HudBatch::scratch([960, 720]);
++        batch.vertices = vec![bytemuck::Zeroable::zeroed(); 12];
++        let size = [960, 720];
++        // Plain blends first: no depth buffer.
++        assert!(HudRenderer::first_pass_has_no_depth(&batch, size, 0..12));
++        // Nothing to draw, or nowhere to draw it: no pass to fold into.
++        assert!(!HudRenderer::first_pass_has_no_depth(&batch, size, 0..0));
++        assert!(!HudRenderer::first_pass_has_no_depth(
++            &batch,
++            [0, 720],
++            0..12
++        ));
++        // An item model first opens its pass with a depth buffer.
++        batch.blends = vec![(0..6, Blend::Depth([0, 0, 16, 16]))];
++        assert!(!HudRenderer::first_pass_has_no_depth(&batch, size, 0..12));
++        batch.blends = vec![(0..6, Blend::DepthGlint([0, 0, 16, 16]))];
++        assert!(!HudRenderer::first_pass_has_no_depth(&batch, size, 0..12));
++        // ...unless the range starts after it.
++        assert!(HudRenderer::first_pass_has_no_depth(&batch, size, 6..12));
++        batch.blends = vec![(4..6, Blend::Depth([0, 0, 16, 16]))];
++        assert!(HudRenderer::first_pass_has_no_depth(&batch, size, 0..12));
++    }
++
+     #[test]
+     fn scratch_batch_ignores_view_settings() {
+         let batch = HudBatch::scratch([960, 720]);
+diff --git a/crates/horizon-client-render/src/hud/coverage_tests.rs b/crates/horizon-client-render/src/hud/coverage_tests.rs
+index 5126a47..b7ba4d6 100644
+--- a/crates/horizon-client-render/src/hud/coverage_tests.rs
++++ b/crates/horizon-client-render/src/hud/coverage_tests.rs
+@@ -181,6 +181,7 @@ impl Gpu {
+             [4, 2],
+             0..batch.vertices.len() as u32,
+             None,
++            None,
+         );
+         let buffers = [&frame, &mask].map(|t| {
+             let buffer = self.device.create_buffer(&wgpu::BufferDescriptor {

@@ -1,0 +1,5 @@
+fullbrightKey:key.keyboard.j
+hudEditorKey:key.keyboard.right.shift
+sortKey:key.keyboard.r
+mouseTweaks:true
+chatAnimation:true

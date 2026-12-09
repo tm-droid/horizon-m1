@@ -176,8 +176,8 @@ if [[ ! -e "$GDIR/horizon-graphics.txt" ]]; then
   add_file "$HERE/extras/horizon-graphics.txt" horizon-graphics.txt
   say "Added M1 graphics settings"
 fi
-for f in options.txt horizon-mods.txt; do
-  add_file "$HERE/extras/settings/$f" "$f"
+for f in options.txt horizon-mods.txt horizon-extras.txt; do
+  if [[ -e "$HERE/extras/settings/$f" ]]; then add_file "$HERE/extras/settings/$f" "$f"; fi
 done
 (cd "$HERE/extras/settings/config" && find . -type f ! -name .DS_Store) | while IFS= read -r f; do
   add_file "$HERE/extras/settings/config/${f#./}" "config/${f#./}" || true

@@ -19,3 +19,10 @@ test-fixes
 gamedir-cache
 particle-cull
 hud-depth-batch
+pass-merge
+screen-effects-fold
+fix-pack-swirl
+fix-slime-translucent
+leaf-cull-pack-aware
+anim-frame-compact
+keybind-qol

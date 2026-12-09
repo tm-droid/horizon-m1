@@ -8,11 +8,11 @@ appleskin	native		was soufied/AppleSkin-Horizon (mixins); registry appleskin_hzn
 zoom	port		was horizon-mods zoom (mixins); registry zoom is wasm only; port natively or convert a Java zoom mod with jport
 minimap_worldmap_waypoints_reworked	native		registry 0.7.9 (Gurov08ruS, pin 0a875da) to rebuild against f1bb66f; replaces both minimap rows
 fps_overlay	builtin		f1bb66f has the overlay:fps setting (extras.rs); cheaper than the 2.9 MB wasm mod
-fullbright_horizon	builtin		f1bb66f has fullbright itself (options.rs); M1 keeps the fullbright-shaderpack and fullbright-inputs patches
+fullbright_horizon	builtin		f1bb66f has fullbright itself (options.rs); M1 keeps the fullbright-shaderpack and fullbright-inputs patches. Its J toggle key comes back as key.fullbright (keybind-qol patch)
 armor_status	native		registry ukus_armor_hud to rebuild against f1bb66f
 status_effect_hud	native		registry statuseffectbars to rebuild against f1bb66f
-toggle_sprint	builtin		f1bb66f has toggle sprint (control.rs, play_input.rs)
-light_overlay	port		no registry equivalent (F7 light-level overlay); needs a native port
+toggle_sprint	builtin		f1bb66f has toggle sprint (control.rs, play_input.rs); its separate toggle-sneak key (Right Shift) is dropped, Right Shift opens the HUD editor
+light_overlay	port		no registry equivalent (F7 light-level overlay); needs a native port. When ported, default key U (F7 is a media key on a Mac)
 chatheads	port		no registry equivalent; needs a native port
 held_item_info	port		no registry equivalent; needs a native port
 jade	port		registry jade_horizon 0.1.1 is wasm; port natively to keep it out of the sandbox
@@ -22,8 +22,8 @@ dynamiclights	builtin		f1bb66f has dynamic lights itself
 cem_alias	port		M1's own CEM alias bundle; becomes a source patch on f1bb66f
 # Added 2026-12-09 (picks from the mod research). Rows with no package dir wait for their port.
 sunset	native		Sunset 0.3.1 (WitherBlitz, MIT): chunk-worker governor for smoother 1% lows. Built for the old pre-SDK API (pin f40d4df); needs porting to the f1bb66f mod API. Overlaps M1's jobpool-qos patch and Dynamic FPS: keep one background cap. Source repo not found from the cloud yet
-sky_lyrics	native		Sky Lyrics (Nirokx/horizon-sky-lyrics, MIT): synced lyrics in the sky plus a HUD line. Pinned to fdc87ae (old API); the Mac port (Spotify and Music via AppleScript, LRCLIB cache) is being built; links in here when it lands
+sky_lyrics	native		Sky Lyrics (Nirokx/horizon-sky-lyrics, MIT): synced lyrics in the sky plus a HUD line. Pinned to fdc87ae (old API); the Mac port (Spotify and Music via AppleScript, LRCLIB cache) is being built; links in here when it lands. Default toggle key K (J is fullbright).
 better_ping_display	jport		Better Ping Display (MIT): ping as numbers in the tab list. jport conversion in progress. Upstream main adds tab_list_latency hooks; on f1bb66f it may need a small compat shim
 better_mount_hud	jport		Better Mount HUD (GPL-3.0): hearts and hunger while riding. jport conversion in progress; GPL: ship its source with any shared build
-mouse_tweaks	jport		Mouse Tweaks (BSD-3-Clause): drag to spread or collect items. jport conversion in progress (container mouse hooks)
-chat_animation	jport		Chat Animation (MIT): chat messages slide in. jport conversion in progress
+mouse_tweaks	builtin		f1bb66f has Mouse Tweaks itself (extras mouseTweaks: right-drag spread, wheel moves items); M1 turns it on in horizon-extras.txt. No jport copy (native is faster)
+chat_animation	builtin		f1bb66f has the chat slide-in itself (extras chatAnimation); M1 turns it on in horizon-extras.txt. No jport copy

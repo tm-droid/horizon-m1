@@ -1,0 +1,108 @@
+diff --git a/crates/horizon-client-render/src/gfx/pack_entities.rs b/crates/horizon-client-render/src/gfx/pack_entities.rs
+index 077e4f2..76f55d8 100644
+--- a/crates/horizon-client-render/src/gfx/pack_entities.rs
++++ b/crates/horizon-client-render/src/gfx/pack_entities.rs
+@@ -471,7 +471,7 @@ impl PackEntities {
+         let first = spans.first().map_or(entities.len(), |s| s.start as usize);
+         extend_without_portals(rest, &entities[..first.min(entities.len())]);
+         let (mut other, mut portal_faces, mut beam_faces) = (Vec::new(), Vec::new(), Vec::new());
+-        let mut water_patches = Vec::new();
++        let (mut water_patches, mut swirl_faces) = (Vec::new(), Vec::new());
+         let mut without_fluids = Vec::new();
+         for (span, range, material) in material_runs(entities, spans, drawn) {
+             let run_start = range.start as u32;
+@@ -509,12 +509,17 @@ impl PackEntities {
+                 // A boat's water patch: depth only (`Part::WaterMask`).
+                 || whole
+                     .chunks(4)
+-                    .any(|q| q[0].layer & 0xffff == super::entity_batch::WATER_MASK_OVERLAY);
+-            let parts: [(&[Vertex], Part); 4] = if split {
++                    .any(|q| q[0].layer & 0xffff == super::entity_batch::WATER_MASK_OVERLAY)
++                // A mob's energy swirl (charged creeper, powered wither) sits in the mob's own
++                // run: the body goes to the pack's entity program, the swirl to Horizon's additive
++                // draw (`Part::Swirl`).
++                || has_swirl(whole);
++            let parts: [(&[Vertex], Part); 5] = if split {
+                 other.clear();
+                 portal_faces.clear();
+                 beam_faces.clear();
+                 water_patches.clear();
++                swirl_faces.clear();
+                 for quad in whole.chunks(4) {
+                     match quad[0].layer & 0xffff {
+                         9 | 10 => portal_faces.extend_from_slice(quad),
+@@ -522,6 +527,9 @@ impl PackEntities {
+                         super::entity_batch::WATER_MASK_OVERLAY => {
+                             water_patches.extend_from_slice(quad)
+                         }
++                        super::entity_batch::ENERGY_SWIRL_OVERLAY => {
++                            swirl_faces.extend_from_slice(quad)
++                        }
+                         _ => other.extend_from_slice(quad),
+                     }
+                 }
+@@ -530,6 +538,7 @@ impl PackEntities {
+                     (&portal_faces, Part::Portal),
+                     (&beam_faces, Part::Beam),
+                     (&water_patches, Part::WaterMask),
++                    (&swirl_faces, Part::Swirl),
+                 ]
+             } else {
+                 [
+@@ -537,6 +546,7 @@ impl PackEntities {
+                     (&[], Part::Plain),
+                     (&[], Part::Plain),
+                     (&[], Part::Plain),
++                    (&[], Part::Plain),
+                 ]
+             };
+             for (run, part) in parts {
+@@ -548,6 +558,8 @@ impl PackEntities {
+                     Part::Beam => Some(BEAM),
+                     // Drawn by the entity program, whose depth-only pipeline it takes.
+                     Part::WaterMask => material.filter(|&p| p == ENTITY),
++                    // Horizon's own additive draw (`rest`); casts no pack shadow.
++                    Part::Swirl => None,
+                     Part::Plain => material.filter(|&p| {
+                         plain(run)
+                             || (p == DESTROY && run.iter().all(|v| matches!(v.layer, 11 | 12)))
+@@ -730,6 +742,15 @@ enum Part {
+     Beam,
+     /// A boat's water patch: depth only (`Draw::water_mask`).
+     WaterMask,
++    /// Energy swirl quads (charged creeper, powered wither): Horizon's own additive draw
++    /// (`rest`).
++    Swirl,
++}
++
++/// Whether a run holds energy swirl quads (`plain` keeps those out of a pack's program).
++fn has_swirl(run: &[Vertex]) -> bool {
++    run.chunks(4)
++        .any(|q| q[0].layer & 0xffff == super::entity_batch::ENERGY_SWIRL_OVERLAY)
+ }
+ 
+ /// Beam faces (`block_entity_render::beam`: layer 6, v counting the sprite's repeats up the
+@@ -1205,6 +1226,23 @@ mod portal_beam_tests {
+         );
+     }
+ 
++    #[test]
++    fn a_swirl_quad_marks_a_run_for_splitting_and_keeps_the_body_plain() {
++        use super::super::entity_batch::ENERGY_SWIRL_OVERLAY;
++        let mut run = Vec::new();
++        for layer in [0, 0, ENERGY_SWIRL_OVERLAY] {
++            run.extend(quad(layer, 0, [([0.0; 3], [0.0; 2]); 4]));
++        }
++        assert!(has_swirl(&run) && !plain(&run));
++        let body: Vec<Vertex> = run
++            .chunks(4)
++            .filter(|q| q[0].layer != ENERGY_SWIRL_OVERLAY)
++            .flatten()
++            .copied()
++            .collect();
++        assert!(!has_swirl(&body) && plain(&body));
++    }
++
+     #[test]
+     fn horizon_keeps_no_portal_or_beam_face_under_a_pack() {
+         let mut run = Vec::new();

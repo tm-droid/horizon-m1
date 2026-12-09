@@ -1,0 +1,447 @@
+diff --git a/crates/horizon-client-render/src/gfx/animate.rs b/crates/horizon-client-render/src/gfx/animate.rs
+index 17e2c65..03c78a5 100644
+--- a/crates/horizon-client-render/src/gfx/animate.rs
++++ b/crates/horizon-client-render/src/gfx/animate.rs
+@@ -871,9 +871,8 @@ mod tests {
+         let mut blinked = 0;
+         for animation in &sprites.animations {
+             let size = sprites.size;
+-            let pixels: Vec<_> = (0..animation.frame_count())
+-                .map(|f| animation.pixels(f))
+-                .collect();
++            let frames = animation.frames();
++            let pixels: Vec<&[u8]> = frames.iter().map(Vec::as_slice).collect();
+             let (chains, edge) = source_chains(&pixels, size, &sprites.mips, animation.layer);
+             for (frame, chain) in chains.iter().enumerate() {
+                 // The 1x1 level has no texel square to measure coverage on
+@@ -1059,9 +1058,8 @@ mod tests {
+             queue.submit([encoder.finish()]);
+             for animation in &animations {
+                 let blend = animation.blend(tick);
+-                let pixels: Vec<_> = (0..animation.frame_count())
+-                    .map(|f| animation.pixels(f))
+-                    .collect();
++                let frames = animation.frames();
++                let pixels: Vec<&[u8]> = frames.iter().map(Vec::as_slice).collect();
+                 let (chains, edge) = source_chains(&pixels, size, &mips, animation.layer);
+                 let (current, next) = (&chains[blend.frame], &chains[blend.next]);
+                 let layers = read_back(
+diff --git a/crates/horizon-client-render/src/gfx/sprite_upload_tests.rs b/crates/horizon-client-render/src/gfx/sprite_upload_tests.rs
+index 76e8f34..6864587 100644
+--- a/crates/horizon-client-render/src/gfx/sprite_upload_tests.rs
++++ b/crates/horizon-client-render/src/gfx/sprite_upload_tests.rs
+@@ -257,7 +257,7 @@ fn broken_haswell_vulkan_detects_haswell_and_leaves_ivy_bridge() {
+ fn mip_chain_allocates_exactly_its_size() {
+     for size in [16, 64] {
+         let animation = crate::sprites::test_animation(size, 0);
+-        let (chain, _) = mip_chain(animation.pixels(0), size, &[], 0, 1);
++        let (chain, _) = mip_chain(&animation.pixels(0), size, &[], 0, 1);
+         assert_eq!(chain.capacity(), chain.len());
+     }
+ }
+diff --git a/crates/horizon-client-render/src/sprites.rs b/crates/horizon-client-render/src/sprites.rs
+index 34b3e89..b788562 100644
+--- a/crates/horizon-client-render/src/sprites.rs
++++ b/crates/horizon-client-render/src/sprites.rs
+@@ -8,17 +8,25 @@ use horizon_assets::animation::{AnimationClip, AnimationMetadata};
+ use std::path::Path;
+ use std::{collections::BTreeMap, sync::Arc};
+ 
++/// An animated sprite's colour frames as decoded, shared by every clone of its animation (the
++/// window's `RenderAssets`, the workers', the renderer's animator), so packing them
++/// ([`pack_animations`]) frees the one raw copy for all of them. Once a renderer has built its
++/// animator they are kept LZ4-compressed: the GPU holds every frame's mip chain, and the copy
++/// only serves a renderer made again (another window, a lost device, another graphics API),
++/// which uncompresses them for the time it reads them ([`Self::get`]).
+ #[derive(Clone)]
+-enum AnimationFrames {
+-    Raw(Arc<Vec<Vec<u8>>>),
+-    Packed(Arc<PackedFrames>),
++struct AnimationFrames(Arc<FrameStore>);
++struct FrameStore {
++    count: usize,
++    /// Set by the first claim ([`pack_animations`]): later calls cost one atomic read.
++    claimed: std::sync::atomic::AtomicBool,
++    /// As built; dropped once `packed` holds them.
++    raw: std::sync::Mutex<Option<Arc<Vec<Vec<u8>>>>>,
++    packed: std::sync::OnceLock<PackedFrames>,
+ }
+ struct PackedFrames {
+     frame_lens: Vec<usize>,
+     compressed: Vec<u8>,
+-    /// Decompressed lazily if [`SpriteAnimation::pixels`] is ever called after
+-    /// [`SpriteAnimation::pack`] (for example, on renderer rebuild after device loss).
+-    unpacked: std::sync::OnceLock<Vec<Vec<u8>>>,
+ }
+ impl PackedFrames {
+     fn compress(frames: &[Vec<u8>]) -> Self {
+@@ -33,62 +41,129 @@ impl PackedFrames {
+         Self {
+             frame_lens,
+             compressed,
+-            unpacked: std::sync::OnceLock::new(),
+-        }
+-    }
+-    fn frames(&self) -> &[Vec<u8>] {
+-        self.unpacked.get_or_init(|| {
+-            let expected: usize = self.frame_lens.iter().sum();
+-            let raw = lz4_flex::decompress_size_prepended(&self.compressed)
+-                .ok()
+-                .filter(|b| b.len() == expected)
+-                .unwrap_or_else(|| vec![0; expected]);
+-            let mut out = Vec::with_capacity(self.frame_lens.len());
+-            let mut offset = 0;
+-            for &len in &self.frame_lens {
+-                out.push(raw[offset..offset + len].to_vec());
+-                offset += len;
+-            }
+-            out
+-        })
++        }
++    }
++    fn unpack(&self) -> Vec<Vec<u8>> {
++        let expected: usize = self.frame_lens.iter().sum();
++        let raw = lz4_flex::decompress_size_prepended(&self.compressed)
++            .ok()
++            .filter(|b| b.len() == expected)
++            .unwrap_or_else(|| vec![0; expected]);
++        let mut out = Vec::with_capacity(self.frame_lens.len());
++        let mut offset = 0;
++        for &len in &self.frame_lens {
++            out.push(raw[offset..offset + len].to_vec());
++            offset += len;
++        }
++        out
+     }
+ }
+ impl AnimationFrames {
++    fn new(frames: Arc<Vec<Vec<u8>>>) -> Self {
++        Self(Arc::new(FrameStore {
++            count: frames.len(),
++            claimed: std::sync::atomic::AtomicBool::new(false),
++            raw: std::sync::Mutex::new(Some(frames)),
++            packed: std::sync::OnceLock::new(),
++        }))
++    }
+     fn len(&self) -> usize {
+-        match self {
+-            Self::Raw(frames) => frames.len(),
+-            Self::Packed(packed) => packed.frame_lens.len(),
+-        }
++        self.0.count
++    }
++    fn raw(&self) -> Option<Arc<Vec<Vec<u8>>>> {
++        self.0
++            .raw
++            .lock()
++            .unwrap_or_else(std::sync::PoisonError::into_inner)
++            .clone()
++    }
++    /// The frames as built, uncompressed again (not kept) once packed.
++    fn get(&self) -> Arc<Vec<Vec<u8>>> {
++        self.raw().unwrap_or_else(|| {
++            Arc::new(
++                self.0
++                    .packed
++                    .get()
++                    .map_or_else(|| vec![Vec::new(); self.0.count], PackedFrames::unpack),
++            )
++        })
+     }
+-    fn pixels(&self, frame: usize) -> &[u8] {
+-        match self {
+-            Self::Raw(frames) => &frames[frame],
+-            Self::Packed(packed) => &packed.frames()[frame],
+-        }
++    /// True for the first caller only.
++    fn claim(&self) -> bool {
++        !self
++            .0
++            .claimed
++            .swap(true, std::sync::atomic::Ordering::Relaxed)
++    }
++    fn claimed(&self) -> bool {
++        self.0.claimed.load(std::sync::atomic::Ordering::Relaxed)
++    }
++    /// Compress the raw frames and drop them: every clone reads the compressed copy from here
++    /// on. A no-op once packed.
++    fn pack(&self) {
++        let Some(raw) = self.raw() else {
++            return;
++        };
++        let _ = self.0.packed.set(PackedFrames::compress(&raw));
++        *self
++            .0
++            .raw
++            .lock()
++            .unwrap_or_else(std::sync::PoisonError::into_inner) = None;
+     }
+     fn is_packed(&self) -> bool {
+-        matches!(self, Self::Packed(_))
++        self.0.packed.get().is_some()
+     }
+     fn ram_bytes(&self) -> usize {
+-        match self {
+-            Self::Raw(frames) => frames.iter().map(Vec::capacity).sum(),
+-            Self::Packed(packed) => {
+-                let base = packed.compressed.capacity()
+-                    + packed.frame_lens.capacity() * std::mem::size_of::<usize>();
+-                let unpacked = packed
+-                    .unpacked
+-                    .get()
+-                    .map_or(0, |v| v.iter().map(Vec::capacity).sum());
+-                base + unpacked
+-            }
++        match self.raw() {
++            Some(frames) => frames.iter().map(Vec::capacity).sum(),
++            None => self.0.packed.get().map_or(0, |packed| {
++                packed.compressed.capacity()
++                    + packed.frame_lens.capacity() * std::mem::size_of::<usize>()
++            }),
+         }
+     }
+     #[cfg(test)]
+-    fn raw_arc(&self) -> Option<&Arc<Vec<Vec<u8>>>> {
+-        match self {
+-            Self::Raw(frames) => Some(frames),
+-            Self::Packed(_) => None,
+-        }
++    fn raw_arc(&self) -> Option<Arc<Vec<Vec<u8>>>> {
++        self.raw()
++    }
++}
++/// Keep these animations' colour frames compressed from now on, once a renderer has built its
++/// animator from them: packed one after the other on a thread of their own, each raw copy
++/// dropped as it is done. Every clone of an animation shares its frames, so this frees them for
++/// all. Cheap to call every frame: once the last one is claimed it is one atomic read.
++pub fn pack_animations(animations: &[SpriteAnimation]) {
++    if animations.last().is_none_or(|a| a.frames.claimed()) {
++        return;
++    }
++    let jobs: Vec<AnimationFrames> = animations
++        .iter()
++        .map(|animation| animation.frames.clone())
++        .filter(AnimationFrames::claim)
++        .collect();
++    if jobs.is_empty() {
++        return;
++    }
++    let job = move || {
++        let raw: usize = jobs.iter().map(AnimationFrames::ram_bytes).sum();
++        for frames in &jobs {
++            frames.pack();
++        }
++        let packed: usize = jobs.iter().map(AnimationFrames::ram_bytes).sum();
++        log::info!(
++            "Horizon: {} animated sprites' frames packed: {:.1} MiB -> {:.1} MiB",
++            jobs.len(),
++            raw as f64 / f64::from(1 << 20),
++            packed as f64 / f64::from(1 << 20),
++        );
++    };
++    let fallback = job.clone();
++    if std::thread::Builder::new()
++        .name("Animation packing".into())
++        .spawn(job)
++        .is_err()
++    {
++        fallback();
+     }
+ }
+ 
+@@ -168,7 +243,9 @@ impl SpriteAnimation {
+     /// A frame nearest-resampled to `width` x `height`. A frame that is not square yet reads as
+     /// its square (of its longer side) would: the texels the layer will hold.
+     pub fn resized_pixels(&self, frame: usize, width: u32, height: u32) -> Vec<u8> {
+-        let source = self.pixels(frame);
++        // Read through the shared store: `pixels` would copy the frame out.
++        let frames = self.frames.get();
++        let source = frames[frame].as_slice();
+         let [fw, fh] = self
+             .shape
+             .unwrap_or_else(|| [(source.len() / 4).isqrt() as u32; 2]);
+@@ -202,13 +279,19 @@ impl SpriteAnimation {
+         }
+         out
+     }
+-    pub fn pixels(&self, frame: usize) -> &[u8] {
+-        self.frames.pixels(frame)
++    /// One frame's RGBA: a copy, uncompressed again if packed ([`Self::frames`] for several).
++    pub fn pixels(&self, frame: usize) -> Vec<u8> {
++        self.frames.get()[frame].clone()
++    }
++    /// Every frame's RGBA as decoded, uncompressed again (for the caller alone) if packed.
++    pub fn frames(&self) -> Arc<Vec<Vec<u8>>> {
++        self.frames.get()
+     }
+     /// A frame as its layer shows it at `side` x `side`: its square of its longer side,
+     /// nearest-resampled to `side` (the texels squaring then `resample` picked).
+     pub fn frame_at(&self, frame: usize, side: u32) -> Vec<u8> {
+-        let source = self.pixels(frame);
++        let frames = self.frames.get();
++        let source = frames[frame].as_slice();
+         let [w, h] = self
+             .shape
+             .unwrap_or_else(|| [(source.len() / 4).isqrt() as u32; 2]);
+@@ -217,12 +300,12 @@ impl SpriteAnimation {
+     pub fn frame_count(&self) -> usize {
+         self.frames.len()
+     }
+-    /// Compress CPU frame buffers with LZ4 once the GPU holds the animation frames.
++    /// Compress CPU frame buffers with LZ4 once the GPU holds the animation frames, here and
++    /// now, for every clone ([`pack_animations`] packs many on a thread of their own).
+     /// Subsequent [`Self::pixels`] calls transparently decompress on demand.
+-    pub fn pack(&mut self) {
+-        if let AnimationFrames::Raw(frames) = &self.frames {
+-            self.frames = AnimationFrames::Packed(Arc::new(PackedFrames::compress(frames)));
+-        }
++    pub fn pack(&self) {
++        self.frames.claim();
++        self.frames.pack();
+     }
+     /// Whether this animation's CPU frame buffers are LZ4-packed.
+     pub fn is_packed(&self) -> bool {
+@@ -640,7 +723,7 @@ impl Sprites {
+         }
+         for animation in &mut self.animations {
+             let layer = animation.layer;
+-            animation.frames = AnimationFrames::Raw(Arc::clone(&self.native[layer as usize].1));
++            animation.frames = AnimationFrames::new(Arc::clone(&self.native[layer as usize].1));
+             animation.shape = self.shapes.get(&layer).copied();
+         }
+         self.size = size;
+@@ -1262,7 +1345,7 @@ impl Sprites {
+             initial = clip.sample(0).frame as usize;
+             self.animations.push(SpriteAnimation {
+                 layer,
+-                frames: AnimationFrames::Raw(frames.clone()),
++                frames: AnimationFrames::new(frames.clone()),
+                 clip: Arc::new(clip),
+                 materials: [None, None],
+                 shape: (frame_size != [side, side]).then_some(frame_size),
+@@ -1436,7 +1519,7 @@ pub(crate) fn test_frames(layer: u32, frames: Vec<Vec<u8>>, metadata: &str) -> S
+     SpriteAnimation {
+         layer,
+         clip: Arc::new(metadata.clip(frames.len() as u32).unwrap().unwrap()),
+-        frames: AnimationFrames::Raw(Arc::new(frames)),
++        frames: AnimationFrames::new(Arc::new(frames)),
+         materials: [None, None],
+         shape: None,
+     }
+@@ -1620,11 +1703,11 @@ mod tests {
+         // Both animations share their layers' decoded frames; a smaller one shows them
+         // resampled to the layers' size.
+         assert!(Arc::ptr_eq(
+-            sprites.animations[0].frames.raw_arc().unwrap(),
++            &sprites.animations[0].frames.raw_arc().unwrap(),
+             &native
+         ));
+         assert!(Arc::ptr_eq(
+-            sprites.animations[1].frames.raw_arc().unwrap(),
++            &sprites.animations[1].frames.raw_arc().unwrap(),
+             &smaller
+         ));
+         assert_eq!(sprites.animations[0].pixels(1), pixels[1].as_slice());
+@@ -2260,7 +2343,7 @@ mod tests {
+             layer: 0,
+             materials: [None, None],
+             shape: None,
+-            frames: AnimationFrames::Raw(Arc::new(vec![vec![], vec![], vec![]])),
++            frames: AnimationFrames::new(Arc::new(vec![vec![], vec![], vec![]])),
+             clip: Arc::new(AnimationMetadata::from_json(r#"{"frames":[{"index":2,"time":8},{"index":1,"time":3},{"index":1,"time":2},0]}"#).unwrap().clip(3).unwrap().unwrap()),
+         };
+         for (tick, frame) in [
+@@ -2313,7 +2396,7 @@ mod tests {
+                 buf
+             })
+             .collect();
+-        let mut animation = test_frames(3, frames.clone(), r#"{"frametime":1}"#);
++        let animation = test_frames(3, frames.clone(), r#"{"frametime":1}"#);
+         let raw_bytes = animation.frame_ram_bytes();
+         assert!(!animation.is_packed());
+         assert_eq!(raw_bytes, 16 * 64 * 64 * 4);
+@@ -2339,6 +2422,48 @@ mod tests {
+         assert_eq!(animation.frame_at(2, 32), resample(&frames[2], 64, 32));
+     }
+ 
++    #[test]
++    fn packing_frees_the_frames_for_every_clone_once() {
++        let frames: Vec<Vec<u8>> = (0..4u8).map(|f| vec![f; 32 * 32 * 4]).collect();
++        let animation = test_frames(1, frames.clone(), r#"{"frametime":1}"#);
++        // The renderer's animator and the workers' assets hold clones of the same animation.
++        let copy = SpriteAnimation {
++            layer: 9,
++            ..animation.clone()
++        };
++        let both = [animation.clone(), copy.clone()];
++        pack_animations(&both);
++        let started = std::time::Instant::now();
++        while animation.frames.raw_arc().is_some() {
++            assert!(started.elapsed().as_secs() < 10, "packing never finished");
++            std::thread::yield_now();
++        }
++        // Packed once, for all clones: none keeps the raw frames.
++        assert!(copy.is_packed() && copy.frames.raw_arc().is_none());
++        assert!(animation.frame_ram_bytes() * 4 < 4 * 32 * 32 * 4);
++        assert_eq!(*copy.frames(), frames);
++        assert_eq!(animation.pixels(3), frames[3]);
++        assert_eq!(copy.layer, 9);
++        // Already claimed: a repeat finds nothing to do.
++        assert!(!animation.frames.claim());
++        pack_animations(&both);
++        // Uncompressing for a reader keeps nothing raw.
++        assert!(animation.frames.raw_arc().is_none());
++    }
++
++    #[test]
++    fn unequal_and_empty_frame_lists_round_trip_packed() {
++        let frames = vec![vec![1, 2, 3, 4], vec![], vec![9; 12]];
++        let store = AnimationFrames::new(Arc::new(frames.clone()));
++        store.pack();
++        assert!(store.raw_arc().is_none());
++        assert_eq!(*store.get(), frames);
++        assert_eq!(store.len(), 3);
++        let none = AnimationFrames::new(Arc::new(Vec::new()));
++        none.pack();
++        assert!(none.get().is_empty());
++    }
++
+     #[test]
+     fn fast_resample_paths_match_nearest_formula() {
+         let reference = |frame: &[u8], from: u32, to: u32| -> Vec<u8> {
+@@ -2659,7 +2784,7 @@ mod png_size_tests {
+         sprites.finish();
+         assert_eq!(sprites.size, 2048);
+         assert!(std::sync::Arc::ptr_eq(
+-            sprites.animations[0].frames.raw_arc().unwrap(),
++            &sprites.animations[0].frames.raw_arc().unwrap(),
+             &native
+         ));
+         assert_eq!(sprites.pixels.len(), 2048 * 2048 * 4);
+diff --git a/crates/horizon-client/src/game.rs b/crates/horizon-client/src/game.rs
+index 82b6bc3..8f54e1d 100644
+--- a/crates/horizon-client/src/game.rs
++++ b/crates/horizon-client/src/game.rs
+@@ -7909,6 +7909,11 @@ impl Game<'_> {
+             self.pack.render.pixels.pack();
+             self.pack.render.pbr_normals.pack();
+             self.pack.render.pbr_specular.pack();
++            // The renderer's animator holds every animated frame's mip chain: the colour frames
++            // stay compressed too (one atomic read once they are).
++            if compact_animation_frames() {
++                horizon_client::sprites::pack_animations(&self.pack.render.animations);
++            }
+         }
+         // Before any text of this frame: a full glyph region starts over.
+         self.gui.atlas.font.begin_frame();
+@@ -11708,3 +11713,10 @@ fn block_entity_reach(resources: &Resources) -> Arc<[u8]> {
+         })
+         .clone()
+ }
++
++/// Whether animated block sprites' colour frames are kept LZ4-compressed once a renderer has
++/// them (`sprites::pack_animations`). `HORIZON_ANIM_FRAME_COMPACT=0` keeps them raw, for A/B.
++fn compact_animation_frames() -> bool {
++    static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
++    *ON.get_or_init(|| std::env::var_os("HORIZON_ANIM_FRAME_COMPACT").is_none_or(|v| v != "0"))
++}

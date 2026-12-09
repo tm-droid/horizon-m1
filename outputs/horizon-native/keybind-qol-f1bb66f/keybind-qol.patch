@@ -1,0 +1,344 @@
+diff --git a/crates/horizon-client-input/src/actions.rs b/crates/horizon-client-input/src/actions.rs
+index ea178ce..45333fb 100644
+--- a/crates/horizon-client-input/src/actions.rs
++++ b/crates/horizon-client-input/src/actions.rs
+@@ -96,6 +96,7 @@ actions! {
+     DebugLightmapTexture, "key.debug.lightmapTexture", None;
+     DebugImprovedTransparency, "key.debug.improvedTransparency", None;
+     Emote, "key.emote", Some(KeyCode::KeyB);
++    Fullbright, "key.fullbright", Some(KeyCode::KeyJ);
+     HotbarPrevious, "pad.hotbarPrevious", None;
+     HotbarNext, "pad.hotbarNext", None;
+     Radial, "pad.radial", None;
+diff --git a/crates/horizon-client-input/src/gamepad.rs b/crates/horizon-client-input/src/gamepad.rs
+index 1fc4739..732119b 100644
+--- a/crates/horizon-client-input/src/gamepad.rs
++++ b/crates/horizon-client-input/src/gamepad.rs
+@@ -292,6 +292,7 @@ pub const ACTIONS: &[(&str, Option<Button>)] = &[
+     ("key.smoothCamera", None),
+     // Horizon's emote wheel: no button is free by default; the stick's cursor picks.
+     ("key.emote", None),
++    ("key.fullbright", None),
+     ("key.fullscreen", None),
+     ("key.socialInteractions", None),
+     ("key.quickActions", None),
+diff --git a/crates/horizon-client-input/src/keybinds.rs b/crates/horizon-client-input/src/keybinds.rs
+index c2ceb0f..6d8b891 100644
+--- a/crates/horizon-client-input/src/keybinds.rs
++++ b/crates/horizon-client-input/src/keybinds.rs
+@@ -80,6 +80,8 @@ pub const MAPPINGS: &[(&str, &str, &str)] = &[
+ pub const HORIZON_MAPPINGS: &[(&str, &str, &str)] = &[
+     // The emote wheel (docs/cosmetics.md), on a key vanilla leaves free.
+     ("key.emote", "key.keyboard.b", "multiplayer"),
++    // Fullbright on and off (`fullbrightKey`), as the old Fullbright mod did; J is free in vanilla.
++    ("key.fullbright", "key.keyboard.j", "misc"),
+ ];
+ /// Every mapping the game binds: vanilla's in `Options.keyMappings` order, then Horizon's.
+ pub fn all_mappings() -> impl Iterator<Item = &'static (&'static str, &'static str, &'static str)> {
+diff --git a/crates/horizon-client-render/src/extras.rs b/crates/horizon-client-render/src/extras.rs
+index e45c915..f8fc34d 100644
+--- a/crates/horizon-client-render/src/extras.rs
++++ b/crates/horizon-client-render/src/extras.rs
+@@ -12,6 +12,8 @@ pub const SORT_KEY: &str = "horizon.sort";
+ const SKIN_LAYERS_KEY: &str = "threeDSkinLayers";
+ /// The emote wheel's key, here and in the `key_key.emote` line #10092 wrote to `options.txt`.
+ const EMOTE_KEY: &str = "emoteKey";
++/// The fullbright key (`key.fullbright`), kept here like the emote key.
++const FULLBRIGHT_KEY: &str = "fullbrightKey";
+ const OLD_EMOTE_LINE: &str = "key_key.emote";
+ 
+ /// The minimap's sizes in GUI pixels, and its zooms in blocks per pixel.
+@@ -128,6 +130,8 @@ pub struct Extras {
+     /// `Settings::keys`, bound in Controls with the vanilla ones; it is only kept in this file
+     /// so that `options.txt` stays vanilla's (`Settings::load` hands it over, `save` takes it back).
+     pub emote_key: String,
++    /// `key.fullbright`: turns [`Self::fullbright`] on and off in game.
++    pub fullbright_key: String,
+     /// A new chat line slides in from the left while it fades in (`Chat::layout`).
+     pub chat_animation: bool,
+     /// The indicator bar at the left of a chat line (on by default, as vanilla).
+@@ -204,6 +208,7 @@ impl Default for Extras {
+             sort: false,
+             sort_key: "key.keyboard.unknown".into(),
+             emote_key: crate::keybinds::KeyBinds::default_of("key.emote").into(),
++            fullbright_key: crate::keybinds::KeyBinds::default_of("key.fullbright").into(),
+             chat_animation: false,
+             chat_indicator: true,
+             no_ai: false,
+@@ -360,6 +365,7 @@ impl Extras {
+                 "sort" => e.sort = flag(e.sort),
+                 "sortKey" if value.starts_with("key.") => e.sort_key = value.to_owned(),
+                 EMOTE_KEY if value.starts_with("key.") => e.emote_key = value.to_owned(),
++                FULLBRIGHT_KEY if value.starts_with("key.") => e.fullbright_key = value.to_owned(),
+                 "chatAnimation" => e.chat_animation = flag(e.chat_animation),
+                 "chatIndicator" => e.chat_indicator = flag(e.chat_indicator),
+                 horizon_core::no_ai::KEY => e.no_ai = flag(e.no_ai),
+@@ -447,6 +453,7 @@ impl Extras {
+             bool_text(self.three_d_skin_layers),
+         );
+         text.push_str(&format!("{EMOTE_KEY}:{}\n", self.emote_key));
++        text.push_str(&format!("{FULLBRIGHT_KEY}:{}\n", self.fullbright_key));
+         self.pvp.serialize(&mut text);
+         text
+     }
+diff --git a/crates/horizon-client-render/src/options_ui.rs b/crates/horizon-client-render/src/options_ui.rs
+index b8b41c6..eb36e64 100644
+--- a/crates/horizon-client-render/src/options_ui.rs
++++ b/crates/horizon-client-render/src/options_ui.rs
+@@ -1391,6 +1391,72 @@ fn mod_mapping(s: &Settings, i: usize, k: usize) -> Option<(String, String)> {
+     Some((m.id.clone(), mapping.id.clone()))
+ }
+ 
++/// The key list's search (Controls > Key Binds): text a mapping's name contains, or the name of
++/// the key it is on ("j", "left shift"); after a leading `!`, only mappings that clash.
++pub(super) struct KeySearch {
++    query: String,
++    only_clashes: bool,
++}
++impl KeySearch {
++    pub(super) fn new(text: &str) -> Self {
++        let text = text.trim().to_lowercase();
++        match text.strip_prefix('!') {
++            Some(rest) => Self {
++                query: rest.trim().to_owned(),
++                only_clashes: true,
++            },
++            None => Self {
++                query: text,
++                only_clashes: false,
++            },
++        }
++    }
++    /// Whether a row with this name and key text shows; `clashes` is asked only when it decides.
++    pub(super) fn shows(&self, name: &str, key: &str, clashes: impl FnOnce() -> bool) -> bool {
++        let found = self.query.is_empty()
++            || name.to_lowercase().contains(&self.query)
++            || key.to_lowercase() == self.query;
++        found && (!self.only_clashes || clashes())
++    }
++}
++
++/// An F3 combination (`key.debug.*` but F3 itself): it acts only while F3 is held, so it never
++/// clashes with a plain key, only with another combination.
++fn f3_combination(name: &str) -> bool {
++    name.starts_with("key.debug.") && name != "key.debug.overlay" && name != "key.debug.modifier"
++}
++
++#[cfg(test)]
++mod key_search_tests {
++    use super::{KeySearch, f3_combination};
++
++    #[test]
++    fn finds_by_name_or_by_the_key_and_bang_keeps_clashes() {
++        let jump = KeySearch::new("j");
++        assert!(jump.shows("Jump", "Space", || false));
++        assert!(jump.shows("Fullbright", "J", || false));
++        assert!(!jump.shows("Drop Selected Item", "Q", || false));
++        let shift = KeySearch::new(" Left Shift ");
++        assert!(shift.shows("Sneak", "Left Shift", || false));
++        let all_clashes = KeySearch::new("!");
++        assert!(all_clashes.shows("Zoom", "C", || true));
++        assert!(!all_clashes.shows("Jump", "Space", || false));
++        let zoom_clashes = KeySearch::new("! c");
++        assert!(zoom_clashes.shows("Zoom", "C", || true));
++        assert!(!zoom_clashes.shows("Zoom", "C", || false));
++        // A plain search never asks whether a row clashes.
++        assert!(KeySearch::new("").shows("Jump", "Space", || unreachable!()));
++    }
++
++    #[test]
++    fn only_f3_combinations_are_kept_apart() {
++        assert!(f3_combination("key.debug.copyLocation"));
++        assert!(!f3_combination("key.debug.overlay"));
++        assert!(!f3_combination("key.debug.modifier"));
++        assert!(!f3_combination("key.fullbright"));
++    }
++}
++
+ fn key_conflicts(
+     s: &Settings,
+     owner: &str,
+@@ -1402,8 +1468,12 @@ fn key_conflicts(
+ ) -> Vec<String> {
+     use crate::mod_list::{KeyConflictContext, bindings_conflict};
+     let binding = (key, modifiers, context, at_default);
++    let combination = owner.is_empty() && f3_combination(id);
+     let mut conflicts = Vec::new();
+     for &(name, _, _) in keybinds::all_mappings() {
++        if f3_combination(name) != combination {
++            continue;
++        }
+         if !(owner.is_empty() && name == id)
+             && bindings_conflict(
+                 binding,
+@@ -1418,7 +1488,7 @@ fn key_conflicts(
+             conflicts.push(lang::get(name));
+         }
+     }
+-    for installed in &s.mods.installed {
++    for installed in s.mods.installed.iter().filter(|_| !combination) {
+         for mapping in installed.native.iter().flat_map(|page| &page.mappings) {
+             if installed.id == owner && mapping.id == id {
+                 continue;
+diff --git a/crates/horizon-client-render/src/options_ui/layout.rs b/crates/horizon-client-render/src/options_ui/layout.rs
+index 5c8a641..cf2d8bd 100644
+--- a/crates/horizon-client-render/src/options_ui/layout.rs
++++ b/crates/horizon-client-render/src/options_ui/layout.rs
+@@ -251,9 +251,27 @@ impl OptionsUi {
+                 // Vanilla's mappings and Horizon's own (`emoteKey` in horizon-extras.txt).
+                 let mut mappings: Vec<(&'static str, &'static str)> =
+                     keybinds::all_mappings().map(|(n, _, c)| (*n, *c)).collect();
+-                let query = self.settings_search.value.to_lowercase();
++                // The search finds a mapping by its name or by the key it is on ("j", "left
++                // shift"); a leading "!" keeps only the mappings that clash.
++                let search = KeySearch::new(&self.settings_search.value);
+                 mappings.retain(|(name, _)| {
+-                    query.is_empty() || lang::get(name).to_lowercase().contains(&query)
++                    let key = s.keys.get(name);
++                    search.shows(
++                        &lang::get(name),
++                        &keybinds::display_name(key).plain(),
++                        || {
++                            !key_conflicts(
++                                s,
++                                "",
++                                name,
++                                key,
++                                0,
++                                crate::mod_list::KeyConflictContext::Universal,
++                                s.keys.is_default(name),
++                            )
++                            .is_empty()
++                        },
++                    )
+                 });
+                 mappings.sort_by(|a, b| {
+                     let ca = CATEGORIES.iter().position(|c| *c == a.1).unwrap_or(99);
+@@ -388,28 +406,13 @@ impl OptionsUi {
+                     rows.end(&mut out, y);
+                     let mut last_category = "";
+                     for (k, mapping) in page.mappings.iter().enumerate() {
+-                        if !query.is_empty()
+-                            && !lang::get(&mapping.label).to_lowercase().contains(&query)
+-                            && !lang::get(&mapping.category).to_lowercase().contains(&query)
+-                        {
+-                            continue;
+-                        }
+-                        let category = mapping.category.as_str();
+-                        if !category.is_empty() && category != last_category {
+-                            last_category = category;
+-                            rows.begin(&out, y);
+-                            out.push(section_title(tr(&mapping.category), y, w));
+-                            y += 20.0;
+-                            rows.end(&mut out, y);
+-                        }
+                         let (key, modifiers) = s.mods.binding(
+                             &m.id,
+                             &mapping.id,
+                             (mapping.key.as_str(), mapping.modifiers),
+                         );
+                         let at_default = key == mapping.key && modifiers == mapping.modifiers;
+-                        let mut message = binding_text(&key, modifiers);
+-                        if !key_conflicts(
++                        let clashes = !key_conflicts(
+                             s,
+                             &m.id,
+                             &mapping.id,
+@@ -418,8 +421,22 @@ impl OptionsUi {
+                             mapping.context,
+                             at_default,
+                         )
+-                        .is_empty()
+-                        {
++                        .is_empty();
++                        let mut message = binding_text(&key, modifiers);
++                        let label = lang::get(&mapping.label);
++                        let named = format!("{label} {}", lang::get(&mapping.category));
++                        if !search.shows(&named, &message.plain(), || clashes) {
++                            continue;
++                        }
++                        let category = mapping.category.as_str();
++                        if !category.is_empty() && category != last_category {
++                            last_category = category;
++                            rows.begin(&out, y);
++                            out.push(section_title(tr(&mapping.category), y, w));
++                            y += 20.0;
++                            rows.end(&mut out, y);
++                        }
++                        if clashes {
+                             message = Text::literal("[ ")
+                                 .append(message.with_color(text::WHITE))
+                                 .append(" ]")
+diff --git a/crates/horizon-client-render/src/settings.rs b/crates/horizon-client-render/src/settings.rs
+index 50e263c..af8a99b 100644
+--- a/crates/horizon-client-render/src/settings.rs
++++ b/crates/horizon-client-render/src/settings.rs
+@@ -424,6 +424,8 @@ impl Settings {
+         // Horizon's own key bindings live in horizon-extras.txt, not in options.txt.
+         let emote = settings.extras.emote_key.clone();
+         settings.keys.set("key.emote", &emote);
++        let fullbright = settings.extras.fullbright_key.clone();
++        settings.keys.set("key.fullbright", &fullbright);
+         // The loaded set is the active one: `keybind` text components show its keys.
+         settings.keys.sync_action_bindings();
+         // `Options.load`: `sharePresence` decides what the friends service posts.
+@@ -753,6 +755,7 @@ impl Settings {
+             crate::gamepad::store::keep(&self.controller);
+             let mut extras = self.extras.clone();
+             extras.emote_key = self.keys.get("key.emote").to_owned();
++            extras.fullbright_key = self.keys.get("key.fullbright").to_owned();
+             extras.save(dir);
+             horizon_hooks::settings::engine::save_own(dir, &[crate::extras::FILE]);
+             self.mods.save(&crate::logging::shared_dir(dir));
+diff --git a/crates/horizon-client/assets/horizon/lang/en_us.json b/crates/horizon-client/assets/horizon/lang/en_us.json
+index d32283e..e639dc3 100644
+--- a/crates/horizon-client/assets/horizon/lang/en_us.json
++++ b/crates/horizon-client/assets/horizon/lang/en_us.json
+@@ -840,6 +840,7 @@
+   "horizon.extras.cosmetics_mine": "My cosmetics",
+   "horizon.extras.cosmetics_mine.tooltip": "Hidden: every Horizon player sees you without your cosmetics, you included. The same switch as the launcher's Wardrobe.",
+   "key.emote": "Emote Wheel",
++  "key.fullbright": "Fullbright",
+   "horizon.emote_wheel.title": "Emotes",
+   "horizon.emote_wheel.empty": "No emotes yet",
+   "horizon.emote_wheel.help": "Release or click to play · 1–8 · Esc closes",
+diff --git a/crates/horizon-client/src/game/interface/play_keys.rs b/crates/horizon-client/src/game/interface/play_keys.rs
+index a2fc208..d33bcff 100644
+--- a/crates/horizon-client/src/game/interface/play_keys.rs
++++ b/crates/horizon-client/src/game/interface/play_keys.rs
+@@ -172,6 +172,8 @@ impl Game<'_> {
+                 self.open_emote_wheel();
+             }
+             KeyCode::KeyB if self.screen == Screen::EmoteWheel => self.close_emote_wheel(None),
++            // key.fullbright (Horizon's): the graphics screen's Fullbright row, from a key.
++            KeyCode::KeyJ if self.screen == Screen::Playing => self.toggle_fullbright_key(),
+             KeyCode::Digit1
+             | KeyCode::Digit2
+             | KeyCode::Digit3
+@@ -309,6 +311,26 @@ impl Game<'_> {
+     /// (`player_swap_hands`), and may stop it or change what each hand gets.
+     /// Then setItemInHand for the off hand, then the main hand. The stacks are
+     /// copied only for a listener: `heard` holds the old main and off hands.
++    /// `key.fullbright`: flips the Fullbright setting, says which way it went on the action bar
++    /// and saves it. On another's server fullbright stays held off (`hold_fullbright`), as the
++    /// graphics screen's row is.
++    fn toggle_fullbright_key(&mut self) {
++        let on = !self.settings.extras.fullbright;
++        self.settings.extras.fullbright = on;
++        self.hold_fullbright();
++        let message = horizon_client::text::Text::translate(
++            "options.generic_value",
++            &[
++                horizon_client::text::Text::translate("horizon.extras.fullbright", &[]),
++                horizon_client::text::Text::translate(
++                    if on { "options.on" } else { "options.off" },
++                    &[],
++                ),
++            ],
++        );
++        self.titles.set_overlay(message, false);
++        self.settings.save(&Self::options_path());
++    }
+     fn own_swap_hands(&mut self) {
+         if self.spectator() {
+             return;

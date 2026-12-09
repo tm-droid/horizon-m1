@@ -82,6 +82,8 @@ gfx = ["pickedShaderPack:" if l.startswith("pickedShaderPack:") else l
        for l in open(f"{gd}/horizon-graphics.txt", encoding="utf-8").read().splitlines()]
 open(f"{x}/horizon-graphics.txt", "w", encoding="utf-8").write("\n".join(gfx) + "\n")
 shutil.copy2(f"{gd}/horizon-mods.txt", f"{x}/settings/horizon-mods.txt")
+if os.path.exists(f"{gd}/horizon-extras.txt"):  # Horizon's own keys (fullbright, HUD editor, sort)
+    shutil.copy2(f"{gd}/horizon-extras.txt", f"{x}/settings/horizon-extras.txt")
 shutil.copytree(f"{gd}/config", f"{x}/settings/config")
 with open(credits, "w") as o:
     o.write("# Resource packs and shader\n\n"

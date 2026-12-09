@@ -1,0 +1,285 @@
+diff --git a/crates/horizon-client-render/src/gfx/entity_batch.rs b/crates/horizon-client-render/src/gfx/entity_batch.rs
+index bba322e..5186ee6 100644
+--- a/crates/horizon-client-render/src/gfx/entity_batch.rs
++++ b/crates/horizon-client-render/src/gfx/entity_batch.rs
+@@ -15,8 +15,9 @@ use horizon_shader_api::stages::RAY_ENTITY_QUAD;
+ ///
+ /// With improved transparency on, quads tagged `OIT_ENTITY` are a tenth
+ /// material at the end: the render types vanilla gives an `OitPipelineSet`
+-/// (translucent, emissive, eyes and breeze wind entity models). Off, the tag is
+-/// ignored and they stay in the first one, in their order.
++/// (translucent, emissive, eyes and breeze wind entity models). Off, they stay in the
++/// first one; its `entityTranslucent` quads (`translucent_part`) follow its other quads, in
++/// their order, so they blend over every opaque entity.
+ /// Sorted still-fluid geometry follows, then the two native world-canvas text materials,
+ /// NORMAL and POLYGON_OFFSET. Material storage order is independent of their draw stages.
+ const MATERIALS: usize = 16;
+@@ -59,6 +60,18 @@ pub fn mark_oit(quads: &mut [Vertex]) {
+         }
+     }
+ }
++/// Whether a quad of an entity is drawn by `RenderTypes.entityTranslucent` (a slime's outer
++/// cube, a horse's markings, the breeze's wind): tagged `OIT_ENTITY` without the HDR tier the
++/// eyes render type and experience orbs carry, which keep their own draws.
++pub(super) fn translucent_part(layer: u32) -> bool {
++    layer & OIT_ENTITY != 0 && (layer >> 16) & 0xff == 0
++}
++/// Whether a quad is drawn with the ordinary entities ahead of the first material's
++/// `entityTranslucent` runs (`EntityBatch::late`): what a cut in the stream counts.
++#[inline]
++fn early_ordinary(layer: u32, oit: bool) -> bool {
++    material(layer, oit) == 0 && !translucent_part(layer)
++}
+ /// The overlay of depth-only quads that hide water (`RenderTypes.waterMask`).
+ pub const WATER_MASK_OVERLAY: u32 = 13;
+ /// The overlay of energy swirl quads (`RenderTypes.energySwirl`: the charged creeper's and the
+@@ -110,7 +123,7 @@ pub(super) fn ordinary_vertices_at_cuts(
+             let slice = &quads[cursor..target];
+             walked += slice.len() as u64;
+             for quad in slice {
+-                ordinary += u32::from(material(quad[0].layer, oit) == 0) * 4;
++                ordinary += u32::from(early_ordinary(quad[0].layer, oit)) * 4;
+             }
+             cursor = target;
+         }
+@@ -172,6 +185,9 @@ pub(super) struct EntityBatch {
+     // model's quads share one, so whole runs are copied at once. Cleared each
+     // frame, keeping their storage.
+     runs: [Vec<(usize, usize)>; MATERIALS],
++    /// Runs of the first material's `entityTranslucent` quads (improved transparency off):
++    /// copied after its other runs, so they blend over every opaque entity.
++    late: Vec<(usize, usize)>,
+     // Reusable scratch for sorting fluid and world-text quads by distance
+     // without moving 176-byte quads or allocating inside `slice::sort_by`.
+     sort_keys: Vec<(f32, u32)>,
+@@ -243,45 +259,66 @@ impl EntityBatch {
+         for runs in &mut self.runs {
+             runs.clear();
+         }
++        self.late.clear();
++        // A quad's material, and whether it is one of the first material's `entityTranslucent`
++        // quads, which follow the rest of it.
++        let key = |layer: u32| {
++            let kind = material(layer, oit);
++            (kind, kind == 0 && translucent_part(layer))
++        };
+         let mut counts = [0usize; MATERIALS];
+         if let Some((first_quad, rest)) = quads.split_first() {
+             let mut run_start = 0usize;
+             let mut prev_layer = first_quad[0].layer;
+-            let mut kind = material(prev_layer, oit);
++            let (mut kind, mut late) = key(prev_layer);
+             for (offset, quad) in rest.iter().enumerate() {
+                 let layer = quad[0].layer;
+                 if layer == prev_layer {
+                     continue;
+                 }
+                 prev_layer = layer;
+-                let next_kind = material(layer, oit);
+-                if next_kind != kind {
++                let next = key(layer);
++                if next != (kind, late) {
+                     let index = offset + 1;
+                     let len = index - run_start;
+-                    self.runs[kind].push((run_start, len));
++                    if late {
++                        self.late.push((run_start, len));
++                    } else {
++                        self.runs[kind].push((run_start, len));
++                    }
+                     counts[kind] += len;
+                     run_start = index;
+-                    kind = next_kind;
++                    (kind, late) = next;
+                 }
+             }
+             let len = quads.len() - run_start;
+-            self.runs[kind].push((run_start, len));
++            if late {
++                self.late.push((run_start, len));
++            } else {
++                self.runs[kind].push((run_start, len));
++            }
+             counts[kind] += len;
+         }
+         let entity_vertices = quads.len() * 4;
+         self.combined.clear();
+         self.combined
+             .reserve(entity_vertices + additive.len() + hand.len() + see_through.len());
+-        let all_ordinary = counts[0] == quads.len();
++        let all_ordinary = counts[0] == quads.len() && self.late.is_empty();
+         if all_ordinary {
+             self.combined
+                 .extend_from_slice(&entities[..entity_vertices]);
+         } else {
+-            for runs in &self.runs[..10] {
++            for (kind, runs) in self.runs[..10].iter().enumerate() {
+                 for &(first, count) in runs {
+                     self.combined
+                         .extend_from_slice(&entities[first * 4..(first + count) * 4]);
+                 }
++                if kind == 0 {
++                    for &(first, count) in &self.late {
++                        self.combined
++                            .extend_from_slice(&entities[first * 4..(first + count) * 4]);
++                    }
++                }
+             }
+         }
+         // `RenderTypes.eyes` is blended like the other entities, not added: with
+@@ -371,11 +408,14 @@ impl EntityBatch {
+         let combined = self.combined.as_chunks_mut::<4>().0;
+         // Each material's quads are together in `combined`, in the order the game drew them.
+         for (material, first) in [(0, 0), (9, oit_first)] {
+-            if self.runs[material].is_empty() {
++            // The first material's `entityTranslucent` runs follow the rest of it (`update`).
++            let late: &[(usize, usize)] = if material == 0 { &self.late } else { &[] };
++            if self.runs[material].is_empty() && late.is_empty() {
+                 continue;
+             }
+             let quads = self.runs[material]
+                 .iter()
++                .chain(late)
+                 .flat_map(|&(first, count)| first..first + count);
+             let bits = self.kinds.bits(quads.map(|quad| quad as u32 * 4));
+             for (quad, bits) in combined[first..].iter_mut().zip(bits) {
+@@ -397,7 +437,7 @@ fn ordinary_vertices_before(vertices: &[Vertex], cut: u32, oit: bool) -> u32 {
+     let cut = (cut as usize).min(vertices.len()) / 4 * 4;
+     let mut ordinary = 0u32;
+     for quad in vertices[..cut].as_chunks::<4>().0 {
+-        if material(quad[0].layer, oit) == 0 {
++        if early_ordinary(quad[0].layer, oit) {
+             ordinary += 4;
+         }
+     }
+@@ -441,7 +481,17 @@ mod tests {
+             4
+         ];
+         assert_eq!(ordinary_vertices_before(&tagged, 4, true), 0);
+-        assert_eq!(ordinary_vertices_before(&tagged, 4, false), 4);
++        // Off, an `entityTranslucent` quad follows the ordinary ones (`EntityBatch::late`); a
++        // tiered one (eyes) keeps its place.
++        assert_eq!(ordinary_vertices_before(&tagged, 4, false), 0);
++        let tiered: Vec<Vertex> = tagged
++            .iter()
++            .map(|v| Vertex {
++                layer: OIT_ENTITY | 2 << 16,
++                ..*v
++            })
++            .collect();
++        assert_eq!(ordinary_vertices_before(&tiered, 4, false), 4);
+     }
+ 
+     #[test]
+@@ -807,6 +857,42 @@ mod tests {
+         assert_eq!(xs, [0.0, 2.0, 3.0, 1.0, 4.0]);
+     }
+ 
++    #[test]
++    fn translucent_layers_follow_the_opaque_entities_when_off() {
++        let quad = |layer: u32, x: f32| {
++            (0..4).map(move |_| Vertex {
++                pos: [x, 0.0, 0.0],
++                layer,
++                ..geometry(1, false)[0]
++            })
++        };
++        // A slime's outer cube before the next mob; eyes (tiered) keep their place.
++        let entities: Vec<Vertex> = [
++            (0, 0.0),
++            (OIT_ENTITY, 1.0),
++            (OIT_ENTITY | 2 << 16, 2.0),
++            (0, 3.0),
++        ]
++        .into_iter()
++        .flat_map(|(layer, x)| quad(layer, x))
++        .collect();
++        let mut batch = EntityBatch::default();
++        let counts = batch.update(&entities, &[], &[], &[], false);
++        assert_eq!(counts[0], 4);
++        let xs: Vec<f32> = batch.combined.iter().step_by(4).map(|v| v.pos[0]).collect();
++        assert_eq!(xs, [0.0, 2.0, 3.0, 1.0]);
++        assert!(translucent_part(OIT_ENTITY | 5) && !translucent_part(OIT_ENTITY | 1 << 16));
++        // A cut after the outer cube counts the opaque quads before it, not the moved one.
++        let mut cuts = Vec::new();
++        ordinary_vertices_at_cuts(&entities, [8, 16], false, &mut cuts);
++        assert_eq!(cuts, [4, 12]);
++        // On: improved transparency draws it in its own stages; the order stays.
++        let counts = batch.update(&entities, &[], &[], &[], true);
++        assert_eq!((counts[0], counts[9]), (2, 2));
++        let xs: Vec<f32> = batch.combined.iter().step_by(4).map(|v| v.pos[0]).collect();
++        assert_eq!(xs, [0.0, 3.0, 1.0, 2.0]);
++    }
++
+     #[test]
+     fn tagged_additive_quads_join_the_last_material_only_when_on() {
+         let quad = |layer: u32, x: f32| {
+diff --git a/crates/horizon-client-render/src/gfx/pack_entities.rs b/crates/horizon-client-render/src/gfx/pack_entities.rs
+index 76f55d8..8230e62 100644
+--- a/crates/horizon-client-render/src/gfx/pack_entities.rs
++++ b/crates/horizon-client-render/src/gfx/pack_entities.rs
+@@ -857,6 +857,9 @@ pub fn shadow_program(program: usize) -> usize {
+ 
+ fn material_program(span: &EntitySpan, layer: u32, drawn: [bool; PROGRAMS]) -> Option<usize> {
+     Some(match program_of(span)? {
++        // An entity's `entityTranslucent` layers (a slime's outer cube): the pack's translucent
++        // entity program, blended over the opaque parts drawn before them.
++        ENTITY if drawn[TRANSLUCENT] && super::entity_batch::translucent_part(layer) => TRANSLUCENT,
+         BLOCK
+             if drawn[BLOCK_TRANSLUCENT]
+                 && (span.translucent
+@@ -887,6 +890,7 @@ fn material_runs<'a>(
+ ) -> impl Iterator<Item = (EntitySpan, Range<usize>, Option<usize>)> + 'a {
+     runs(vertices.len(), spans).flat_map(move |(span, range)| {
+         let split = match program_of(&span) {
++            Some(ENTITY) => drawn[TRANSLUCENT],
+             Some(BLOCK) => drawn[BLOCK_TRANSLUCENT],
+             Some(PARTICLE) => drawn[PARTICLE_TRANSLUCENT],
+             _ => false,
+diff --git a/crates/horizon-client-render/src/gfx/pack_entities/material_route_tests.rs b/crates/horizon-client-render/src/gfx/pack_entities/material_route_tests.rs
+index b802d3c..6d638c5 100644
+--- a/crates/horizon-client-render/src/gfx/pack_entities/material_route_tests.rs
++++ b/crates/horizon-client-render/src/gfx/pack_entities/material_route_tests.rs
+@@ -60,3 +60,42 @@ fn optional_variants_split_contiguous_materials_without_guessing_from_alpha() {
+     assert_eq!(shadow_program(BLOCK_TRANSLUCENT), BLOCK);
+     assert!(!casters.cast(&spans[1], PARTICLE_TRANSLUCENT));
+ }
++
++#[test]
++fn an_entitys_translucent_layer_goes_to_the_translucent_entity_program() {
++    // A slime: its body, its outer cube (`entityTranslucent`), then eyes (tiered: no split).
++    let mut vertices = Vec::new();
++    for layer in [
++        0,
++        super::super::OIT_ENTITY,
++        super::super::OIT_ENTITY | 2 << 16,
++    ] {
++        vertices.extend(
++            [Vertex {
++                layer,
++                ..bytemuck::Zeroable::zeroed()
++            }; 4],
++        );
++    }
++    let spans = [EntitySpan {
++        stage: render_stage("ENTITIES"),
++        id: 9,
++        ..Default::default()
++    }];
++    let collect = |drawn| {
++        material_runs(&vertices, &spans, drawn)
++            .map(|(_, range, p)| (range, p))
++            .collect::<Vec<_>>()
++    };
++    let mut legacy = [true; PROGRAMS];
++    legacy[TRANSLUCENT] = false;
++    assert_eq!(collect(legacy), [(0..12, Some(ENTITY))]);
++    assert_eq!(
++        collect([true; PROGRAMS]),
++        [
++            (0..4, Some(ENTITY)),
++            (4..8, Some(TRANSLUCENT)),
++            (8..12, Some(ENTITY)),
++        ]
++    );
++}

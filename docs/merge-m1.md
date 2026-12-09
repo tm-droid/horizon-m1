@@ -16,7 +16,7 @@ backported (see outputs/horizon-native research notes `upstream-2026-11-25.md`).
 
 ## M1's patches on f1bb66f
 
-`outputs/horizon-native/m1-f1bb66f-stack.txt`, applied in order by `build-m1-f1bb66f.py`: 19 patches. All
+`outputs/horizon-native/m1-f1bb66f-stack.txt`, applied in order by `build-m1-f1bb66f.py`: 26 patches (25 from M1, plus keybind-qol). All
 apply cleanly to the exact f1bb66f source, and the game with them and the sample jport mod compiles
 (`cargo check --release`, no warnings; cloud, 2026-12-09).
 
@@ -30,7 +30,9 @@ apply cleanly to the exact f1bb66f source, and the game with them and the sample
 | cloud-prep, shadow-scratch, shadow-dedup, terrain-single-draw, up-dimension-swap, up-lod-locks, up-tick-shrink, up-rain-depth, up-terrain-wire5, up-varying-prune, up-varying-struct, up-padded-bounds | already in f1bb66f: dropped |
 | player-lean | already in f1bb66f (rot_x/rot_y in radians, lerped body yaw): dropped |
 | native-setting-cache | targets the old hooks API (`Game::native_setting`), gone in f1bb66f: dropped; re-check mod settings reads in `native_hooks/mod_settings.rs` if a HUD mod shows up in a profile |
-| pass-merge (1 of 3 hunks), screen-effects-fold (2 of 4), fix-pack-swirl (2 of 6), fix-charged-aura (3 of 6), pack-primitives (3 of 6), leaf-cull-pack-aware (2 + a moved file), fix-slime-translucent (4), adaptive-upload (4 + `remote.rs` gone), anim-frame-compact (9) | still to port: the code they touch changed upstream. Each needs a hand port and a compile, not a fuzzier apply |
+| pass-merge, screen-effects-fold, fix-pack-swirl, fix-slime-translucent, leaf-cull-pack-aware, anim-frame-compact | ported by hand onto f1bb66f and in the stack (each folder has NOTES.md with its tests) |
+| fix-charged-aura (3 of 6 hunks), pack-primitives (3 of 6), adaptive-upload (4 + `remote.rs` gone) | still to port: the code they touch changed upstream. adaptive-upload may be moot: f1bb66f paces uploads itself (`UploadPace`) |
+| keybind-qol (new) | J toggles fullbright again (`key.fullbright`), the key search finds keys by the key they're on, `!` lists only clashes, F3 combos no longer clash with plain keys. Layout: `docs/keybinds.md` |
 
 Speed: five of the nine still-to-port patches are speed patches (pass-merge, adaptive-upload,
 anim-frame-compact, leaf-cull-pack-aware, screen-effects-fold). f1bb66f already paces uploads by frame time
@@ -82,8 +84,9 @@ converted this way, so the pipeline can be built and checked anywhere.
 
 Added 2026-12-09 (picks from the mod research), rows in the tsv waiting for their packages:
 Sunset (MIT; built for the old pre-SDK API, needs a port, and overlaps jobpool-qos and Dynamic FPS), Sky Lyrics
-(Mac port in progress), and four jport conversions in progress: Better Ping Display, Better Mount HUD (GPL-3:
-ship its source with a shared build), Mouse Tweaks, Chat Animation. Durability Tooltip is All Rights Reserved:
+(Mac port in progress), and two jport conversions in progress: Better Ping Display, Better Mount HUD (GPL-3:
+ship its source with a shared build). Mouse Tweaks and Chat Animation turned out to be built into f1bb66f, so
+M1 turns those on in `config/game/horizon-extras.txt` instead of converting them. Durability Tooltip is All Rights Reserved:
 its conversion stays private and local (`mods/jport/` is not in git).
 
 Jade and dynamic lights: their sources are no longer on GitHub. M1's copies are full git clones on the Mac
@@ -119,7 +122,7 @@ hdrSmoothGradients.
 
 ## Checks run
 
-- All 19 stack patches apply to f1bb66f, and `build-m1-f1bb66f.py --check` compiles the patched game with the
+- All 26 stack patches apply to f1bb66f in order, and `build-m1-f1bb66f.py --check` compiles the patched game with the
   sample jport mod linked in (cloud, Linux, `-C target-cpu=native`, 0 warnings).
 - hud-depth-batch's unit tests (cloud).
 - jport's 88 tests pass (11 skipped: they need the Mac's JDK, launcher Rust or the Durability Tooltip jar).
