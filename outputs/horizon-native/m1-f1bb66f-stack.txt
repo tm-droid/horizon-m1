@@ -26,3 +26,5 @@ fix-slime-translucent
 leaf-cull-pack-aware
 anim-frame-compact
 keybind-qol
+fix-charged-aura
+pack-primitives

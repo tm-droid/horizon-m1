@@ -16,9 +16,9 @@ backported (see outputs/horizon-native research notes `upstream-2026-11-25.md`).
 
 ## M1's patches on f1bb66f
 
-`outputs/horizon-native/m1-f1bb66f-stack.txt`, applied in order by `build-m1-f1bb66f.py`: 26 patches (25 from M1, plus keybind-qol). All
+`outputs/horizon-native/m1-f1bb66f-stack.txt`, applied in order by `build-m1-f1bb66f.py`: 28 patches (27 from M1, plus keybind-qol). All
 apply cleanly to the exact f1bb66f source, and the game with them and the sample jport mod compiles
-(`cargo check --release`, no warnings; cloud, 2026-12-09).
+(`cargo check --release`, no warnings; cloud, 2026-12-16).
 
 | fix7 patch | on f1bb66f |
 |---|---|
@@ -31,7 +31,8 @@ apply cleanly to the exact f1bb66f source, and the game with them and the sample
 | player-lean | already in f1bb66f (rot_x/rot_y in radians, lerped body yaw): dropped |
 | native-setting-cache | targets the old hooks API (`Game::native_setting`), gone in f1bb66f: dropped; re-check mod settings reads in `native_hooks/mod_settings.rs` if a HUD mod shows up in a profile |
 | pass-merge, screen-effects-fold, fix-pack-swirl, fix-slime-translucent, leaf-cull-pack-aware, anim-frame-compact | ported by hand onto f1bb66f and in the stack (each folder has NOTES.md with its tests) |
-| fix-charged-aura (3 of 6 hunks), pack-primitives (3 of 6), adaptive-upload (4 + `remote.rs` gone) | still to port: the code they touch changed upstream. adaptive-upload may be moot: f1bb66f paces uploads itself (`UploadPace`) |
+| fix-charged-aura, pack-primitives | ported by hand (Dec 16): the code they touch changed upstream. pack-primitives was rebuilt for f1bb66f's staged primitives; upstream fixed the same thing in nightly 7ec3f5b, so drop it on the next rebase |
+| adaptive-upload | dropped: f1bb66f paces uploads itself (`UploadPace`); see its NOTES.md |
 | keybind-qol (new) | J toggles fullbright again (`key.fullbright`), the key search finds keys by the key they're on, `!` lists only clashes, F3 combos no longer clash with plain keys. Layout: `docs/keybinds.md` |
 
 Speed: five of the nine still-to-port patches are speed patches (pass-merge, adaptive-upload,
@@ -122,7 +123,7 @@ hdrSmoothGradients.
 
 ## Checks run
 
-- All 26 stack patches apply to f1bb66f in order, and `build-m1-f1bb66f.py --check` compiles the patched game with the
+- All 28 stack patches apply to f1bb66f in order, and `build-m1-f1bb66f.py --check` compiles the patched game with the
   sample jport mod linked in (cloud, Linux, `-C target-cpu=native`, 0 warnings).
 - hud-depth-batch's unit tests (cloud).
 - jport's 88 tests pass (11 skipped: they need the Mac's JDK, launcher Rust or the Durability Tooltip jar).
@@ -150,3 +151,11 @@ made for main can't go back.
 
 Plan: stay on f1bb66f now; move to the first nightly after it (pinned commit, same scripts, re-port those
 three patches), then do the one A/B against M1 there.
+
+## Newer upstream (checked 2026-12-16)
+
+GitLab main had 1,708 commits since Dec 9; the newest nightly and SDK is 7ec3f5b (Dec 13). The
+mod registry still pins f1bb66f (25 mods, unchanged since Dec 9), so the build stays on f1bb66f
+until the registry moves. On 7ec3f5b, 13 of the 26 patches then in the stack applied cleanly.
+Upstream main (after that nightly) adds a shader-pack toggle extra key on K, which clashes with
+Sky Lyrics' K: move one of them on the next rebase.
