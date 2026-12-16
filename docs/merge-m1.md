@@ -57,6 +57,15 @@ the way upstream's own `horizon-hot-paths-game` links its benchmark mod:
 4. Each mod's `horizon-mod.toml` and assets go to `horizon-native-mods/<id>/` beside the executable, which the
    game checks against the linked list at start.
 
+A mod with source mixins (the minimap) goes through upstream's own tool first: the script runs
+`horizon-mixins apply` (GitLab horizon-rust/horizon-mixins e59da909, with `tools/mixins/narrow-reference-rule.patch`)
+on a copy of the patched game, after writing the generated module lists the launcher would, and brings the
+changed files back. The tool refuses `#[path = "../.."]` modules and needs `Game<'_>` spelled out, so the
+script prepares the copy for it. Upstream's own route compiles such a mod against a prebuilt game whose
+internals are all made public; M1 compiles from source instead and makes public only the few private items
+the mod's code names (the check lists them, 15 fields and types in `lod.rs` and `pictures.rs` for the minimap).
+That leaves the rest of the game as upstream ships it.
+
 No JVM, no wasm sandbox, no dylib. A jport mod's Java runtime (`jrt`) is a few small Rust modules compiled
 into the mod; it runs only inside the hooks the mod uses (for the tooltip mods: when a tooltip is drawn).
 
@@ -78,9 +87,13 @@ converted this way, so the pipeline can be built and checked anywhere.
 | M1 mod | on the merge |
 |---|---|
 | toggle_sprint, fullbright_horizon, dynamiclights, fps_overlay | f1bb66f does these itself |
-| appleskin, minimap(+worldmap/waypoints), armor_status, status_effect_hud, dynamic_fps | registry native mods (appleskin_hzn, minimap_worldmap_waypoints_reworked 0.7.9, ukus_armor_hud, statuseffectbars, dynamicfps) to rebuild against f1bb66f and link in |
+| appleskin, dynamic_fps | Jorungandr's native rewrites (appleskin_hzn 0.2.1, dynamicfps 0.2.2, MIT), linked in |
+| minimap(+worldmap/waypoints) | minimap_worldmap_waypoints_reworked 0.7.18 (GPL-3.0), linked in with its 12 source mixins and 4 modules. GPL: a shared M1 build carries its source |
+| armor_status, status_effect_hud | CayMac97's own mods (MIT), moved from M1's source patches onto the SDK's HUD hook (`mods/native/armor_status`, `mods/native/status_effect_hud`). The registry picks (ukus_armor_hud, statuseffectbars) draw nothing on f1bb66f |
 | zoom, jade | registry versions are wasm only: port natively (or convert a Java zoom mod with jport) rather than run the sandbox |
-| light_overlay, chatheads, held_item_info, crosshair_indicator | no equivalent: native ports |
+| held_item_info | AltMugen's mod (MIT), ported onto the SDK's selected-item-name layer (`mods/native/held_item_info`) |
+| crosshair_indicator | CayMac97's mod (MIT), ported onto the SDK's crosshair layer (`mods/native/crosshair_indicator`) |
+| light_overlay, chatheads | no equivalent: native ports still to do |
 | cem_alias | M1's own CEM alias bundle: becomes a source patch |
 
 Added 2026-12-09 (picks from the mod research), rows in the tsv waiting for their packages:
@@ -128,6 +141,11 @@ hdrSmoothGradients.
 - hud-depth-batch's unit tests (cloud).
 - jport's 88 tests pass (11 skipped: they need the Mac's JDK, launcher Rust or the Durability Tooltip jar).
 - The sample Java mod converts with no missing references.
+- `--check` with the minimap mixins, appleskin_hzn, dynamicfps and the jport mod linked in compiles the game (cloud,
+  2026-12-16; 7 warnings, all in the minimap's own code).
+- armor_status, status_effect_hud, held_item_info and crosshair_indicator compile against the SDK with 0 warnings,
+  and their 14 unit tests pass (cloud, 2026-12-16). A full `--check` with all 8 mods linked was stopped before it
+  finished.
 - Not run anywhere yet: a Mac build, a game run, frame-rate numbers.
 
 ## GitLab (asked 2026-12-09)

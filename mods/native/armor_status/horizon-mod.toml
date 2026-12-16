@@ -1,0 +1,14 @@
+id = "armor_status"
+name = "Armor Status"
+version = "1.1.0"
+description = "Shows your armour and held items with their durability, coloured green, yellow, orange or red as they wear down."
+authors = ["CayMac97"]
+license = "MIT"
+api = "0.2"
+side = "client"
+capabilities = ["registries"]
+
+[native]
+game = "26.3"
+horizon = "f1bb66f353cf67f2aa4665293fc75c8d91186fc7"
+mixins = "e59da9094f0c2fdda6c627fe9eff22dec6a906f0"

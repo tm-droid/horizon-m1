@@ -1,0 +1,14 @@
+id = "status_effect_hud"
+name = "Status Effect HUD"
+version = "1.1.0"
+description = "Lists your active effects with their icons, levels, a countdown that turns orange then flashes red as it runs out, and a bar in the effect's colour."
+authors = ["CayMac97"]
+license = "MIT"
+api = "0.2"
+side = "client"
+capabilities = ["registries"]
+
+[native]
+game = "26.3"
+horizon = "f1bb66f353cf67f2aa4665293fc75c8d91186fc7"
+mixins = "e59da9094f0c2fdda6c627fe9eff22dec6a906f0"

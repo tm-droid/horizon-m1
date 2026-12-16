@@ -79,7 +79,9 @@ def manifest_of(package):
     if "native" not in m:
         raise SystemExit(f"{package}: horizon-mod.toml has no [native] table; only native/trait mods link in")
     side = {"client": "Client", "server": "Server", "both": "Both"}[m.get("side", "both")]
-    return {"id": m["id"], "version": m["version"], "side": side}
+    native = m["native"]
+    return {"id": m["id"], "version": m["version"], "side": side,
+            "mixin": native.get("mixin", []), "module": native.get("module", [])}
 
 
 def stage_mod(work, package, index):
@@ -89,6 +91,7 @@ def stage_mod(work, package, index):
     shutil.copytree(package, dst, ignore=shutil.ignore_patterns("target", ".horizon", ".git", ".DS_Store"))
     cargo = dst / "Cargo.toml"
     text = cargo.read_text()
+    man["lib"] = tomllib.loads(text)["package"]["name"].replace("-", "_")
     # The package depends on `.horizon/sdk/api/crates/horizon-mod-api` (the SDK the launcher stages);
     # here the SDK is this workspace, so the same crate is two levels up.
     text, n = re.subn(r'(?m)^horizon-mod-api\s*=\s*\{[^}]*\}', 'horizon-mod-api = { path = "../../crates/horizon-mod-api" }',
@@ -102,6 +105,238 @@ def stage_mod(work, package, index):
     man["crate"] = f"m1_mod_{index}"
     man["package"] = f'm1-mod-{man["id"].replace("_", "-")}'
     return man
+
+
+# Registry mods name `Game::method`; f1bb66f declares `impl Game<'_>`, which horizon-mixins indexes as
+# `Game<'_>` and matches exactly.
+LIFETIME_TYPES = ("Game",)
+CLIMBING_PATH = re.compile(r'^#\[path = "([^"]*\.\./[^"]*)"\]\s*\n((?:pub(?:\([^)]*\))? )?mod (\w+);)', re.M)
+
+
+def relocate_climbing_paths(root):
+    """horizon-mixins refuses `#[path]` with `..`; f1bb66f has a few on unconditional modules
+    (mobs/creatures -> ../../creatures/*.rs). In the tool's input copy only, give each such module its
+    file under its own name. Returns {relocated copy: original} and the files whose `#[path]` was dropped."""
+    moved, edited = {}, set()
+    src = root / "crates/horizon-client/src"
+    for path in sorted(src.rglob("*.rs")):
+        text = path.read_text()
+        if "#[path" not in text or ".." not in text:
+            continue
+
+        def repl(m):
+            prev = text[:m.start()].rstrip("\n").rsplit("\n", 1)[-1].strip()
+            if prev.startswith("#[cfg"):
+                return m.group(0)
+            base = path.parent if path.name in ("mod.rs", "lib.rs", "main.rs") else path.with_suffix("")
+            target = Path(os.path.normpath(base / m.group(1)))
+            if not target.is_file():
+                return m.group(0)
+            dest = base / f"{m.group(3)}.rs"
+            if dest.exists() or (base / m.group(3) / "mod.rs").exists():
+                sys.exit(f"mixins: cannot relocate {target}: {dest} exists")
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(target, dest)
+            moved[dest.relative_to(root).as_posix()] = target.relative_to(root).as_posix()
+            return m.group(2)
+
+        new = CLIMBING_PATH.sub(repl, text)
+        if new != text:
+            path.write_text(new)
+            edited.add(path.relative_to(root).as_posix())
+    return moved, edited
+
+
+def tool_bundle(work, man, dest):
+    """horizon-mixins' input for one staged mod: its source files and `horizon-mixin.toml`, made from its
+    `[[native.mixin]]` / `[[native.module]]` rows the way the launcher's `tool_manifest` makes it."""
+    src = work / MODS_DIR / man["id"]
+    shutil.copytree(src / "src", dest / "src")
+    rows = []
+    for row in man["mixin"]:
+        row = dict(row)
+        for t in LIFETIME_TYPES:
+            row["target"] = row["target"].replace(f"::{t}::", f"::{t}<'_>::")
+        rows.append(row)
+
+    def value(v):
+        if isinstance(v, bool):
+            return "true" if v else "false"
+        if isinstance(v, (int, float)):
+            return str(v)
+        if isinstance(v, list):
+            return "[" + ", ".join(value(x) for x in v) + "]"
+        if isinstance(v, dict):
+            return "{" + ", ".join(f"{k} = {value(x)}" for k, x in v.items()) + "}"
+        return json.dumps(v)
+
+    out = [f'[mod]\nid = {json.dumps(man["id"])}\nversion = {json.dumps(man["version"])}\n',
+           f'[compatibility]\nhorizon_revision = "{REVISION}"\n']
+    for name, table in (("module", man["module"]), ("injection", rows)):
+        for row in table:
+            out.append(f"[[{name}]]\n" + "".join(f"{k} = {value(v)}\n" for k, v in row.items()))
+    (dest / "horizon-mixin.toml").write_text("\n".join(out))
+
+
+# The launcher's source step before horizon-mixins reads a game copy: write the generated module
+# lists into it. Compiled against the work tree's own horizon-mod-api-gen. Never run on a pristine tree.
+MATERIALIZE_MAIN = """\
+fn main() {
+    let root = std::env::args_os().nth(1).expect("usage: m1-materialize DIR");
+    if let Err(why) = horizon_mod_api_gen::materialize_game_modules(std::path::Path::new(&root)) {
+        eprintln!("{why}");
+        std::process::exit(1);
+    }
+}
+"""
+
+
+def apply_mixins(work, lab, mods, tool, cargo, env):
+    """Apply the mods' source mixins and support modules to the patched game, as the launcher's
+    compile route does: materialize the generated module lists in a copy, run `horizon-mixins apply`,
+    then bring each changed file back. The mod crate becomes a dependency of horizon-client, where its
+    modules now live."""
+    if not tool or not Path(tool).is_file():
+        sys.exit(f"mods {[m['id'] for m in mods]} have source mixins; pass --mixins-tool (horizon-mixins "
+                 "e59da909 with tools/mixins/narrow-reference-rule.patch)")
+    inp, bundles, out = lab / "mixins-in", lab / "mixins-mods", lab / "mixins-out"
+    for d in (inp, bundles, out):
+        shutil.rmtree(d, ignore_errors=True)
+    # The tool refuses symlinks: copy their targets instead.
+    shutil.copytree(work, inp, symlinks=False, ignore=shutil.ignore_patterns(".git", "target", ".DS_Store"))
+    (inp / ".horizon-revision").write_text(REVISION)
+    helper = lab / "m1-materialize"
+    (helper / "src").mkdir(parents=True, exist_ok=True)
+    (helper / "src/main.rs").write_text(MATERIALIZE_MAIN)
+    (helper / "Cargo.toml").write_text(
+        '[package]\nname = "m1-materialize"\nversion = "0.0.0"\nedition = "2024"\npublish = false\n'
+        f'[dependencies]\nhorizon-mod-api-gen = {{ path = {json.dumps(str(work / "crates/horizon-mod-api-gen"))} }}\n'
+        "[workspace]\n")
+    shutil.copy2(work / "Cargo.lock", helper / "Cargo.lock")
+    for name in ("rust-toolchain.toml", "rust-toolchain"):
+        if (work / name).exists():
+            shutil.copy2(work / name, helper / name)
+    with open(lab / "materialize.log", "w") as log:
+        rc = subprocess.run([cargo, "run", "--quiet", "--release", "--offline", "--manifest-path",
+                             str(helper / "Cargo.toml"), "--", str(inp)], env=env, stdout=log,
+                            stderr=subprocess.STDOUT).returncode
+    if rc:
+        sys.exit(f"materializing the game's module lists failed: {(lab / 'materialize.log').read_text()[-1500:]}")
+    moved, edited = relocate_climbing_paths(inp)
+    for man in mods:
+        tool_bundle(work, man, bundles / man["id"])
+    with open(lab / "mixins.log", "w") as log:
+        rc = subprocess.run([tool, "apply", "--workspace", str(inp), "--mods", str(bundles), "--out", str(out)],
+                            env=env, stdout=log, stderr=subprocess.STDOUT).returncode
+    if rc:
+        sys.exit(f"horizon-mixins apply failed: {(lab / 'mixins.log').read_text()[-1500:]}")
+    changed = []
+    for p in sorted(out.rglob("*")):
+        if not p.is_file():
+            continue
+        rel = p.relative_to(out).as_posix()
+        if "/" not in rel or rel.startswith(("target/", ".horizon-mixins")):
+            continue  # the stage's own records (.horizon-mixins-stage.json, native-post-build.json)
+        before = inp / rel
+        if before.is_file() and before.read_bytes() == p.read_bytes():
+            continue
+        if rel in edited:
+            sys.exit(f"mixins changed {rel}, whose #[path] modules were relocated for the tool; not supported")
+        dest = work / moved.get(rel, rel)
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(p, dest)
+        changed.append(moved.get(rel, rel))
+    client = work / "crates/horizon-client/Cargo.toml"
+    text = client.read_text()
+    for man in mods:
+        if not man["module"]:
+            continue
+        line = (f'{man["lib"]} = {{ package = "{man["package"]}", path = "../../{MODS_DIR}/{man["id"]}" }}\n')
+        text, n = re.subn(r"(?m)^\[dependencies\]\n", "[dependencies]\n" + line.replace("\\", "\\\\"), text, count=1)
+        if n != 1:
+            sys.exit("horizon-client/Cargo.toml has no [dependencies] table")
+    client.write_text(text)
+    print(json.dumps({"mixins": [m["id"] for m in mods], "changed": changed}), flush=True)
+    return changed
+
+
+VIS = r"(?:pub(?:\([^)]*\))?\s+)?"
+
+
+def open_private_items(work, lab, cargo_cmd, env):
+    """Mod modules placed in the game read a few items the game keeps private: upstream's mod build reaches
+    them through its widened prebuilt game. Widen only those, as the compiler names them (E0603 private
+    item, E0616 private field), so the rest of the game's code is compiled as M1 always was."""
+    opened = []
+    for attempt in range(6):
+        r = subprocess.run(cargo_cmd + ["--message-format=json"], env=env, capture_output=True, text=True)
+        edits, other = {}, []
+        for line in r.stdout.splitlines():
+            try:
+                m = json.loads(line)
+            except ValueError:
+                continue
+            d = m.get("message") if m.get("reason") == "compiler-message" else None
+            if not d or d["level"] != "error":
+                continue
+            code = (d.get("code") or {}).get("code")
+            t = re.match(r"type `([\w:]+)` is private$", d["message"])
+            if code is None and t:
+                name = t.group(1).rsplit("::", 1)[-1]
+                found = []
+                for src in (work / "crates").glob("*/src/**/*.rs"):
+                    text = src.read_text()
+                    for im in re.finditer(rf"(?m)^[ \t]*{VIS}(?:struct|enum|type|union) {name}\b", text):
+                        found.append((src, text.count("\n", 0, im.start() + 1) + 1))
+                if len(found) != 1:
+                    sys.exit(f"cannot open type {name}: {len(found)} definitions")
+                edits.setdefault(found[0][0], set()).add(("item", found[0][1]))
+            elif code == "E0603":
+                spans = [sp for c in d["children"] if "is defined here" in c["message"] for sp in c["spans"]]
+                if len(spans) != 1:
+                    sys.exit(f"cannot open {d['message']}: no single definition")
+                edits.setdefault(work / spans[0]["file_name"], set()).add(("item", spans[0]["line_start"]))
+            elif code in ("E0616", "E0451"):
+                f = re.match(r"fields? (.*) of struct `([\w:]+)` (?:is|are) private", d["message"])
+                if not f:
+                    sys.exit(f"cannot open {d['message']}")
+                name = f.group(2).rsplit("::", 1)[-1]
+                for field in re.findall(r"`(\w+)`", f.group(1)):
+                    found = []
+                    for src in (work / "crates").glob("*/src/**/*.rs"):
+                        text = src.read_text()
+                        for sm in re.finditer(rf"(?m)^[ \t]*{VIS}struct {name}\b[^{{;]*\{{", text):
+                            depth, i = 1, sm.end()
+                            while depth and i < len(text):
+                                depth += {"{": 1, "}": -1}.get(text[i], 0)
+                                i += 1
+                            body = text[sm.end():i]
+                            fm = re.search(rf"(?m)^[ \t]*{VIS}{field}\s*:", body)
+                            if fm:
+                                found.append((src, text.count("\n", 0, sm.end() + fm.start() + 1) + 1))
+                    if len(found) != 1:
+                        sys.exit(f"cannot open field {field} of {name}: {len(found)} definitions")
+                    edits.setdefault(found[0][0], set()).add(("field", found[0][1]))
+            else:
+                other.append(d["rendered"])  # often a knock-on of a private item: judged once none is left
+        if not edits and other:
+            sys.exit(f"mod modules do not compile: {other[0][:1500]}")
+        if not edits:
+            if r.returncode:
+                sys.exit(f"cargo check failed before the mod build: {r.stderr[-1500:]}")
+            (lab / "opened-items.json").write_text(json.dumps(opened, indent=1) + "\n")
+            return opened
+        for path, lines in edits.items():
+            text = path.read_text().split("\n")
+            for _, n in sorted(lines):
+                old = text[n - 1]
+                new = re.sub(rf"^(\s*){VIS}", r"\1pub ", old, count=1)
+                if new == old:
+                    sys.exit(f"cannot open {path}:{n}: {old.strip()}")
+                text[n - 1] = new
+                opened.append(f"{path.relative_to(work).as_posix()}:{n}: {new.strip()}")
+            path.write_text("\n".join(text))
+    sys.exit(f"private items still unresolved after 6 passes: {opened}")
 
 
 def game_crate(mods):
@@ -213,6 +448,10 @@ def main():
     ap.add_argument("--target-dir", default=str(CARGO_TARGET))
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--check", action="store_true", help="cargo check the game crate; no build, no install")
+    ap.add_argument("--mixins-tool", default=os.environ.get("HORIZON_MIXINS"),
+                    help="horizon-mixins binary (e59da909 + narrow-reference-rule.patch), for mods with source mixins")
+    ap.add_argument("--ignore-rust-version", action="store_true",
+                    help="pass --ignore-rust-version to cargo (a cloud check on an older rustc than the Mac's 1.99.1)")
     ap.add_argument("--rustflags", default="-C target-cpu=native",
                     help="RUSTFLAGS; upstream's tools/build-runtime.sh uses target-cpu=native")
     a = ap.parse_args()
@@ -256,6 +495,12 @@ def main():
     ids = [m["id"] for m in linked]
     if len(ids) != len(set(ids)):
         sys.exit(f"duplicate mod ids: {ids}")
+    mixed = [m for m in linked if m["mixin"] or m["module"]]
+    mixin_files = []
+    if mixed:
+        menv = clean_env()
+        menv["CARGO_TARGET_DIR"] = a.target_dir
+        mixin_files = apply_mixins(work, lab, mixed, a.mixins_tool, a.cargo, menv)
     cargo_toml, main_rs = game_crate(linked)
     (work / GAME_CRATE / "src").mkdir(parents=True, exist_ok=True)
     (work / GAME_CRATE / "Cargo.toml").write_text(cargo_toml)
@@ -263,7 +508,8 @@ def main():
     add_member(work)
     identity = tree_digest(work)
     version = f"native-{SHORT}-m1-{a.tag}-{identity[:12]}"
-    summary = {"version": version, "work": str(work), "linked": ids, "skipped": skipped, "patches": list(hashes)}
+    summary = {"version": version, "work": str(work), "linked": ids, "skipped": skipped, "patches": list(hashes),
+               "mixin_files": mixin_files}
     (lab / "mods.json").write_text(json.dumps(summary, indent=2) + "\n")
     print(json.dumps(summary), flush=True)
     if a.dry_run:
@@ -279,7 +525,13 @@ def main():
     # Cargo.lock: the new crates are path crates with no new registry dependencies, so `--locked` holds once
     # cargo records them; `--offline` keeps the build from fetching anything.
     cmd = [a.cargo, verb, "--release", "--manifest-path", str(work / "Cargo.toml"), "-p", "horizon-m1-game",
-           "--bin", BIN]
+           "--bin", BIN] + (["--ignore-rust-version"] if a.ignore_rust_version else [])
+    opened = []
+    if mixed:
+        check = [a.cargo, "check", "--release", "--manifest-path", str(work / "Cargo.toml"), "-p", "horizon-client"]
+        opened = open_private_items(work, lab, check + (["--ignore-rust-version"] if a.ignore_rust_version else []),
+                                    env)
+        print(json.dumps({"opened": opened}), flush=True)
     t0 = time.time()
     with open(lab / f"cargo-{verb}.log", "w") as log:
         rc = subprocess.run(cmd, env=env, stdout=log, stderr=subprocess.STDOUT, start_new_session=True).returncode

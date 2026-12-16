@@ -4,20 +4,20 @@
 #       port = M1 mod with no f1bb66f equivalent yet (needs a native port); wasm = runs sandboxed (not linked, slower; avoided).
 m1_durability_numbers	jport	mods/samples/m1_durability_numbers	sample Java mod converted by jport; proves the Java -> Rust -> linked path
 durabilitytooltip	jport	mods/jport/durabilitytooltip	Durability Tooltip 1.1.6, converted on the Mac (jport convert <jar> --out mods/jport/durabilitytooltip). All Rights Reserved: kept private and local, never in git or a shared build
-appleskin	native		was soufied/AppleSkin-Horizon (mixins); registry appleskin_hzn 0.2.0 (Jorungandr, pin 5ef7734) to rebuild against f1bb66f
+appleskin	native	mods/native/appleskin_hzn	registry appleskin_hzn 0.2.1 (Jorungandr, MIT, source ad7c3ce), linked as a trait mod
 zoom	port		was horizon-mods zoom (mixins); registry zoom is wasm only; port natively or convert a Java zoom mod with jport
-minimap_worldmap_waypoints_reworked	native		registry 0.7.9 (Gurov08ruS, pin 0a875da) to rebuild against f1bb66f; replaces both minimap rows
+minimap_worldmap_waypoints_reworked	native	mods/native/minimap_worldmap_waypoints_reworked	0.7.18 (Gurov08ruS, GPL-3.0-only, source dc5a921, built for f1bb66f): Hooks crate linked, 12 source mixins + 4 modules applied by horizon-mixins; replaces both minimap rows
 fps_overlay	builtin		f1bb66f has the overlay:fps setting (extras.rs); cheaper than the 2.9 MB wasm mod
 fullbright_horizon	builtin		f1bb66f has fullbright itself (options.rs); M1 keeps the fullbright-shaderpack and fullbright-inputs patches. Its J toggle key comes back as key.fullbright (keybind-qol patch)
-armor_status	native		registry ukus_armor_hud to rebuild against f1bb66f
-status_effect_hud	native		registry statuseffectbars to rebuild against f1bb66f
+armor_status	native	mods/native/armor_status	Armor Status 1.1.0 (CayMac97, MIT): moved from its old source patch onto the SDK (render_gui_post); registry ukus_armor_hud draws nothing, so not used
+status_effect_hud	native	mods/native/status_effect_hud	Status Effect HUD 1.1.0 (CayMac97, MIT): moved from its old source patch onto the SDK (render_gui_post); registry statuseffectbars needs mixins it lacks, so not used
 toggle_sprint	builtin		f1bb66f has toggle sprint (control.rs, play_input.rs); its separate toggle-sneak key (Right Shift) is dropped, Right Shift opens the HUD editor
 light_overlay	port		no registry equivalent (F7 light-level overlay); needs a native port. When ported, default key U (F7 is a media key on a Mac)
 chatheads	port		no registry equivalent; needs a native port
-held_item_info	port		no registry equivalent; needs a native port
+held_item_info	native	mods/native/held_item_info	Held Item Info 0.2.0 (AltMugen, MIT): moved from its old source patch onto the SDK (gui_layer_post after the item name)
 jade	port		registry jade_horizon 0.1.1 is wasm; port natively to keep it out of the sandbox
-dynamic_fps_for_rust	native		registry dynamicfps 0.2.1 (Jorungandr, pin 5ef7734) to rebuild against f1bb66f
-crosshair_indicator	port		no exact equivalent (centered_crosshair is close); needs a native port
+dynamic_fps_for_rust	native	mods/native/dynamicfps	registry dynamicfps 0.2.2 (Jorungandr, MIT, source ad7c3ce), linked as a trait mod
+crosshair_indicator	native	mods/native/crosshair_indicator	Crosshair Indicator 1.1.0 (CayMac97, MIT): moved from its old source patch onto the SDK (gui_layer_post after the crosshair)
 dynamiclights	builtin		f1bb66f has dynamic lights itself
 cem_alias	port		M1's own CEM alias bundle; becomes a source patch on f1bb66f
 # Added 2026-12-09 (picks from the mod research). Rows with no package dir wait for their port.
