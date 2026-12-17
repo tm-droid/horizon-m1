@@ -1,0 +1,2987 @@
+{
+ "format": 1,
+ "generated_from": "mielon's-the-sift-2.0.6-mc26.3-fabric.jar (MIT, mod id the_sift): static reading of the bytecode (ModBlocks, ModFluids, ModItems, BlubItems, ModEntities, ModParticles, ModSounds, SiftExplorationMaps and each block class's createBlockStateDefinition), cross-checked against assets/the_sift/blockstates, items and sounds.json. Raw ids are not listed: the server's fabric:registry/sync gives them.",
+ "notes": {
+  "state_order": "StateDefinition sorts properties by name; the first varies slowest; values are listed in Property.getPossibleValues order (booleans true then false).",
+  "synced_registries": "Fabric API 0.169.4 (fabric-registry-sync-v0 8.0.9) syncs a registry only when it is marked SYNCED and holds a modded entry. The Sift adds entries to these synced ones: minecraft:block, minecraft:item, minecraft:entity_type, minecraft:fluid, minecraft:block_entity_type, minecraft:particle_type, minecraft:sound_event, minecraft:map_decoration_type. It also registers into unsynced ones (creative tab, feature/structure/processor/loot function types, game rules): those never reach the client. It adds no data component, entity data serializer, menu, mob effect, potion, attribute, custom stat or recipe serializer.",
+  "datapack_registries": "Sent in configuration RegistryData, not in the Fabric sync: dimension_type the_sift:the_sift, 11 biomes, world_clock, timeline, damage_type x2, enchantment soul_absorption, painting_variant monarch, jukebox_song rift and wellspring.",
+  "total_block_states": 11418
+ },
+ "placeholders": {
+  "block": "minecraft:stone",
+  "item": "minecraft:barrier",
+  "entity_type": "minecraft:falling_block"
+ },
+ "mods": [
+  {
+   "id": "the_sift",
+   "blocks": [
+    {
+     "id": "the_sift:charoite_block",
+     "states": 1,
+     "looks_like": "minecraft:amethyst_block",
+     "class": "Block"
+    },
+    {
+     "id": "the_sift:siftite_block",
+     "states": 1,
+     "looks_like": "minecraft:diamond_block",
+     "class": "Block"
+    },
+    {
+     "id": "the_sift:sift_portal",
+     "properties": [
+      {
+       "name": "axis",
+       "values": [
+        "x",
+        "z"
+       ]
+      },
+      {
+       "name": "active",
+       "values": [
+        "true",
+        "false"
+       ]
+      }
+     ],
+     "looks_like": "minecraft:nether_portal",
+     "class": "SiftPortalBlock"
+    },
+    {
+     "id": "the_sift:sonorous_deepslate",
+     "properties": [
+      {
+       "name": "mode",
+       "values": [
+        "horn",
+        "note"
+       ]
+      }
+     ],
+     "looks_like": "minecraft:reinforced_deepslate",
+     "class": "SonorousDeepslateBlock"
+    },
+    {
+     "id": "the_sift:siftslate",
+     "states": 1,
+     "looks_like": "minecraft:netherrack",
+     "class": "SiftSpreadingBaseBlock"
+    },
+    {
+     "id": "the_sift:siftslate_growth",
+     "properties": [
+      {
+       "name": "snowy",
+       "values": [
+        "true",
+        "false"
+       ]
+      }
+     ],
+     "looks_like": "minecraft:grass_block",
+     "class": "SiftslateGrowthBlock"
+    },
+    {
+     "id": "the_sift:soulshale",
+     "states": 1,
+     "looks_like": "minecraft:dark_prismarine",
+     "class": "SiftSpreadingBaseBlock"
+    },
+    {
+     "id": "the_sift:soulshale_growth",
+     "properties": [
+      {
+       "name": "snowy",
+       "values": [
+        "true",
+        "false"
+       ]
+      }
+     ],
+     "looks_like": "minecraft:crimson_nylium",
+     "class": "SoulshaleGrowthBlock"
+    },
+    {
+     "id": "the_sift:coral_soil",
+     "states": 1,
+     "looks_like": "minecraft:pink_terracotta",
+     "class": "Block"
+    },
+    {
+     "id": "the_sift:coral_growth",
+     "states": 1,
+     "looks_like": "minecraft:brain_coral_block",
+     "class": "CoralGrowthBlock"
+    },
+    {
+     "id": "the_sift:bright_coral_growth",
+     "states": 1,
+     "looks_like": "minecraft:brain_coral_block",
+     "class": "CoralGrowthBlock"
+    },
+    {
+     "id": "the_sift:blubby_berries_bush",
+     "properties": [
+      {
+       "name": "half",
+       "values": [
+        "upper",
+        "lower"
+       ]
+      },
+      {
+       "name": "grown",
+       "values": [
+        "true",
+        "false"
+       ]
+      }
+     ],
+     "looks_like": "minecraft:rose_bush",
+     "class": "BlubbyBerriesBushBlock"
+    },
+    {
+     "id": "the_sift:coral_bush",
+     "states": 1,
+     "looks_like": "minecraft:pink_tulip",
+     "class": "CoralBushBlock"
+    },
+    {
+     "id": "the_sift:bright_coral_bush",
+     "states": 1,
+     "looks_like": "minecraft:pink_tulip",
+     "class": "CoralBushBlock"
+    },
+    {
+     "id": "the_sift:grim_bush",
+     "states": 1,
+     "looks_like": "minecraft:crimson_roots",
+     "class": "GrimBushBlock"
+    },
+    {
+     "id": "the_sift:soulshale_stairs",
+     "properties": [
+      {
+       "name": "facing",
+       "values": [
+        "north",
+        "south",
+        "west",
+        "east"
+       ]
+      },
+      {
+       "name": "half",
+       "values": [
+        "top",
+        "bottom"
+       ]
+      },
+      {
+       "name": "shape",
+       "values": [
+        "straight",
+        "inner_left",
+        "inner_right",
+        "outer_left",
+        "outer_right"
+       ]
+      },
+      {
+       "name": "waterlogged",
+       "values": [
+        "true",
+        "false"
+       ]
+      }
+     ],
+     "looks_like": "minecraft:dark_prismarine_stairs",
+     "class": "StairBlock"
+    },
+    {
+     "id": "the_sift:soulshale_slab",
+     "properties": [
+      {
+       "name": "type",
+       "values": [
+        "top",
+        "bottom",
+        "double"
+       ]
+      },
+      {
+       "name": "waterlogged",
+       "values": [
+        "true",
+        "false"
+       ]
+      }
+     ],
+     "looks_like": "minecraft:dark_prismarine_slab",
+     "class": "SlabBlock"
+    },
+    {
+     "id": "the_sift:soulshale_wall",
+     "properties": [
+      {
+       "name": "up",
+       "values": [
+        "true",
+        "false"
+       ]
+      },
+      {
+       "name": "north",
+       "values": [
+        "none",
+        "low",
+        "tall"
+       ]
+      },
+      {
+       "name": "east",
+       "values": [
+        "none",
+        "low",
+        "tall"
+       ]
+      },
+      {
+       "name": "south",
+       "values": [
+        "none",
+        "low",
+        "tall"
+       ]
+      },
+      {
+       "name": "west",
+       "values": [
+        "none",
+        "low",
+        "tall"
+       ]
+      },
+      {
+       "name": "waterlogged",
+       "values": [
+        "true",
+        "false"
+       ]
+      }
+     ],
+     "looks_like": "minecraft:prismarine_wall",
+     "class": "WallBlock"
+    },
+    {
+     "id": "the_sift:polished_soulshale",
+     "states": 1,
+     "looks_like": "minecraft:dark_prismarine",
+     "class": "Block"
+    },
+    {
+     "id": "the_sift:polished_soulshale_stairs",
+     "properties": [
+      {
+       "name": "facing",
+       "values": [
+        "north",
+        "south",
+        "west",
+        "east"
+       ]
+      },
+      {
+       "name": "half",
+       "values": [
+        "top",
+        "bottom"
+       ]
+      },
+      {
+       "name": "shape",
+       "values": [
+        "straight",
+        "inner_left",
+        "inner_right",
+        "outer_left",
+        "outer_right"
+       ]
+      },
+      {
+       "name": "waterlogged",
+       "values": [
+        "true",
+        "false"
+       ]
+      }
+     ],
+     "looks_like": "minecraft:dark_prismarine_stairs",
+     "class": "StairBlock"
+    },
+    {
+     "id": "the_sift:polished_soulshale_slab",
+     "properties": [
+      {
+       "name": "type",
+       "values": [
+        "top",
+        "bottom",
+        "double"
+       ]
+      },
+      {
+       "name": "waterlogged",
+       "values": [
+        "true",
+        "false"
+       ]
+      }
+     ],
+     "looks_like": "minecraft:dark_prismarine_slab",
+     "class": "SlabBlock"
+    },
+    {
+     "id": "the_sift:polished_soulshale_wall",
+     "properties": [
+      {
+       "name": "up",
+       "values": [
+        "true",
+        "false"
+       ]
+      },
+      {
+       "name": "north",
+       "values": [
+        "none",
+        "low",
+        "tall"
+       ]
+      },
+      {
+       "name": "east",
+       "values": [
+        "none",
+        "low",
+        "tall"
+       ]
+      },
+      {
+       "name": "south",
+       "values": [
+        "none",
+        "low",
+        "tall"
+       ]
+      },
+      {
+       "name": "west",
+       "values": [
+        "none",
+        "low",
+        "tall"
+       ]
+      },
+      {
+       "name": "waterlogged",
+       "values": [
+        "true",
+        "false"
+       ]
+      }
+     ],
+     "looks_like": "minecraft:prismarine_wall",
+     "class": "WallBlock"
+    },
+    {
+     "id": "the_sift:soulshale_bricks",
+     "states": 1,
+     "looks_like": "minecraft:prismarine_bricks",
+     "class": "Block"
+    },
+    {
+     "id": "the_sift:soulshale_brick_stairs",
+     "properties": [
+      {
+       "name": "facing",
+       "values": [
+        "north",
+        "south",
+        "west",
+        "east"
+       ]
+      },
+      {
+       "name": "half",
+       "values": [
+        "top",
+        "bottom"
+       ]
+      },
+      {
+       "name": "shape",
+       "values": [
+        "straight",
+        "inner_left",
+        "inner_right",
+        "outer_left",
+        "outer_right"
+       ]
+      },
+      {
+       "name": "waterlogged",
+       "values": [
+        "true",
+        "false"
+       ]
+      }
+     ],
+     "looks_like": "minecraft:prismarine_brick_stairs",
+     "class": "StairBlock"
+    },
+    {
+     "id": "the_sift:soulshale_brick_slab",
+     "properties": [
+      {
+       "name": "type",
+       "values": [
+        "top",
+        "bottom",
+        "double"
+       ]
+      },
+      {
+       "name": "waterlogged",
+       "values": [
+        "true",
+        "false"
+       ]
+      }
+     ],
+     "looks_like": "minecraft:prismarine_brick_slab",
+     "class": "SlabBlock"
+    },
+    {
+     "id": "the_sift:soulshale_brick_wall",
+     "properties": [
+      {
+       "name": "up",
+       "values": [
+        "true",
+        "false"
+       ]
+      },
+      {
+       "name": "north",
+       "values": [
+        "none",
+        "low",
+        "tall"
+       ]
+      },
+      {
+       "name": "east",
+       "values": [
+        "none",
+        "low",
+        "tall"
+       ]
+      },
+      {
+       "name": "south",
+       "values": [
+        "none",
+        "low",
+        "tall"
+       ]
+      },
+      {
+       "name": "west",
+       "values": [
+        "none",
+        "low",
+        "tall"
+       ]
+      },
+      {
+       "name": "waterlogged",
+       "values": [
+        "true",
+        "false"
+       ]
+      }
+     ],
+     "looks_like": "minecraft:prismarine_wall",
+     "class": "WallBlock"
+    },
+    {
+     "id": "the_sift:chiseled_soulshale",
+     "states": 1,
+     "looks_like": "minecraft:dark_prismarine",
+     "class": "Block"
+    },
+    {
+     "id": "the_sift:soulshale_totem",
+     "states": 1,
+     "looks_like": "minecraft:dark_prismarine",
+     "class": "Block"
+    },
+    {
+     "id": "the_sift:soulshale_coal_ore",
+     "states": 1,
+     "looks_like": "minecraft:deepslate_coal_ore",
+     "class": "DropExperienceBlock"
+    },
+    {
+     "id": "the_sift:soulshale_diamond_ore",
+     "states": 1,
+     "looks_like": "minecraft:deepslate_diamond_ore",
+     "class": "DropExperienceBlock"
+    },
+    {
+     "id": "the_sift:soulshale_emerald_ore",
+     "states": 1,
+     "looks_like": "minecraft:deepslate_emerald_ore",
+     "class": "DropExperienceBlock"
+    },
+    {
+     "id": "the_sift:soulshale_charoite_ore",
+     "states": 1,
+     "looks_like": "minecraft:deepslate_lapis_ore",
+     "class": "DropExperienceBlock"
+    },
+    {
+     "id": "the_sift:soulshale_siftite_ore",
+     "states": 1,
+     "looks_like": "minecraft:deepslate_diamond_ore",
+     "class": "DropExperienceBlock"
+    },
+    {
+     "id": "the_sift:cobbled_siftslate",
+     "states": 1,
+     "looks_like": "minecraft:netherrack",
+     "class": "Block"
+    },
+    {
+     "id": "the_sift:cobbled_siftslate_stairs",
+     "properties": [
+      {
+       "name": "facing",
+       "values": [
+        "north",
+        "south",
+        "west",
+        "east"
+       ]
+      },
+      {
+       "name": "half",
+       "values": [
+        "top",
+        "bottom"
+       ]
+      },
+      {
+       "name": "shape",
+       "values": [
+        "straight",
+        "inner_left",
+        "inner_right",
+        "outer_left",
+        "outer_right"
+       ]
+      },
+      {
+       "name": "waterlogged",
+       "values": [
+        "true",
+        "false"
+       ]
+      }
+     ],
+     "looks_like": "minecraft:red_nether_brick_stairs",
+     "class": "StairBlock"
+    },
+    {
+     "id": "the_sift:cobbled_siftslate_slab",
+     "properties": [
+      {
+       "name": "type",
+       "values": [
+        "top",
+        "bottom",
+        "double"
+       ]
+      },
+      {
+       "name": "waterlogged",
+       "values": [
+        "true",
+        "false"
+       ]
+      }
+     ],
+     "looks_like": "minecraft:red_nether_brick_slab",
+     "class": "SlabBlock"
+    },
+    {
+     "id": "the_sift:cobbled_siftslate_wall",
+     "properties": [
+      {
+       "name": "up",
+       "values": [
+        "true",
+        "false"
+       ]
+      },
+      {
+       "name": "north",
+       "values": [
+        "none",
+        "low",
+        "tall"
+       ]
+      },
+      {
+       "name": "east",
+       "values": [
+        "none",
+        "low",
+        "tall"
+       ]
+      },
+      {
+       "name": "south",
+       "values": [
+        "none",
+        "low",
+        "tall"
+       ]
+      },
+      {
+       "name": "west",
+       "values": [
+        "none",
+        "low",
+        "tall"
+       ]
+      },
+      {
+       "name": "waterlogged",
+       "values": [
+        "true",
+        "false"
+       ]
+      }
+     ],
+     "looks_like": "minecraft:red_nether_brick_wall",
+     "class": "WallBlock"
+    },
+    {
+     "id": "the_sift:siftslate_bricks",
+     "states": 1,
+     "looks_like": "minecraft:red_nether_bricks",
+     "class": "Block"
+    },
+    {
+     "id": "the_sift:siftslate_brick_stairs",
+     "properties": [
+      {
+       "name": "facing",
+       "values": [
+        "north",
+        "south",
+        "west",
+        "east"
+       ]
+      },
+      {
+       "name": "half",
+       "values": [
+        "top",
+        "bottom"
+       ]
+      },
+      {
+       "name": "shape",
+       "values": [
+        "straight",
+        "inner_left",
+        "inner_right",
+        "outer_left",
+        "outer_right"
+       ]
+      },
+      {
+       "name": "waterlogged",
+       "values": [
+        "true",
+        "false"
+       ]
+      }
+     ],
+     "looks_like": "minecraft:red_nether_brick_stairs",
+     "class": "StairBlock"
+    },
+    {
+     "id": "the_sift:siftslate_brick_slab",
+     "properties": [
+      {
+       "name": "type",
+       "values": [
+        "top",
+        "bottom",
+        "double"
+       ]
+      },
+      {
+       "name": "waterlogged",
+       "values": [
+        "true",
+        "false"
+       ]
+      }
+     ],
+     "looks_like": "minecraft:red_nether_brick_slab",
+     "class": "SlabBlock"
+    },
+    {
+     "id": "the_sift:siftslate_brick_wall",
+     "properties": [
+      {
+       "name": "up",
+       "values": [
+        "true",
+        "false"
+       ]
+      },
+      {
+       "name": "north",
+       "values": [
+        "none",
+        "low",
+        "tall"
+       ]
+      },
+      {
+       "name": "east",
+       "values": [
+        "none",
+        "low",
+        "tall"
+       ]
+      },
+      {
+       "name": "south",
+       "values": [
+        "none",
+        "low",
+        "tall"
+       ]
+      },
+      {
+       "name": "west",
+       "values": [
+        "none",
+        "low",
+        "tall"
+       ]
+      },
+      {
+       "name": "waterlogged",
+       "values": [
+        "true",
+        "false"
+       ]
+      }
+     ],
+     "looks_like": "minecraft:red_nether_brick_wall",
+     "class": "WallBlock"
+    },
+    {
+     "id": "the_sift:chiseled_siftslate",
+     "states": 1,
+     "looks_like": "minecraft:red_nether_bricks",
+     "class": "Block"
+    },
+    {
+     "id": "the_sift:sift_rubble",
+     "states": 1,
+     "looks_like": "minecraft:red_sand",
+     "class": "SiftRubbleBlock"
+    },
+    {
+     "id": "the_sift:ichor_glass",
+     "states": 1,
+     "looks_like": "minecraft:light_blue_stained_glass",
+     "class": "SiftGlassBlock"
+    },
+    {
+     "id": "the_sift:ichor_glass_pane",
+     "properties": [
+      {
+       "name": "north",
+       "values": [
+        "true",
+        "false"
+       ]
+      },
+      {
+       "name": "east",
+       "values": [
+        "true",
+        "false"
+       ]
+      },
+      {
+       "name": "west",
+       "values": [
+        "true",
+        "false"
+       ]
+      },
+      {
+       "name": "south",
+       "values": [
+        "true",
+        "false"
+       ]
+      },
+      {
+       "name": "waterlogged",
+       "values": [
+        "true",
+        "false"
+       ]
+      }
+     ],
+     "looks_like": "minecraft:light_blue_stained_glass_pane",
+     "class": "IronBarsBlock"
+    },
+    {
+     "id": "the_sift:ichor_snow_block",
+     "states": 1,
+     "looks_like": "minecraft:snow_block",
+     "class": "Block"
+    },
+    {
+     "id": "the_sift:ichor_snow",
+     "properties": [
+      {
+       "name": "layers",
+       "values": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8"
+       ]
+      }
+     ],
+     "looks_like": "minecraft:snow",
+     "class": "SnowLayerBlock"
+    },
+    {
+     "id": "the_sift:sculkflower_crop",
+     "properties": [
+      {
+       "name": "age",
+       "values": [
+        "0",
+        "1",
+        "2"
+       ]
+      }
+     ],
+     "looks_like": "minecraft:nether_wart",
+     "class": "SculkflowerCropBlock"
+    },
+    {
+     "id": "the_sift:sculkflower",
+     "states": 1,
+     "looks_like": "minecraft:cactus_flower",
+     "class": "SculkflowerBlock"
+    },
+    {
+     "id": "the_sift:royal_sculk",
+     "properties": [
+      {
+       "name": "active",
+       "values": [
+        "true",
+        "false"
+       ]
+      }
+     ],
+     "looks_like": "minecraft:sculk",
+     "class": "RoyalSculkBlock"
+    },
+    {
+     "id": "the_sift:healthy_sculk",
+     "states": 1,
+     "looks_like": "minecraft:nether_wart_block",
+     "class": "HealthySculkSoilBlock"
+    },
+    {
+     "id": "the_sift:healthy_sculk_cartilage",
+     "states": 1,
+     "looks_like": "minecraft:bone_block",
+     "class": "HealthySculkSoilBlock"
+    },
+    {
+     "id": "the_sift:healthy_sculk_pores",
+     "states": 1,
+     "looks_like": "minecraft:sponge",
+     "class": "HealthySculkSoilBlock"
+    },
+    {
+     "id": "the_sift:dry_healthy_sculk",
+     "states": 1,
+     "looks_like": "minecraft:honeycomb_block",
+     "class": "HealthySculkSoilBlock"
+    },
+    {
+     "id": "the_sift:dry_healthy_sculk_growth",
+     "states": 1,
+     "looks_like": "minecraft:honeycomb_block",
+     "class": "DryHealthySculkGrowthBlock"
+    },
+    {
+     "id": "the_sift:ichor_cauldron",
+     "properties": [
+      {
+       "name": "level",
+       "values": [
+        "1",
+        "2",
+        "3"
+       ]
+      }
+     ],
+     "looks_like": "minecraft:water_cauldron",
+     "class": "IchorCauldronBlock"
+    },
+    {
+     "id": "the_sift:soul_block",
+     "states": 1,
+     "looks_like": "minecraft:sea_lantern",
+     "class": "SoulBlock"
+    },
+    {
+     "id": "the_sift:overgrown_chard",
+     "states": 1,
+     "looks_like": "minecraft:fern",
+     "class": "SiftPlantBlock"
+    },
+    {
+     "id": "the_sift:overgrown_stalks",
+     "states": 1,
+     "looks_like": "minecraft:fern",
+     "class": "SiftPlantBlock"
+    },
+    {
+     "id": "the_sift:overgrown_fronds",
+     "states": 1,
+     "looks_like": "minecraft:fern",
+     "class": "SiftPlantBlock"
+    },
+    {
+     "id": "the_sift:blue_saucer_bloom",
+     "states": 1,
+     "looks_like": "minecraft:blue_orchid",
+     "class": "SaucerBloomBlock"
+    },
+    {
+     "id": "the_sift:green_saucer_bloom",
+     "states": 1,
+     "looks_like": "minecraft:fern",
+     "class": "SaucerBloomBlock"
+    },
+    {
+     "id": "the_sift:sunburst_plant",
+     "states": 1,
+     "looks_like": "minecraft:dandelion",
+     "class": "SiftPlantBlock"
+    },
+    {
+     "id": "the_sift:whisperbloom",
+     "states": 1,
+     "looks_like": "minecraft:dead_bush",
+     "class": "SiftPlantBlock"
+    },
+    {
+     "id": "the_sift:siftslate_stalks",
+     "states": 1,
+     "looks_like": "minecraft:crimson_roots",
+     "class": "SiftPlantBlock"
+    },
+    {
+     "id": "the_sift:healthy_sculk_sprouts",
+     "states": 1,
+     "looks_like": "minecraft:crimson_roots",
+     "class": "SiftSproutBlock"
+    },
+    {
+     "id": "the_sift:healthy_sculk_cartilage_sprout",
+     "states": 1,
+     "looks_like": "minecraft:dead_bush",
+     "class": "HealthySculkCartilageSproutBlock"
+    },
+    {
+     "id": "the_sift:dry_healthy_sculk_sprouts",
+     "states": 1,
+     "looks_like": "minecraft:dead_bush",
+     "class": "SiftSproutBlock"
+    },
+    {
+     "id": "the_sift:siftslate_hanging_roots",
+     "properties": [
+      {
+       "name": "waterlogged",
+       "values": [
+        "true",
+        "false"
+       ]
+      }
+     ],
+     "looks_like": "minecraft:hanging_roots",
+     "class": "HangingRootsBlock"
+    },
+    {
+     "id": "the_sift:overgrown_hanging_roots",
+     "properties": [
+      {
+       "name": "waterlogged",
+       "values": [
+        "true",
+        "false"
+       ]
+      }
+     ],
+     "looks_like": "minecraft:hanging_roots",
+     "class": "HangingRootsBlock"
+    },
+    {
+     "id": "the_sift:overgrown_willow_planks",
+     "states": 1,
+     "looks_like": "minecraft:warped_planks",
+     "class": "Block"
+    },
+    {
+     "id": "the_sift:overgrown_willow_log",
+     "properties": [
+      {
+       "name": "axis",
+       "values": [
+        "x",
+        "y",
+        "z"
+       ]
+      }
+     ],
+     "looks_like": "minecraft:warped_stem",
+     "class": "RotatedPillarBlock"
+    },
+    {
+     "id": "the_sift:overgrown_willow_wood",
+     "properties": [
+      {
+       "name": "axis",
+       "values": [
+        "x",
+        "y",
+        "z"
+       ]
+      }
+     ],
+     "looks_like": "minecraft:warped_hyphae",
+     "class": "RotatedPillarBlock"
+    },
+    {
+     "id": "the_sift:stripped_overgrown_willow_log",
+     "properties": [
+      {
+       "name": "axis",
+       "values": [
+        "x",
+        "y",
+        "z"
+       ]
+      }
+     ],
+     "looks_like": "minecraft:stripped_warped_stem",
+     "class": "RotatedPillarBlock"
+    },
+    {
+     "id": "the_sift:stripped_overgrown_willow_wood",
+     "properties": [
+      {
+       "name": "axis",
+       "values": [
+        "x",
+        "y",
+        "z"
+       ]
+      }
+     ],
+     "looks_like": "minecraft:stripped_warped_hyphae",
+     "class": "RotatedPillarBlock"
+    },
+    {
+     "id": "the_sift:overgrown_willow_stairs",
+     "properties": [
+      {
+       "name": "facing",
+       "values": [
+        "north",
+        "south",
+        "west",
+        "east"
+       ]
+      },
+      {
+       "name": "half",
+       "values": [
+        "top",
+        "bottom"
+       ]
+      },
+      {
+       "name": "shape",
+       "values": [
+        "straight",
+        "inner_left",
+        "inner_right",
+        "outer_left",
+        "outer_right"
+       ]
+      },
+      {
+       "name": "waterlogged",
+       "values": [
+        "true",
+        "false"
+       ]
+      }
+     ],
+     "looks_like": "minecraft:warped_stairs",
+     "class": "StairBlock"
+    },
+    {
+     "id": "the_sift:overgrown_willow_slab",
+     "properties": [
+      {
+       "name": "type",
+       "values": [
+        "top",
+        "bottom",
+        "double"
+       ]
+      },
+      {
+       "name": "waterlogged",
+       "values": [
+        "true",
+        "false"
+       ]
+      }
+     ],
+     "looks_like": "minecraft:warped_slab",
+     "class": "SlabBlock"
+    },
+    {
+     "id": "the_sift:overgrown_willow_fence",
+     "properties": [
+      {
+       "name": "north",
+       "values": [
+        "true",
+        "false"
+       ]
+      },
+      {
+       "name": "east",
+       "values": [
+        "true",
+        "false"
+       ]
+      },
+      {
+       "name": "west",
+       "values": [
+        "true",
+        "false"
+       ]
+      },
+      {
+       "name": "south",
+       "values": [
+        "true",
+        "false"
+       ]
+      },
+      {
+       "name": "waterlogged",
+       "values": [
+        "true",
+        "false"
+       ]
+      }
+     ],
+     "looks_like": "minecraft:warped_fence",
+     "class": "FenceBlock"
+    },
+    {
+     "id": "the_sift:overgrown_willow_fence_gate",
+     "properties": [
+      {
+       "name": "facing",
+       "values": [
+        "north",
+        "south",
+        "west",
+        "east"
+       ]
+      },
+      {
+       "name": "open",
+       "values": [
+        "true",
+        "false"
+       ]
+      },
+      {
+       "name": "powered",
+       "values": [
+        "true",
+        "false"
+       ]
+      },
+      {
+       "name": "in_wall",
+       "values": [
+        "true",
+        "false"
+       ]
+      }
+     ],
+     "looks_like": "minecraft:warped_fence_gate",
+     "class": "FenceGateBlock"
+    },
+    {
+     "id": "the_sift:overgrown_willow_door",
+     "properties": [
+      {
+       "name": "half",
+       "values": [
+        "upper",
+        "lower"
+       ]
+      },
+      {
+       "name": "facing",
+       "values": [
+        "north",
+        "south",
+        "west",
+        "east"
+       ]
+      },
+      {
+       "name": "open",
+       "values": [
+        "true",
+        "false"
+       ]
+      },
+      {
+       "name": "hinge",
+       "values": [
+        "left",
+        "right"
+       ]
+      },
+      {
+       "name": "powered",
+       "values": [
+        "true",
+        "false"
+       ]
+      }
+     ],
+     "looks_like": "minecraft:warped_door",
+     "class": "DoorBlock"
+    },
+    {
+     "id": "the_sift:overgrown_willow_trapdoor",
+     "properties": [
+      {
+       "name": "facing",
+       "values": [
+        "north",
+        "south",
+        "west",
+        "east"
+       ]
+      },
+      {
+       "name": "open",
+       "values": [
+        "true",
+        "false"
+       ]
+      },
+      {
+       "name": "half",
+       "values": [
+        "top",
+        "bottom"
+       ]
+      },
+      {
+       "name": "powered",
+       "values": [
+        "true",
+        "false"
+       ]
+      },
+      {
+       "name": "waterlogged",
+       "values": [
+        "true",
+        "false"
+       ]
+      }
+     ],
+     "looks_like": "minecraft:warped_trapdoor",
+     "class": "TrapDoorBlock"
+    },
+    {
+     "id": "the_sift:overgrown_willow_pressure_plate",
+     "properties": [
+      {
+       "name": "powered",
+       "values": [
+        "true",
+        "false"
+       ]
+      }
+     ],
+     "looks_like": "minecraft:warped_pressure_plate",
+     "class": "PressurePlateBlock"
+    },
+    {
+     "id": "the_sift:overgrown_willow_button",
+     "properties": [
+      {
+       "name": "facing",
+       "values": [
+        "north",
+        "south",
+        "west",
+        "east"
+       ]
+      },
+      {
+       "name": "powered",
+       "values": [
+        "true",
+        "false"
+       ]
+      },
+      {
+       "name": "face",
+       "values": [
+        "floor",
+        "wall",
+        "ceiling"
+       ]
+      }
+     ],
+     "looks_like": "minecraft:warped_button",
+     "class": "ButtonBlock"
+    },
+    {
+     "id": "the_sift:overgrown_willow_shelf",
+     "properties": [
+      {
+       "name": "facing",
+       "values": [
+        "north",
+        "south",
+        "west",
+        "east"
+       ]
+      },
+      {
+       "name": "powered",
+       "values": [
+        "true",
+        "false"
+       ]
+      },
+      {
+       "name": "side_chain",
+       "values": [
+        "unconnected",
+        "right",
+        "center",
+        "left"
+       ]
+      },
+      {
+       "name": "waterlogged",
+       "values": [
+        "true",
+        "false"
+       ]
+      }
+     ],
+     "looks_like": "minecraft:warped_shelf",
+     "class": "ShelfBlock"
+    },
+    {
+     "id": "the_sift:overgrown_willow_sign",
+     "properties": [
+      {
+       "name": "rotation",
+       "values": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11",
+        "12",
+        "13",
+        "14",
+        "15"
+       ]
+      },
+      {
+       "name": "waterlogged",
+       "values": [
+        "true",
+        "false"
+       ]
+      }
+     ],
+     "looks_like": "minecraft:warped_sign",
+     "class": "StandingSignBlock"
+    },
+    {
+     "id": "the_sift:overgrown_willow_wall_sign",
+     "properties": [
+      {
+       "name": "facing",
+       "values": [
+        "north",
+        "south",
+        "west",
+        "east"
+       ]
+      },
+      {
+       "name": "waterlogged",
+       "values": [
+        "true",
+        "false"
+       ]
+      }
+     ],
+     "looks_like": "minecraft:warped_wall_sign",
+     "class": "WallSignBlock"
+    },
+    {
+     "id": "the_sift:overgrown_willow_hanging_sign",
+     "properties": [
+      {
+       "name": "attached",
+       "values": [
+        "true",
+        "false"
+       ]
+      },
+      {
+       "name": "rotation",
+       "values": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11",
+        "12",
+        "13",
+        "14",
+        "15"
+       ]
+      },
+      {
+       "name": "waterlogged",
+       "values": [
+        "true",
+        "false"
+       ]
+      }
+     ],
+     "looks_like": "minecraft:warped_hanging_sign",
+     "class": "CeilingHangingSignBlock"
+    },
+    {
+     "id": "the_sift:overgrown_willow_wall_hanging_sign",
+     "properties": [
+      {
+       "name": "facing",
+       "values": [
+        "north",
+        "south",
+        "west",
+        "east"
+       ]
+      },
+      {
+       "name": "waterlogged",
+       "values": [
+        "true",
+        "false"
+       ]
+      }
+     ],
+     "looks_like": "minecraft:warped_wall_hanging_sign",
+     "class": "WallHangingSignBlock"
+    },
+    {
+     "id": "the_sift:overgrown_willow_foliage",
+     "properties": [
+      {
+       "name": "distance",
+       "values": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7"
+       ]
+      },
+      {
+       "name": "persistent",
+       "values": [
+        "true",
+        "false"
+       ]
+      },
+      {
+       "name": "waterlogged",
+       "values": [
+        "true",
+        "false"
+       ]
+      }
+     ],
+     "looks_like": "minecraft:azalea_leaves",
+     "class": "OvergrownWillowFoliageBlock"
+    },
+    {
+     "id": "the_sift:overgrown_willow_sapling",
+     "states": 1,
+     "looks_like": "minecraft:azalea",
+     "class": "OvergrownWillowSaplingBlock"
+    },
+    {
+     "id": "the_sift:ash_willow_sapling",
+     "states": 1,
+     "looks_like": "minecraft:pale_oak_sapling",
+     "class": "OvergrownWillowSaplingBlock"
+    },
+    {
+     "id": "the_sift:overgrown_willow_vines",
+     "properties": [
+      {
+       "name": "up",
+       "values": [
+        "true",
+        "false"
+       ]
+      },
+      {
+       "name": "north",
+       "values": [
+        "true",
+        "false"
+       ]
+      },
+      {
+       "name": "east",
+       "values": [
+        "true",
+        "false"
+       ]
+      },
+      {
+       "name": "south",
+       "values": [
+        "true",
+        "false"
+       ]
+      },
+      {
+       "name": "west",
+       "values": [
+        "true",
+        "false"
+       ]
+      },
+      {
+       "name": "clipped",
+       "values": [
+        "true",
+        "false"
+       ]
+      },
+      {
+       "name": "bottom",
+       "values": [
+        "true",
+        "false"
+       ]
+      },
+      {
+       "name": "north_bottom",
+       "values": [
+        "true",
+        "false"
+       ]
+      },
+      {
+       "name": "east_bottom",
+       "values": [
+        "true",
+        "false"
+       ]
+      },
+      {
+       "name": "south_bottom",
+       "values": [
+        "true",
+        "false"
+       ]
+      },
+      {
+       "name": "west_bottom",
+       "values": [
+        "true",
+        "false"
+       ]
+      }
+     ],
+     "looks_like": "minecraft:vine",
+     "class": "OvergrownWillowVinesBlock"
+    },
+    {
+     "id": "the_sift:overgrown_willow_vines_plant",
+     "properties": [
+      {
+       "name": "up",
+       "values": [
+        "true",
+        "false"
+       ]
+      },
+      {
+       "name": "north",
+       "values": [
+        "true",
+        "false"
+       ]
+      },
+      {
+       "name": "east",
+       "values": [
+        "true",
+        "false"
+       ]
+      },
+      {
+       "name": "south",
+       "values": [
+        "true",
+        "false"
+       ]
+      },
+      {
+       "name": "west",
+       "values": [
+        "true",
+        "false"
+       ]
+      },
+      {
+       "name": "clipped",
+       "values": [
+        "true",
+        "false"
+       ]
+      },
+      {
+       "name": "bottom",
+       "values": [
+        "true",
+        "false"
+       ]
+      },
+      {
+       "name": "north_bottom",
+       "values": [
+        "true",
+        "false"
+       ]
+      },
+      {
+       "name": "east_bottom",
+       "values": [
+        "true",
+        "false"
+       ]
+      },
+      {
+       "name": "south_bottom",
+       "values": [
+        "true",
+        "false"
+       ]
+      },
+      {
+       "name": "west_bottom",
+       "values": [
+        "true",
+        "false"
+       ]
+      }
+     ],
+     "looks_like": "minecraft:vine",
+     "class": "OvergrownWillowVinesPlantBlock"
+    },
+    {
+     "id": "the_sift:ash_willow_planks",
+     "states": 1,
+     "looks_like": "minecraft:dark_oak_planks",
+     "class": "Block"
+    },
+    {
+     "id": "the_sift:ash_willow_stairs",
+     "properties": [
+      {
+       "name": "facing",
+       "values": [
+        "north",
+        "south",
+        "west",
+        "east"
+       ]
+      },
+      {
+       "name": "half",
+       "values": [
+        "top",
+        "bottom"
+       ]
+      },
+      {
+       "name": "shape",
+       "values": [
+        "straight",
+        "inner_left",
+        "inner_right",
+        "outer_left",
+        "outer_right"
+       ]
+      },
+      {
+       "name": "waterlogged",
+       "values": [
+        "true",
+        "false"
+       ]
+      }
+     ],
+     "looks_like": "minecraft:dark_oak_stairs",
+     "class": "StairBlock"
+    },
+    {
+     "id": "the_sift:ash_willow_slab",
+     "properties": [
+      {
+       "name": "type",
+       "values": [
+        "top",
+        "bottom",
+        "double"
+       ]
+      },
+      {
+       "name": "waterlogged",
+       "values": [
+        "true",
+        "false"
+       ]
+      }
+     ],
+     "looks_like": "minecraft:dark_oak_slab",
+     "class": "SlabBlock"
+    },
+    {
+     "id": "the_sift:ash_willow_fence",
+     "properties": [
+      {
+       "name": "north",
+       "values": [
+        "true",
+        "false"
+       ]
+      },
+      {
+       "name": "east",
+       "values": [
+        "true",
+        "false"
+       ]
+      },
+      {
+       "name": "west",
+       "values": [
+        "true",
+        "false"
+       ]
+      },
+      {
+       "name": "south",
+       "values": [
+        "true",
+        "false"
+       ]
+      },
+      {
+       "name": "waterlogged",
+       "values": [
+        "true",
+        "false"
+       ]
+      }
+     ],
+     "looks_like": "minecraft:dark_oak_fence",
+     "class": "FenceBlock"
+    },
+    {
+     "id": "the_sift:ash_willow_fence_gate",
+     "properties": [
+      {
+       "name": "facing",
+       "values": [
+        "north",
+        "south",
+        "west",
+        "east"
+       ]
+      },
+      {
+       "name": "open",
+       "values": [
+        "true",
+        "false"
+       ]
+      },
+      {
+       "name": "powered",
+       "values": [
+        "true",
+        "false"
+       ]
+      },
+      {
+       "name": "in_wall",
+       "values": [
+        "true",
+        "false"
+       ]
+      }
+     ],
+     "looks_like": "minecraft:dark_oak_fence_gate",
+     "class": "FenceGateBlock"
+    },
+    {
+     "id": "the_sift:ash_willow_door",
+     "properties": [
+      {
+       "name": "half",
+       "values": [
+        "upper",
+        "lower"
+       ]
+      },
+      {
+       "name": "facing",
+       "values": [
+        "north",
+        "south",
+        "west",
+        "east"
+       ]
+      },
+      {
+       "name": "open",
+       "values": [
+        "true",
+        "false"
+       ]
+      },
+      {
+       "name": "hinge",
+       "values": [
+        "left",
+        "right"
+       ]
+      },
+      {
+       "name": "powered",
+       "values": [
+        "true",
+        "false"
+       ]
+      }
+     ],
+     "looks_like": "minecraft:dark_oak_door",
+     "class": "DoorBlock"
+    },
+    {
+     "id": "the_sift:ash_willow_trapdoor",
+     "properties": [
+      {
+       "name": "facing",
+       "values": [
+        "north",
+        "south",
+        "west",
+        "east"
+       ]
+      },
+      {
+       "name": "open",
+       "values": [
+        "true",
+        "false"
+       ]
+      },
+      {
+       "name": "half",
+       "values": [
+        "top",
+        "bottom"
+       ]
+      },
+      {
+       "name": "powered",
+       "values": [
+        "true",
+        "false"
+       ]
+      },
+      {
+       "name": "waterlogged",
+       "values": [
+        "true",
+        "false"
+       ]
+      }
+     ],
+     "looks_like": "minecraft:dark_oak_trapdoor",
+     "class": "TrapDoorBlock"
+    },
+    {
+     "id": "the_sift:ash_willow_pressure_plate",
+     "properties": [
+      {
+       "name": "powered",
+       "values": [
+        "true",
+        "false"
+       ]
+      }
+     ],
+     "looks_like": "minecraft:dark_oak_pressure_plate",
+     "class": "PressurePlateBlock"
+    },
+    {
+     "id": "the_sift:ash_willow_button",
+     "properties": [
+      {
+       "name": "facing",
+       "values": [
+        "north",
+        "south",
+        "west",
+        "east"
+       ]
+      },
+      {
+       "name": "powered",
+       "values": [
+        "true",
+        "false"
+       ]
+      },
+      {
+       "name": "face",
+       "values": [
+        "floor",
+        "wall",
+        "ceiling"
+       ]
+      }
+     ],
+     "looks_like": "minecraft:dark_oak_button",
+     "class": "ButtonBlock"
+    },
+    {
+     "id": "the_sift:ash_willow_shelf",
+     "properties": [
+      {
+       "name": "facing",
+       "values": [
+        "north",
+        "south",
+        "west",
+        "east"
+       ]
+      },
+      {
+       "name": "powered",
+       "values": [
+        "true",
+        "false"
+       ]
+      },
+      {
+       "name": "side_chain",
+       "values": [
+        "unconnected",
+        "right",
+        "center",
+        "left"
+       ]
+      },
+      {
+       "name": "waterlogged",
+       "values": [
+        "true",
+        "false"
+       ]
+      }
+     ],
+     "looks_like": "minecraft:dark_oak_shelf",
+     "class": "ShelfBlock"
+    },
+    {
+     "id": "the_sift:ash_willow_sign",
+     "properties": [
+      {
+       "name": "rotation",
+       "values": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11",
+        "12",
+        "13",
+        "14",
+        "15"
+       ]
+      },
+      {
+       "name": "waterlogged",
+       "values": [
+        "true",
+        "false"
+       ]
+      }
+     ],
+     "looks_like": "minecraft:dark_oak_sign",
+     "class": "StandingSignBlock"
+    },
+    {
+     "id": "the_sift:ash_willow_wall_sign",
+     "properties": [
+      {
+       "name": "facing",
+       "values": [
+        "north",
+        "south",
+        "west",
+        "east"
+       ]
+      },
+      {
+       "name": "waterlogged",
+       "values": [
+        "true",
+        "false"
+       ]
+      }
+     ],
+     "looks_like": "minecraft:dark_oak_wall_sign",
+     "class": "WallSignBlock"
+    },
+    {
+     "id": "the_sift:ash_willow_hanging_sign",
+     "properties": [
+      {
+       "name": "attached",
+       "values": [
+        "true",
+        "false"
+       ]
+      },
+      {
+       "name": "rotation",
+       "values": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11",
+        "12",
+        "13",
+        "14",
+        "15"
+       ]
+      },
+      {
+       "name": "waterlogged",
+       "values": [
+        "true",
+        "false"
+       ]
+      }
+     ],
+     "looks_like": "minecraft:dark_oak_hanging_sign",
+     "class": "CeilingHangingSignBlock"
+    },
+    {
+     "id": "the_sift:ash_willow_wall_hanging_sign",
+     "properties": [
+      {
+       "name": "facing",
+       "values": [
+        "north",
+        "south",
+        "west",
+        "east"
+       ]
+      },
+      {
+       "name": "waterlogged",
+       "values": [
+        "true",
+        "false"
+       ]
+      }
+     ],
+     "looks_like": "minecraft:dark_oak_wall_hanging_sign",
+     "class": "WallHangingSignBlock"
+    },
+    {
+     "id": "the_sift:ash_willow_log",
+     "properties": [
+      {
+       "name": "axis",
+       "values": [
+        "x",
+        "y",
+        "z"
+       ]
+      }
+     ],
+     "looks_like": "minecraft:dark_oak_log",
+     "class": "RotatedPillarBlock"
+    },
+    {
+     "id": "the_sift:ash_willow_wood",
+     "properties": [
+      {
+       "name": "axis",
+       "values": [
+        "x",
+        "y",
+        "z"
+       ]
+      }
+     ],
+     "looks_like": "minecraft:dark_oak_wood",
+     "class": "RotatedPillarBlock"
+    },
+    {
+     "id": "the_sift:stripped_ash_willow_log",
+     "properties": [
+      {
+       "name": "axis",
+       "values": [
+        "x",
+        "y",
+        "z"
+       ]
+      }
+     ],
+     "looks_like": "minecraft:stripped_dark_oak_log",
+     "class": "RotatedPillarBlock"
+    },
+    {
+     "id": "the_sift:stripped_ash_willow_wood",
+     "properties": [
+      {
+       "name": "axis",
+       "values": [
+        "x",
+        "y",
+        "z"
+       ]
+      }
+     ],
+     "looks_like": "minecraft:stripped_dark_oak_wood",
+     "class": "RotatedPillarBlock"
+    },
+    {
+     "id": "the_sift:ash_willow_foliage",
+     "properties": [
+      {
+       "name": "distance",
+       "values": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7"
+       ]
+      },
+      {
+       "name": "persistent",
+       "values": [
+        "true",
+        "false"
+       ]
+      },
+      {
+       "name": "waterlogged",
+       "values": [
+        "true",
+        "false"
+       ]
+      }
+     ],
+     "looks_like": "minecraft:pale_oak_leaves",
+     "class": "OvergrownWillowFoliageBlock"
+    },
+    {
+     "id": "the_sift:ash_willow_vines",
+     "properties": [
+      {
+       "name": "up",
+       "values": [
+        "true",
+        "false"
+       ]
+      },
+      {
+       "name": "north",
+       "values": [
+        "true",
+        "false"
+       ]
+      },
+      {
+       "name": "east",
+       "values": [
+        "true",
+        "false"
+       ]
+      },
+      {
+       "name": "south",
+       "values": [
+        "true",
+        "false"
+       ]
+      },
+      {
+       "name": "west",
+       "values": [
+        "true",
+        "false"
+       ]
+      },
+      {
+       "name": "clipped",
+       "values": [
+        "true",
+        "false"
+       ]
+      },
+      {
+       "name": "bottom",
+       "values": [
+        "true",
+        "false"
+       ]
+      },
+      {
+       "name": "north_bottom",
+       "values": [
+        "true",
+        "false"
+       ]
+      },
+      {
+       "name": "east_bottom",
+       "values": [
+        "true",
+        "false"
+       ]
+      },
+      {
+       "name": "south_bottom",
+       "values": [
+        "true",
+        "false"
+       ]
+      },
+      {
+       "name": "west_bottom",
+       "values": [
+        "true",
+        "false"
+       ]
+      }
+     ],
+     "looks_like": "minecraft:vine",
+     "class": "OvergrownWillowVinesBlock"
+    },
+    {
+     "id": "the_sift:ash_willow_vines_plant",
+     "properties": [
+      {
+       "name": "up",
+       "values": [
+        "true",
+        "false"
+       ]
+      },
+      {
+       "name": "north",
+       "values": [
+        "true",
+        "false"
+       ]
+      },
+      {
+       "name": "east",
+       "values": [
+        "true",
+        "false"
+       ]
+      },
+      {
+       "name": "south",
+       "values": [
+        "true",
+        "false"
+       ]
+      },
+      {
+       "name": "west",
+       "values": [
+        "true",
+        "false"
+       ]
+      },
+      {
+       "name": "clipped",
+       "values": [
+        "true",
+        "false"
+       ]
+      },
+      {
+       "name": "bottom",
+       "values": [
+        "true",
+        "false"
+       ]
+      },
+      {
+       "name": "north_bottom",
+       "values": [
+        "true",
+        "false"
+       ]
+      },
+      {
+       "name": "east_bottom",
+       "values": [
+        "true",
+        "false"
+       ]
+      },
+      {
+       "name": "south_bottom",
+       "values": [
+        "true",
+        "false"
+       ]
+      },
+      {
+       "name": "west_bottom",
+       "values": [
+        "true",
+        "false"
+       ]
+      }
+     ],
+     "looks_like": "minecraft:vine",
+     "class": "OvergrownWillowVinesPlantBlock"
+    },
+    {
+     "id": "the_sift:siftslate_coal_ore",
+     "states": 1,
+     "looks_like": "minecraft:deepslate_coal_ore",
+     "class": "DropExperienceBlock"
+    },
+    {
+     "id": "the_sift:siftslate_diamond_ore",
+     "states": 1,
+     "looks_like": "minecraft:deepslate_diamond_ore",
+     "class": "DropExperienceBlock"
+    },
+    {
+     "id": "the_sift:siftslate_emerald_ore",
+     "states": 1,
+     "looks_like": "minecraft:deepslate_emerald_ore",
+     "class": "DropExperienceBlock"
+    },
+    {
+     "id": "the_sift:siftslate_charoite_ore",
+     "states": 1,
+     "looks_like": "minecraft:deepslate_lapis_ore",
+     "class": "DropExperienceBlock"
+    },
+    {
+     "id": "the_sift:siftslate_siftite_ore",
+     "states": 1,
+     "looks_like": "minecraft:deepslate_diamond_ore",
+     "class": "DropExperienceBlock"
+    },
+    {
+     "id": "the_sift:reinforced_siftslate",
+     "states": 1,
+     "looks_like": "minecraft:reinforced_deepslate",
+     "class": "Block"
+    },
+    {
+     "id": "the_sift:reinforced_soulshale",
+     "states": 1,
+     "looks_like": "minecraft:reinforced_deepslate",
+     "class": "Block"
+    },
+    {
+     "id": "the_sift:ichor",
+     "properties": [
+      {
+       "name": "level",
+       "values": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11",
+        "12",
+        "13",
+        "14",
+        "15"
+       ]
+      }
+     ],
+     "looks_like": "minecraft:water",
+     "class": "LiquidBlock"
+    }
+   ],
+   "fluids": [
+    {
+     "id": "the_sift:ichor",
+     "class": "IchorFluid$Source (extends WaterFluid)",
+     "looks_like": "minecraft:water",
+     "properties": [
+      {
+       "name": "falling",
+       "values": [
+        "true",
+        "false"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "the_sift:flowing_ichor",
+     "class": "IchorFluid$Flowing",
+     "looks_like": "minecraft:flowing_water",
+     "properties": [
+      {
+       "name": "falling",
+       "values": [
+        "true",
+        "false"
+       ]
+      },
+      {
+       "name": "level",
+       "values": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8"
+       ]
+      }
+     ]
+    }
+   ],
+   "items": [
+    "the_sift:ichor_bucket",
+    "the_sift:charoite_block",
+    "the_sift:siftite_block",
+    "the_sift:sonorous_deepslate",
+    "the_sift:siftslate",
+    "the_sift:siftslate_growth",
+    "the_sift:soulshale",
+    "the_sift:soulshale_growth",
+    "the_sift:coral_soil",
+    "the_sift:coral_growth",
+    "the_sift:bright_coral_growth",
+    "the_sift:coral_bush",
+    "the_sift:bright_coral_bush",
+    "the_sift:grim_bush",
+    "the_sift:soulshale_stairs",
+    "the_sift:soulshale_slab",
+    "the_sift:soulshale_wall",
+    "the_sift:polished_soulshale",
+    "the_sift:polished_soulshale_stairs",
+    "the_sift:polished_soulshale_slab",
+    "the_sift:polished_soulshale_wall",
+    "the_sift:soulshale_bricks",
+    "the_sift:soulshale_brick_stairs",
+    "the_sift:soulshale_brick_slab",
+    "the_sift:soulshale_brick_wall",
+    "the_sift:chiseled_soulshale",
+    "the_sift:soulshale_totem",
+    "the_sift:soulshale_coal_ore",
+    "the_sift:soulshale_diamond_ore",
+    "the_sift:soulshale_emerald_ore",
+    "the_sift:soulshale_charoite_ore",
+    "the_sift:soulshale_siftite_ore",
+    "the_sift:cobbled_siftslate",
+    "the_sift:cobbled_siftslate_stairs",
+    "the_sift:cobbled_siftslate_slab",
+    "the_sift:cobbled_siftslate_wall",
+    "the_sift:siftslate_bricks",
+    "the_sift:siftslate_brick_stairs",
+    "the_sift:siftslate_brick_slab",
+    "the_sift:siftslate_brick_wall",
+    "the_sift:chiseled_siftslate",
+    "the_sift:sift_rubble",
+    "the_sift:ichor_glass",
+    "the_sift:ichor_glass_pane",
+    "the_sift:ichor_snow_block",
+    "the_sift:ichor_snow",
+    "the_sift:sculkflower",
+    "the_sift:royal_sculk",
+    "the_sift:healthy_sculk",
+    "the_sift:healthy_sculk_cartilage",
+    "the_sift:healthy_sculk_pores",
+    "the_sift:dry_healthy_sculk",
+    "the_sift:dry_healthy_sculk_growth",
+    "the_sift:soul_block",
+    "the_sift:overgrown_chard",
+    "the_sift:overgrown_stalks",
+    "the_sift:overgrown_fronds",
+    "the_sift:blue_saucer_bloom",
+    "the_sift:green_saucer_bloom",
+    "the_sift:sunburst_plant",
+    "the_sift:whisperbloom",
+    "the_sift:siftslate_stalks",
+    "the_sift:healthy_sculk_sprouts",
+    "the_sift:healthy_sculk_cartilage_sprout",
+    "the_sift:dry_healthy_sculk_sprouts",
+    "the_sift:siftslate_hanging_roots",
+    "the_sift:overgrown_hanging_roots",
+    "the_sift:overgrown_willow_planks",
+    "the_sift:overgrown_willow_log",
+    "the_sift:overgrown_willow_wood",
+    "the_sift:stripped_overgrown_willow_log",
+    "the_sift:stripped_overgrown_willow_wood",
+    "the_sift:overgrown_willow_stairs",
+    "the_sift:overgrown_willow_slab",
+    "the_sift:overgrown_willow_fence",
+    "the_sift:overgrown_willow_fence_gate",
+    "the_sift:overgrown_willow_door",
+    "the_sift:overgrown_willow_trapdoor",
+    "the_sift:overgrown_willow_pressure_plate",
+    "the_sift:overgrown_willow_button",
+    "the_sift:overgrown_willow_shelf",
+    "the_sift:overgrown_willow_sign",
+    "the_sift:overgrown_willow_hanging_sign",
+    "the_sift:overgrown_willow_foliage",
+    "the_sift:overgrown_willow_sapling",
+    "the_sift:ash_willow_sapling",
+    "the_sift:overgrown_willow_vines",
+    "the_sift:ash_willow_planks",
+    "the_sift:ash_willow_stairs",
+    "the_sift:ash_willow_slab",
+    "the_sift:ash_willow_fence",
+    "the_sift:ash_willow_fence_gate",
+    "the_sift:ash_willow_door",
+    "the_sift:ash_willow_trapdoor",
+    "the_sift:ash_willow_pressure_plate",
+    "the_sift:ash_willow_button",
+    "the_sift:ash_willow_shelf",
+    "the_sift:ash_willow_sign",
+    "the_sift:ash_willow_hanging_sign",
+    "the_sift:ash_willow_log",
+    "the_sift:ash_willow_wood",
+    "the_sift:stripped_ash_willow_log",
+    "the_sift:stripped_ash_willow_wood",
+    "the_sift:ash_willow_foliage",
+    "the_sift:ash_willow_vines",
+    "the_sift:siftslate_coal_ore",
+    "the_sift:siftslate_diamond_ore",
+    "the_sift:siftslate_emerald_ore",
+    "the_sift:siftslate_charoite_ore",
+    "the_sift:siftslate_siftite_ore",
+    "the_sift:reinforced_siftslate",
+    "the_sift:reinforced_soulshale",
+    "the_sift:singer_spawn_egg",
+    "the_sift:echo_golem_spawn_egg",
+    "the_sift:dark_sniffer_spawn_egg",
+    "the_sift:seedling_spawn_egg",
+    "the_sift:scavenger_spawn_egg",
+    "the_sift:stalker_spawn_egg",
+    "the_sift:nuzzle_spawn_egg",
+    "the_sift:monarch_spawn_egg",
+    "the_sift:slabber_spawn_egg",
+    "the_sift:nester_spawn_egg",
+    "the_sift:pollinator_spawn_egg",
+    "the_sift:ash_willow_boat",
+    "the_sift:ash_willow_chest_boat",
+    "the_sift:overgrown_willow_boat",
+    "the_sift:overgrown_willow_chest_boat",
+    "the_sift:ichor_shard",
+    "the_sift:charoite",
+    "the_sift:siftite_nugget",
+    "the_sift:siftite_ingot",
+    "the_sift:pollinator_drool",
+    "the_sift:ichor_snowball",
+    "the_sift:ichor_bottle",
+    "the_sift:raw_slabber_meat",
+    "the_sift:cooked_slabber_meat",
+    "the_sift:blubby_berries",
+    "the_sift:raw_nuzzle_meat",
+    "the_sift:cooked_nuzzle_meat",
+    "the_sift:raw_sifter_meat",
+    "the_sift:cooked_sifter_meat",
+    "the_sift:sift_rift",
+    "the_sift:music_disc_rift",
+    "the_sift:music_disc_wellspring",
+    "the_sift:sculkflower_seeds",
+    "the_sift:siftite_sword",
+    "the_sift:siftite_shovel",
+    "the_sift:siftite_pickaxe",
+    "the_sift:siftite_axe",
+    "the_sift:siftite_hoe",
+    "the_sift:siftite_spear",
+    "the_sift:sifter_hide",
+    "the_sift:sifter_cap",
+    "the_sift:siftite_helmet",
+    "the_sift:siftite_chestplate",
+    "the_sift:siftite_leggings",
+    "the_sift:siftite_boots",
+    "the_sift:siftite_upgrade_smithing_template",
+    "the_sift:monarch_membrane",
+    "the_sift:monarch_elytra",
+    "the_sift:monarch_upgrade_smithing_template",
+    "the_sift:blub_spawn_egg",
+    "the_sift:abandoned_camp_wastes_map",
+    "the_sift:abandoned_camp_overgrown_map",
+    "the_sift:abandoned_camp_coral_map",
+    "the_sift:buried_sculkers_lair_map"
+   ],
+   "entity_types": [
+    "the_sift:singer",
+    "the_sift:echo_golem",
+    "the_sift:dark_sniffer",
+    "the_sift:blub",
+    "the_sift:seedling",
+    "the_sift:scavenger",
+    "the_sift:scavenger_projectile",
+    "the_sift:monarch",
+    "the_sift:monarch_echo",
+    "the_sift:monarch_summon_projectile",
+    "the_sift:monarch_explosion_projectile",
+    "the_sift:stalker",
+    "the_sift:nuzzle",
+    "the_sift:slabber",
+    "the_sift:nester",
+    "the_sift:pollinator",
+    "the_sift:pollinator_projectile",
+    "the_sift:rift",
+    "the_sift:mini_rift",
+    "the_sift:siftite_return",
+    "the_sift:ash_willow_boat",
+    "the_sift:ash_willow_chest_boat",
+    "the_sift:overgrown_willow_boat",
+    "the_sift:overgrown_willow_chest_boat"
+   ],
+   "block_entity_types": [
+    "the_sift:sift_portal",
+    "the_sift:sonorous_deepslate",
+    "the_sift:ichor_cauldron"
+   ],
+   "particle_types": [
+    {
+     "id": "the_sift:pollinator_drool",
+     "options": "none"
+    },
+    {
+     "id": "the_sift:sift_parallax",
+     "options": "none"
+    },
+    {
+     "id": "the_sift:sift_note",
+     "options": "none"
+    },
+    {
+     "id": "the_sift:sound_wave",
+     "options": "none"
+    },
+    {
+     "id": "the_sift:singer_sound_wave",
+     "options": "none"
+    },
+    {
+     "id": "the_sift:canyon_soul",
+     "options": "none"
+    },
+    {
+     "id": "the_sift:soul_fragment",
+     "options": "none"
+    },
+    {
+     "id": "the_sift:ichor_surface_mist",
+     "options": "none"
+    },
+    {
+     "id": "the_sift:ichor_bubble",
+     "options": "none"
+    },
+    {
+     "id": "the_sift:ichor_splash",
+     "options": "none"
+    },
+    {
+     "id": "the_sift:ichor_rain_splash",
+     "options": "none"
+    },
+    {
+     "id": "the_sift:ichor_soul_surface",
+     "options": "none"
+    },
+    {
+     "id": "the_sift:ichor_soul_rising",
+     "options": "none"
+    },
+    {
+     "id": "the_sift:ichor_soul_body",
+     "options": "none"
+    }
+   ],
+   "sound_events": [
+    "the_sift:block.dark_sniffer.bloom",
+    "the_sift:block.royal_sculk.activate",
+    "the_sift:block.royal_sculk.deactivate",
+    "the_sift:block.sift_portal.ambient",
+    "the_sift:block.sift_portal.trigger",
+    "the_sift:block.sonorous_deepslate.sound_1",
+    "the_sift:block.sonorous_deepslate.sound_2",
+    "the_sift:block.sonorous_deepslate.sound_3",
+    "the_sift:block.sonorous_deepslate.sound_4",
+    "the_sift:block.sonorous_deepslate.sound_5",
+    "the_sift:block.sonorous_deepslate.sound_6",
+    "the_sift:block.sonorous_deepslate.sound_7",
+    "the_sift:block.sonorous_deepslate.sound_8",
+    "the_sift:block.soulshale.break",
+    "the_sift:block.soulshale.hit",
+    "the_sift:block.soulshale.place",
+    "the_sift:block.soulshale.step",
+    "the_sift:entity.blub.attack",
+    "the_sift:entity.blub.death",
+    "the_sift:entity.blub.hop",
+    "the_sift:entity.blub.hurt",
+    "the_sift:entity.blub.idle_air",
+    "the_sift:entity.blub.idle_water",
+    "the_sift:entity.blub.splash",
+    "the_sift:entity.blub.swim",
+    "the_sift:entity.dark_sniffer.sniff",
+    "the_sift:entity.echo_golem.ambient",
+    "the_sift:entity.echo_golem.death",
+    "the_sift:entity.echo_golem.hurt",
+    "the_sift:entity.echo_golem.item_drop",
+    "the_sift:entity.echo_golem.item_get",
+    "the_sift:entity.echo_golem.spawn",
+    "the_sift:entity.echo_golem.step",
+    "the_sift:entity.monarch.ambient",
+    "the_sift:entity.monarch.attack",
+    "the_sift:entity.monarch.dash",
+    "the_sift:entity.monarch.death",
+    "the_sift:entity.monarch.hurt",
+    "the_sift:entity.monarch.projectile_explode",
+    "the_sift:entity.monarch.projectile_launch",
+    "the_sift:entity.monarch.projectile_loop",
+    "the_sift:entity.monarch.step",
+    "the_sift:entity.nester.aggressive",
+    "the_sift:entity.nester.ambient",
+    "the_sift:entity.nester.attack",
+    "the_sift:entity.nester.death",
+    "the_sift:entity.nester.enraged",
+    "the_sift:entity.nester.hurt",
+    "the_sift:entity.nester.step",
+    "the_sift:entity.nuzzle.ambient",
+    "the_sift:entity.nuzzle.death",
+    "the_sift:entity.nuzzle.hurt",
+    "the_sift:entity.nuzzle.step",
+    "the_sift:entity.pollinator.aggressive",
+    "the_sift:entity.pollinator.ambient",
+    "the_sift:entity.pollinator.death",
+    "the_sift:entity.pollinator.drool_explosion",
+    "the_sift:entity.pollinator.drool_fire",
+    "the_sift:entity.pollinator.drool_land",
+    "the_sift:entity.pollinator.exhale",
+    "the_sift:entity.pollinator.hurt",
+    "the_sift:entity.pollinator.inhale",
+    "the_sift:entity.pollinator.run",
+    "the_sift:entity.pollinator.step",
+    "the_sift:entity.rift.appear",
+    "the_sift:entity.scavenger.ambient",
+    "the_sift:entity.scavenger.death",
+    "the_sift:entity.scavenger.hurt",
+    "the_sift:entity.scavenger.movement",
+    "the_sift:entity.scavenger.projectile_explode",
+    "the_sift:entity.scavenger.projectile_launch",
+    "the_sift:entity.scavenger.projectile_loop",
+    "the_sift:entity.seedling.aggressive",
+    "the_sift:entity.seedling.ambient",
+    "the_sift:entity.seedling.attack",
+    "the_sift:entity.seedling.death",
+    "the_sift:entity.seedling.hurt",
+    "the_sift:entity.seedling.open_mouth",
+    "the_sift:entity.seedling.run",
+    "the_sift:entity.seedling.step",
+    "the_sift:entity.singer.death",
+    "the_sift:entity.singer.dig",
+    "the_sift:entity.singer.emerge",
+    "the_sift:entity.singer.happy",
+    "the_sift:entity.singer.hurt",
+    "the_sift:entity.singer.idle",
+    "the_sift:entity.singer.sing",
+    "the_sift:entity.slabber.ambient",
+    "the_sift:entity.slabber.death",
+    "the_sift:entity.slabber.hurt",
+    "the_sift:entity.slabber.step",
+    "the_sift:entity.stalker.ambient",
+    "the_sift:entity.stalker.attack",
+    "the_sift:entity.stalker.dash",
+    "the_sift:entity.stalker.death",
+    "the_sift:entity.stalker.hurt",
+    "the_sift:entity.stalker.step",
+    "the_sift:item.ichor_bottle.empty",
+    "the_sift:item.ichor_bottle.fill",
+    "the_sift:item.ichor_bucket.empty",
+    "the_sift:item.ichor_bucket.fill",
+    "the_sift:item.siftite_armor.equip",
+    "the_sift:music.biome.coral",
+    "the_sift:music.biome.corrupted_sift",
+    "the_sift:music.biome.ichor_snowy_peaks",
+    "the_sift:music.biome.organic_desert",
+    "the_sift:music.biome.overgrown",
+    "the_sift:music.biome.sift_wastes",
+    "the_sift:music.biome.siftslate_caves",
+    "the_sift:music.biome.soulshale_caves",
+    "the_sift:music_disc.rift",
+    "the_sift:music_disc.wellspring",
+    "the_sift:sift_intro",
+    "the_sift:sonorous_autoplay_glitch",
+    "the_sift:the_sift_portal_close",
+    "the_sift:the_sift_portal_open"
+   ],
+   "map_decoration_types": [
+    "the_sift:abandoned_camp_wastes",
+    "the_sift:abandoned_camp_overgrown",
+    "the_sift:abandoned_camp_coral",
+    "the_sift:sculkers_lair"
+   ],
+   "data_components": [],
+   "entity_data_serializers": []
+  }
+ ]
+}

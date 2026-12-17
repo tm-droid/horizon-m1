@@ -1,0 +1,22 @@
+id = "the_sift_geckolib"
+name = "The Sift: GeckoLib creatures"
+version = "2.0.6"
+description = "Draws The Sift 2.0.6's animated creatures (singer, echo golem, blub, seedling, nester, slabber, nuzzle, stalker, scavenger, monarch, pollinator and their projectiles) with Horizon's GeckoLib port, so they show on a server running the Fabric mod."
+license = "MIT"
+credits = "The Sift by Mielon (MIT, models, animations and textures unchanged from the 2.0.6 jar); renderers converted for Horizon."
+authors = ["Mielon"]
+api = "0.2"
+side = "client"
+# The Sift's own namespace: its models, animations, textures and the entity types declared
+# under data/the_sift/horizon/entity_type/ (so a Fabric server's the_sift:* entities arrive as
+# these types, not as the placeholder).
+namespaces = ["the_sift"]
+capabilities = ["registries"]
+
+[dependencies]
+geckolib = "^5"
+
+[native]
+game = "26.3"
+horizon = "f1bb66f353cf67f2aa4665293fc75c8d91186fc7"
+mixins = "e59da9094f0c2fdda6c627fe9eff22dec6a906f0"

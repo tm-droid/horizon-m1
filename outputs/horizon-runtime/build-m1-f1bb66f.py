@@ -91,7 +91,8 @@ def stage_mod(work, package, index):
     shutil.copytree(package, dst, ignore=shutil.ignore_patterns("target", ".horizon", ".git", ".DS_Store"))
     cargo = dst / "Cargo.toml"
     text = cargo.read_text()
-    man["lib"] = tomllib.loads(text)["package"]["name"].replace("-", "_")
+    man["source_package"] = tomllib.loads(text)["package"]["name"]
+    man["lib"] = man["source_package"].replace("-", "_")
     # The package depends on `.horizon/sdk/api/crates/horizon-mod-api` (the SDK the launcher stages);
     # here the SDK is this workspace, so the same crate is two levels up.
     text, n = re.subn(r'(?m)^horizon-mod-api\s*=\s*\{[^}]*\}', 'horizon-mod-api = { path = "../../crates/horizon-mod-api" }',
@@ -105,6 +106,18 @@ def stage_mod(work, package, index):
     man["crate"] = f"m1_mod_{index}"
     man["package"] = f'm1-mod-{man["id"].replace("_", "-")}'
     return man
+
+
+def link_mod_deps(work, mods):
+    """A linked mod may depend on another linked mod by path (`../<id>`, as the packages sit side by side in
+    mods/native/ and in m1-mods/); its package was renamed by stage_mod, so rename it in the dependents too."""
+    renamed = {m["source_package"]: m["package"] for m in mods}
+    for m in mods:
+        cargo = work / MODS_DIR / m["id"] / "Cargo.toml"
+        text = cargo.read_text()
+        new = re.sub(r'package\s*=\s*"([^"]+)"', lambda g: f'package = "{renamed.get(g.group(1), g.group(1))}"', text)
+        if new != text:
+            cargo.write_text(new)
 
 
 # Registry mods name `Game::method`; f1bb66f declares `impl Game<'_>`, which horizon-mixins indexes as
@@ -421,7 +434,9 @@ def add_member(work):
 
 
 def lay_out_packages(work, mods, dest):
-    """`horizon-native-mods/<id>/`: each linked mod's manifest, assets and icon, as Runtime::load reads them."""
+    """`horizon-native-mods/<id>/`: each linked mod's manifest, assets and icon, as Runtime::load reads them,
+    and the content manifests of the server mods it stands for (`mod-content/`, read when joining a Fabric
+    server: modded_servers::fabric_registry::installed_manifests)."""
     root = dest / "horizon-native-mods"
     shutil.rmtree(root, ignore_errors=True)
     for m in mods:
@@ -431,7 +446,7 @@ def lay_out_packages(work, mods, dest):
         for name in ("horizon-mod.toml", "icon.png"):
             if (src / name).exists():
                 shutil.copy2(src / name, out / name)
-        for sub in ("assets", "data"):
+        for sub in ("assets", "data", "mod-content"):
             if (src / sub).is_dir():
                 shutil.copytree(src / sub, out / sub)
 
@@ -492,6 +507,7 @@ def main():
             continue
         linked.append(stage_mod(work, package, len(linked)))
         print(f"mod {row['id']}: linked ({row['kind']})", flush=True)
+    link_mod_deps(work, linked)
     ids = [m["id"] for m in linked]
     if len(ids) != len(set(ids)):
         sys.exit(f"duplicate mod ids: {ids}")

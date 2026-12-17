@@ -28,3 +28,4 @@ anim-frame-compact
 keybind-qol
 fix-charged-aura
 pack-primitives
+fabric-sift

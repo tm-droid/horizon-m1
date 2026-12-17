@@ -1,0 +1,13 @@
+{
+  "format": 1,
+  "generated_from": "geckolib-fabric 5.5.7 jar (bytecode of GeckoLibConstants / registration classes)",
+  "notes": {
+    "synced": "GeckoLib registers one entry in a synced registry: data component geckolib:stack_animatable_id (codec VarLong). Horizon already builds this one in, so this file only documents it; loading it is harmless. It registers no blocks, items, entity types, serializers or particles. Fabric API itself registers no entries in any synced registry, so no fabric-api.json is needed."
+  },
+  "mods": [
+    {
+      "id": "geckolib",
+      "data_components": [{"id": "geckolib:stack_animatable_id", "codec": "varlong"}]
+    }
+  ]
+}

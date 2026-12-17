@@ -1,0 +1,56 @@
+{
+  "format_version": "1.12.0",
+  "minecraft:geometry": [
+    {
+      "description": {
+        "identifier": "geometry.drake",
+        "texture_width": 64,
+        "texture_height": 32,
+        "visible_bounds_width": 2,
+        "visible_bounds_height": 2.5,
+        "visible_bounds_offset": [0, 0.75, 0]
+      },
+      "bones": [
+        { "name": "root", "pivot": [0, 0, 0] },
+        {
+          "name": "body",
+          "parent": "root",
+          "pivot": [0, 12, 0],
+          "rotation": [10, 20, 30],
+          "cubes": [
+            { "origin": [-4, 6, -3], "size": [8, 10, 6], "uv": [0, 0] }
+          ]
+        },
+        {
+          "name": "head",
+          "parent": "body",
+          "pivot": [0, 16, -2],
+          "cubes": [
+            {
+              "origin": [-3, 16, -6],
+              "size": [6, 6, 6],
+              "inflate": 0.5,
+              "uv": {
+                "north": { "uv": [28, 0], "uv_size": [6, 6] },
+                "south": { "uv": [34, 0], "uv_size": [6, 6] },
+                "east": { "uv": [40, 0], "uv_size": [6, 6] },
+                "west": { "uv": [46, 0], "uv_size": [6, 6] },
+                "up": { "uv": [52, 0], "uv_size": [6, 6] }
+              }
+            }
+          ],
+          "locators": { "mouth": [0, 18, -7] }
+        },
+        {
+          "name": "tail",
+          "parent": "body",
+          "pivot": [2, 8, 3],
+          "mirror": true,
+          "cubes": [
+            { "origin": [1, 7, 3], "size": [2, 2, 8], "uv": [0, 16], "pivot": [2, 8, 3], "rotation": [0, 45, 0] }
+          ]
+        }
+      ]
+    }
+  ]
+}

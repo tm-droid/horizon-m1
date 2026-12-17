@@ -1,0 +1,2380 @@
+{
+ "format": 1,
+ "mod": "the_sift",
+ "about": "Synched entity data of every The Sift 2.0.6 entity type: index on the wire (ClientboundSetEntityDataPacket), the accessor, the vanilla EntityDataSerializers it uses and that serializer's 26.3 wire id. Own accessors were read from each class's static initializer (SynchedEntityData.defineId order); inherited ones are vanilla 26.3's, as Horizon's own remote_mob_data.rs indexes them. The Sift defines no custom serializer, so every value reads with vanilla codecs. GeckoLib 5.5.7 adds no entity data (animations go over its own payloads).",
+ "entity_types": {
+  "the_sift:singer": {
+   "class": "mielon.thesift.entity.SingerEntity",
+   "extends": "net.minecraft.world.entity.PathfinderMob",
+   "inherited": [
+    {
+     "index": 0,
+     "name": "Entity.DATA_SHARED_FLAGS_ID",
+     "serializer": "BYTE",
+     "wire_id": 0
+    },
+    {
+     "index": 1,
+     "name": "Entity.DATA_AIR_SUPPLY_ID",
+     "serializer": "INT",
+     "wire_id": 1
+    },
+    {
+     "index": 2,
+     "name": "Entity.DATA_CUSTOM_NAME",
+     "serializer": "OPTIONAL_COMPONENT",
+     "wire_id": 6
+    },
+    {
+     "index": 3,
+     "name": "Entity.DATA_CUSTOM_NAME_VISIBLE",
+     "serializer": "BOOLEAN",
+     "wire_id": 8
+    },
+    {
+     "index": 4,
+     "name": "Entity.DATA_SILENT",
+     "serializer": "BOOLEAN",
+     "wire_id": 8
+    },
+    {
+     "index": 5,
+     "name": "Entity.DATA_NO_GRAVITY",
+     "serializer": "BOOLEAN",
+     "wire_id": 8
+    },
+    {
+     "index": 6,
+     "name": "Entity.DATA_POSE",
+     "serializer": "POSE",
+     "wire_id": 20
+    },
+    {
+     "index": 7,
+     "name": "Entity.DATA_TICKS_FROZEN",
+     "serializer": "INT",
+     "wire_id": 1
+    },
+    {
+     "index": 8,
+     "name": "LivingEntity.DATA_LIVING_ENTITY_FLAGS",
+     "serializer": "BYTE",
+     "wire_id": 0
+    },
+    {
+     "index": 9,
+     "name": "LivingEntity.DATA_HEALTH_ID",
+     "serializer": "FLOAT",
+     "wire_id": 3
+    },
+    {
+     "index": 10,
+     "name": "LivingEntity.DATA_EFFECT_PARTICLES",
+     "serializer": "PARTICLES",
+     "wire_id": 17
+    },
+    {
+     "index": 11,
+     "name": "LivingEntity.DATA_EFFECT_AMBIENCE_ID",
+     "serializer": "BOOLEAN",
+     "wire_id": 8
+    },
+    {
+     "index": 12,
+     "name": "LivingEntity.DATA_ARROW_COUNT_ID",
+     "serializer": "INT",
+     "wire_id": 1
+    },
+    {
+     "index": 13,
+     "name": "LivingEntity.DATA_STINGER_COUNT_ID",
+     "serializer": "INT",
+     "wire_id": 1
+    },
+    {
+     "index": 14,
+     "name": "LivingEntity.SLEEPING_POS_ID",
+     "serializer": "OPTIONAL_BLOCK_POS",
+     "wire_id": 11
+    },
+    {
+     "index": 15,
+     "name": "Mob.DATA_MOB_FLAGS_ID",
+     "serializer": "BYTE",
+     "wire_id": 0
+    }
+   ],
+   "own": [
+    {
+     "index": 16,
+     "name": "SingerEntity.DATA_SEQUENCE_STARTED",
+     "serializer": "BOOLEAN",
+     "wire_id": 8
+    },
+    {
+     "index": 17,
+     "name": "SingerEntity.DATA_SEQUENCE_TICK",
+     "serializer": "INT",
+     "wire_id": 1
+    },
+    {
+     "index": 18,
+     "name": "SingerEntity.DATA_SOUL_EVENT",
+     "serializer": "BOOLEAN",
+     "wire_id": 8
+    },
+    {
+     "index": 19,
+     "name": "SingerEntity.DATA_SOUL_EVENT_PHASE",
+     "serializer": "INT",
+     "wire_id": 1
+    },
+    {
+     "index": 20,
+     "name": "SingerEntity.DATA_SOUL_EVENT_TICK",
+     "serializer": "INT",
+     "wire_id": 1
+    },
+    {
+     "index": 21,
+     "name": "SingerEntity.DATA_HOLDING_SOUL",
+     "serializer": "BOOLEAN",
+     "wire_id": 8
+    }
+   ]
+  },
+  "the_sift:echo_golem": {
+   "class": "mielon.thesift.entity.EchoGolemEntity",
+   "extends": "net.minecraft.world.entity.animal.golem.AbstractGolem",
+   "inherited": [
+    {
+     "index": 0,
+     "name": "Entity.DATA_SHARED_FLAGS_ID",
+     "serializer": "BYTE",
+     "wire_id": 0
+    },
+    {
+     "index": 1,
+     "name": "Entity.DATA_AIR_SUPPLY_ID",
+     "serializer": "INT",
+     "wire_id": 1
+    },
+    {
+     "index": 2,
+     "name": "Entity.DATA_CUSTOM_NAME",
+     "serializer": "OPTIONAL_COMPONENT",
+     "wire_id": 6
+    },
+    {
+     "index": 3,
+     "name": "Entity.DATA_CUSTOM_NAME_VISIBLE",
+     "serializer": "BOOLEAN",
+     "wire_id": 8
+    },
+    {
+     "index": 4,
+     "name": "Entity.DATA_SILENT",
+     "serializer": "BOOLEAN",
+     "wire_id": 8
+    },
+    {
+     "index": 5,
+     "name": "Entity.DATA_NO_GRAVITY",
+     "serializer": "BOOLEAN",
+     "wire_id": 8
+    },
+    {
+     "index": 6,
+     "name": "Entity.DATA_POSE",
+     "serializer": "POSE",
+     "wire_id": 20
+    },
+    {
+     "index": 7,
+     "name": "Entity.DATA_TICKS_FROZEN",
+     "serializer": "INT",
+     "wire_id": 1
+    },
+    {
+     "index": 8,
+     "name": "LivingEntity.DATA_LIVING_ENTITY_FLAGS",
+     "serializer": "BYTE",
+     "wire_id": 0
+    },
+    {
+     "index": 9,
+     "name": "LivingEntity.DATA_HEALTH_ID",
+     "serializer": "FLOAT",
+     "wire_id": 3
+    },
+    {
+     "index": 10,
+     "name": "LivingEntity.DATA_EFFECT_PARTICLES",
+     "serializer": "PARTICLES",
+     "wire_id": 17
+    },
+    {
+     "index": 11,
+     "name": "LivingEntity.DATA_EFFECT_AMBIENCE_ID",
+     "serializer": "BOOLEAN",
+     "wire_id": 8
+    },
+    {
+     "index": 12,
+     "name": "LivingEntity.DATA_ARROW_COUNT_ID",
+     "serializer": "INT",
+     "wire_id": 1
+    },
+    {
+     "index": 13,
+     "name": "LivingEntity.DATA_STINGER_COUNT_ID",
+     "serializer": "INT",
+     "wire_id": 1
+    },
+    {
+     "index": 14,
+     "name": "LivingEntity.SLEEPING_POS_ID",
+     "serializer": "OPTIONAL_BLOCK_POS",
+     "wire_id": 11
+    },
+    {
+     "index": 15,
+     "name": "Mob.DATA_MOB_FLAGS_ID",
+     "serializer": "BYTE",
+     "wire_id": 0
+    }
+   ],
+   "own": [
+    {
+     "index": 16,
+     "name": "EchoGolemEntity.DATA_MISSION_STATE",
+     "serializer": "INT",
+     "wire_id": 1
+    },
+    {
+     "index": 17,
+     "name": "EchoGolemEntity.DATA_HAS_SOUL",
+     "serializer": "BOOLEAN",
+     "wire_id": 8
+    },
+    {
+     "index": 18,
+     "name": "EchoGolemEntity.DATA_BONDED",
+     "serializer": "BOOLEAN",
+     "wire_id": 8
+    }
+   ]
+  },
+  "the_sift:dark_sniffer": {
+   "class": "mielon.thesift.entity.DarkSnifferEntity",
+   "extends": "net.minecraft.world.entity.animal.sniffer.Sniffer",
+   "inherited": [
+    {
+     "index": 0,
+     "name": "Entity.DATA_SHARED_FLAGS_ID",
+     "serializer": "BYTE",
+     "wire_id": 0
+    },
+    {
+     "index": 1,
+     "name": "Entity.DATA_AIR_SUPPLY_ID",
+     "serializer": "INT",
+     "wire_id": 1
+    },
+    {
+     "index": 2,
+     "name": "Entity.DATA_CUSTOM_NAME",
+     "serializer": "OPTIONAL_COMPONENT",
+     "wire_id": 6
+    },
+    {
+     "index": 3,
+     "name": "Entity.DATA_CUSTOM_NAME_VISIBLE",
+     "serializer": "BOOLEAN",
+     "wire_id": 8
+    },
+    {
+     "index": 4,
+     "name": "Entity.DATA_SILENT",
+     "serializer": "BOOLEAN",
+     "wire_id": 8
+    },
+    {
+     "index": 5,
+     "name": "Entity.DATA_NO_GRAVITY",
+     "serializer": "BOOLEAN",
+     "wire_id": 8
+    },
+    {
+     "index": 6,
+     "name": "Entity.DATA_POSE",
+     "serializer": "POSE",
+     "wire_id": 20
+    },
+    {
+     "index": 7,
+     "name": "Entity.DATA_TICKS_FROZEN",
+     "serializer": "INT",
+     "wire_id": 1
+    },
+    {
+     "index": 8,
+     "name": "LivingEntity.DATA_LIVING_ENTITY_FLAGS",
+     "serializer": "BYTE",
+     "wire_id": 0
+    },
+    {
+     "index": 9,
+     "name": "LivingEntity.DATA_HEALTH_ID",
+     "serializer": "FLOAT",
+     "wire_id": 3
+    },
+    {
+     "index": 10,
+     "name": "LivingEntity.DATA_EFFECT_PARTICLES",
+     "serializer": "PARTICLES",
+     "wire_id": 17
+    },
+    {
+     "index": 11,
+     "name": "LivingEntity.DATA_EFFECT_AMBIENCE_ID",
+     "serializer": "BOOLEAN",
+     "wire_id": 8
+    },
+    {
+     "index": 12,
+     "name": "LivingEntity.DATA_ARROW_COUNT_ID",
+     "serializer": "INT",
+     "wire_id": 1
+    },
+    {
+     "index": 13,
+     "name": "LivingEntity.DATA_STINGER_COUNT_ID",
+     "serializer": "INT",
+     "wire_id": 1
+    },
+    {
+     "index": 14,
+     "name": "LivingEntity.SLEEPING_POS_ID",
+     "serializer": "OPTIONAL_BLOCK_POS",
+     "wire_id": 11
+    },
+    {
+     "index": 15,
+     "name": "Mob.DATA_MOB_FLAGS_ID",
+     "serializer": "BYTE",
+     "wire_id": 0
+    },
+    {
+     "index": 16,
+     "name": "AgeableMob.DATA_BABY_ID",
+     "serializer": "BOOLEAN",
+     "wire_id": 8
+    },
+    {
+     "index": 17,
+     "name": "AgeableMob.AGE_LOCKED",
+     "serializer": "BOOLEAN",
+     "wire_id": 8
+    },
+    {
+     "index": 18,
+     "name": "Sniffer.DATA_STATE",
+     "serializer": "SNIFFER_STATE",
+     "wire_id": 35
+    },
+    {
+     "index": 19,
+     "name": "Sniffer.DATA_DROP_SEED_AT_TICK",
+     "serializer": "INT",
+     "wire_id": 1
+    }
+   ],
+   "own": []
+  },
+  "the_sift:blub": {
+   "class": "mielon.thesift.entity.BlubEntity",
+   "extends": "net.minecraft.world.entity.TamableAnimal",
+   "inherited": [
+    {
+     "index": 0,
+     "name": "Entity.DATA_SHARED_FLAGS_ID",
+     "serializer": "BYTE",
+     "wire_id": 0
+    },
+    {
+     "index": 1,
+     "name": "Entity.DATA_AIR_SUPPLY_ID",
+     "serializer": "INT",
+     "wire_id": 1
+    },
+    {
+     "index": 2,
+     "name": "Entity.DATA_CUSTOM_NAME",
+     "serializer": "OPTIONAL_COMPONENT",
+     "wire_id": 6
+    },
+    {
+     "index": 3,
+     "name": "Entity.DATA_CUSTOM_NAME_VISIBLE",
+     "serializer": "BOOLEAN",
+     "wire_id": 8
+    },
+    {
+     "index": 4,
+     "name": "Entity.DATA_SILENT",
+     "serializer": "BOOLEAN",
+     "wire_id": 8
+    },
+    {
+     "index": 5,
+     "name": "Entity.DATA_NO_GRAVITY",
+     "serializer": "BOOLEAN",
+     "wire_id": 8
+    },
+    {
+     "index": 6,
+     "name": "Entity.DATA_POSE",
+     "serializer": "POSE",
+     "wire_id": 20
+    },
+    {
+     "index": 7,
+     "name": "Entity.DATA_TICKS_FROZEN",
+     "serializer": "INT",
+     "wire_id": 1
+    },
+    {
+     "index": 8,
+     "name": "LivingEntity.DATA_LIVING_ENTITY_FLAGS",
+     "serializer": "BYTE",
+     "wire_id": 0
+    },
+    {
+     "index": 9,
+     "name": "LivingEntity.DATA_HEALTH_ID",
+     "serializer": "FLOAT",
+     "wire_id": 3
+    },
+    {
+     "index": 10,
+     "name": "LivingEntity.DATA_EFFECT_PARTICLES",
+     "serializer": "PARTICLES",
+     "wire_id": 17
+    },
+    {
+     "index": 11,
+     "name": "LivingEntity.DATA_EFFECT_AMBIENCE_ID",
+     "serializer": "BOOLEAN",
+     "wire_id": 8
+    },
+    {
+     "index": 12,
+     "name": "LivingEntity.DATA_ARROW_COUNT_ID",
+     "serializer": "INT",
+     "wire_id": 1
+    },
+    {
+     "index": 13,
+     "name": "LivingEntity.DATA_STINGER_COUNT_ID",
+     "serializer": "INT",
+     "wire_id": 1
+    },
+    {
+     "index": 14,
+     "name": "LivingEntity.SLEEPING_POS_ID",
+     "serializer": "OPTIONAL_BLOCK_POS",
+     "wire_id": 11
+    },
+    {
+     "index": 15,
+     "name": "Mob.DATA_MOB_FLAGS_ID",
+     "serializer": "BYTE",
+     "wire_id": 0
+    },
+    {
+     "index": 16,
+     "name": "AgeableMob.DATA_BABY_ID",
+     "serializer": "BOOLEAN",
+     "wire_id": 8
+    },
+    {
+     "index": 17,
+     "name": "AgeableMob.AGE_LOCKED",
+     "serializer": "BOOLEAN",
+     "wire_id": 8
+    },
+    {
+     "index": 18,
+     "name": "TamableAnimal.DATA_FLAGS_ID",
+     "serializer": "BYTE",
+     "wire_id": 0
+    },
+    {
+     "index": 19,
+     "name": "TamableAnimal.DATA_OWNERUUID_ID",
+     "serializer": "OPTIONAL_LIVING_ENTITY_REFERENCE",
+     "wire_id": 13
+    }
+   ],
+   "own": [
+    {
+     "index": 20,
+     "name": "BlubEntity.DATA_FLAPPING",
+     "serializer": "BOOLEAN",
+     "wire_id": 8
+    },
+    {
+     "index": 21,
+     "name": "BlubEntity.DATA_SITTING",
+     "serializer": "BOOLEAN",
+     "wire_id": 8
+    },
+    {
+     "index": 22,
+     "name": "BlubEntity.DATA_VARIANT",
+     "serializer": "INT",
+     "wire_id": 1
+    }
+   ]
+  },
+  "the_sift:seedling": {
+   "class": "mielon.thesift.entity.SeedlingEntity",
+   "extends": "net.minecraft.world.entity.monster.Monster",
+   "inherited": [
+    {
+     "index": 0,
+     "name": "Entity.DATA_SHARED_FLAGS_ID",
+     "serializer": "BYTE",
+     "wire_id": 0
+    },
+    {
+     "index": 1,
+     "name": "Entity.DATA_AIR_SUPPLY_ID",
+     "serializer": "INT",
+     "wire_id": 1
+    },
+    {
+     "index": 2,
+     "name": "Entity.DATA_CUSTOM_NAME",
+     "serializer": "OPTIONAL_COMPONENT",
+     "wire_id": 6
+    },
+    {
+     "index": 3,
+     "name": "Entity.DATA_CUSTOM_NAME_VISIBLE",
+     "serializer": "BOOLEAN",
+     "wire_id": 8
+    },
+    {
+     "index": 4,
+     "name": "Entity.DATA_SILENT",
+     "serializer": "BOOLEAN",
+     "wire_id": 8
+    },
+    {
+     "index": 5,
+     "name": "Entity.DATA_NO_GRAVITY",
+     "serializer": "BOOLEAN",
+     "wire_id": 8
+    },
+    {
+     "index": 6,
+     "name": "Entity.DATA_POSE",
+     "serializer": "POSE",
+     "wire_id": 20
+    },
+    {
+     "index": 7,
+     "name": "Entity.DATA_TICKS_FROZEN",
+     "serializer": "INT",
+     "wire_id": 1
+    },
+    {
+     "index": 8,
+     "name": "LivingEntity.DATA_LIVING_ENTITY_FLAGS",
+     "serializer": "BYTE",
+     "wire_id": 0
+    },
+    {
+     "index": 9,
+     "name": "LivingEntity.DATA_HEALTH_ID",
+     "serializer": "FLOAT",
+     "wire_id": 3
+    },
+    {
+     "index": 10,
+     "name": "LivingEntity.DATA_EFFECT_PARTICLES",
+     "serializer": "PARTICLES",
+     "wire_id": 17
+    },
+    {
+     "index": 11,
+     "name": "LivingEntity.DATA_EFFECT_AMBIENCE_ID",
+     "serializer": "BOOLEAN",
+     "wire_id": 8
+    },
+    {
+     "index": 12,
+     "name": "LivingEntity.DATA_ARROW_COUNT_ID",
+     "serializer": "INT",
+     "wire_id": 1
+    },
+    {
+     "index": 13,
+     "name": "LivingEntity.DATA_STINGER_COUNT_ID",
+     "serializer": "INT",
+     "wire_id": 1
+    },
+    {
+     "index": 14,
+     "name": "LivingEntity.SLEEPING_POS_ID",
+     "serializer": "OPTIONAL_BLOCK_POS",
+     "wire_id": 11
+    },
+    {
+     "index": 15,
+     "name": "Mob.DATA_MOB_FLAGS_ID",
+     "serializer": "BYTE",
+     "wire_id": 0
+    }
+   ],
+   "own": []
+  },
+  "the_sift:scavenger": {
+   "class": "mielon.thesift.entity.ScavengerEntity",
+   "extends": "net.minecraft.world.entity.monster.Monster",
+   "inherited": [
+    {
+     "index": 0,
+     "name": "Entity.DATA_SHARED_FLAGS_ID",
+     "serializer": "BYTE",
+     "wire_id": 0
+    },
+    {
+     "index": 1,
+     "name": "Entity.DATA_AIR_SUPPLY_ID",
+     "serializer": "INT",
+     "wire_id": 1
+    },
+    {
+     "index": 2,
+     "name": "Entity.DATA_CUSTOM_NAME",
+     "serializer": "OPTIONAL_COMPONENT",
+     "wire_id": 6
+    },
+    {
+     "index": 3,
+     "name": "Entity.DATA_CUSTOM_NAME_VISIBLE",
+     "serializer": "BOOLEAN",
+     "wire_id": 8
+    },
+    {
+     "index": 4,
+     "name": "Entity.DATA_SILENT",
+     "serializer": "BOOLEAN",
+     "wire_id": 8
+    },
+    {
+     "index": 5,
+     "name": "Entity.DATA_NO_GRAVITY",
+     "serializer": "BOOLEAN",
+     "wire_id": 8
+    },
+    {
+     "index": 6,
+     "name": "Entity.DATA_POSE",
+     "serializer": "POSE",
+     "wire_id": 20
+    },
+    {
+     "index": 7,
+     "name": "Entity.DATA_TICKS_FROZEN",
+     "serializer": "INT",
+     "wire_id": 1
+    },
+    {
+     "index": 8,
+     "name": "LivingEntity.DATA_LIVING_ENTITY_FLAGS",
+     "serializer": "BYTE",
+     "wire_id": 0
+    },
+    {
+     "index": 9,
+     "name": "LivingEntity.DATA_HEALTH_ID",
+     "serializer": "FLOAT",
+     "wire_id": 3
+    },
+    {
+     "index": 10,
+     "name": "LivingEntity.DATA_EFFECT_PARTICLES",
+     "serializer": "PARTICLES",
+     "wire_id": 17
+    },
+    {
+     "index": 11,
+     "name": "LivingEntity.DATA_EFFECT_AMBIENCE_ID",
+     "serializer": "BOOLEAN",
+     "wire_id": 8
+    },
+    {
+     "index": 12,
+     "name": "LivingEntity.DATA_ARROW_COUNT_ID",
+     "serializer": "INT",
+     "wire_id": 1
+    },
+    {
+     "index": 13,
+     "name": "LivingEntity.DATA_STINGER_COUNT_ID",
+     "serializer": "INT",
+     "wire_id": 1
+    },
+    {
+     "index": 14,
+     "name": "LivingEntity.SLEEPING_POS_ID",
+     "serializer": "OPTIONAL_BLOCK_POS",
+     "wire_id": 11
+    },
+    {
+     "index": 15,
+     "name": "Mob.DATA_MOB_FLAGS_ID",
+     "serializer": "BYTE",
+     "wire_id": 0
+    }
+   ],
+   "own": []
+  },
+  "the_sift:scavenger_projectile": {
+   "class": "mielon.thesift.entity.ScavengerProjectileEntity",
+   "extends": "net.minecraft.world.entity.projectile.Projectile",
+   "inherited": [
+    {
+     "index": 0,
+     "name": "Entity.DATA_SHARED_FLAGS_ID",
+     "serializer": "BYTE",
+     "wire_id": 0
+    },
+    {
+     "index": 1,
+     "name": "Entity.DATA_AIR_SUPPLY_ID",
+     "serializer": "INT",
+     "wire_id": 1
+    },
+    {
+     "index": 2,
+     "name": "Entity.DATA_CUSTOM_NAME",
+     "serializer": "OPTIONAL_COMPONENT",
+     "wire_id": 6
+    },
+    {
+     "index": 3,
+     "name": "Entity.DATA_CUSTOM_NAME_VISIBLE",
+     "serializer": "BOOLEAN",
+     "wire_id": 8
+    },
+    {
+     "index": 4,
+     "name": "Entity.DATA_SILENT",
+     "serializer": "BOOLEAN",
+     "wire_id": 8
+    },
+    {
+     "index": 5,
+     "name": "Entity.DATA_NO_GRAVITY",
+     "serializer": "BOOLEAN",
+     "wire_id": 8
+    },
+    {
+     "index": 6,
+     "name": "Entity.DATA_POSE",
+     "serializer": "POSE",
+     "wire_id": 20
+    },
+    {
+     "index": 7,
+     "name": "Entity.DATA_TICKS_FROZEN",
+     "serializer": "INT",
+     "wire_id": 1
+    }
+   ],
+   "own": []
+  },
+  "the_sift:monarch": {
+   "class": "mielon.thesift.entity.MonarchEntity",
+   "extends": "net.minecraft.world.entity.monster.Monster",
+   "inherited": [
+    {
+     "index": 0,
+     "name": "Entity.DATA_SHARED_FLAGS_ID",
+     "serializer": "BYTE",
+     "wire_id": 0
+    },
+    {
+     "index": 1,
+     "name": "Entity.DATA_AIR_SUPPLY_ID",
+     "serializer": "INT",
+     "wire_id": 1
+    },
+    {
+     "index": 2,
+     "name": "Entity.DATA_CUSTOM_NAME",
+     "serializer": "OPTIONAL_COMPONENT",
+     "wire_id": 6
+    },
+    {
+     "index": 3,
+     "name": "Entity.DATA_CUSTOM_NAME_VISIBLE",
+     "serializer": "BOOLEAN",
+     "wire_id": 8
+    },
+    {
+     "index": 4,
+     "name": "Entity.DATA_SILENT",
+     "serializer": "BOOLEAN",
+     "wire_id": 8
+    },
+    {
+     "index": 5,
+     "name": "Entity.DATA_NO_GRAVITY",
+     "serializer": "BOOLEAN",
+     "wire_id": 8
+    },
+    {
+     "index": 6,
+     "name": "Entity.DATA_POSE",
+     "serializer": "POSE",
+     "wire_id": 20
+    },
+    {
+     "index": 7,
+     "name": "Entity.DATA_TICKS_FROZEN",
+     "serializer": "INT",
+     "wire_id": 1
+    },
+    {
+     "index": 8,
+     "name": "LivingEntity.DATA_LIVING_ENTITY_FLAGS",
+     "serializer": "BYTE",
+     "wire_id": 0
+    },
+    {
+     "index": 9,
+     "name": "LivingEntity.DATA_HEALTH_ID",
+     "serializer": "FLOAT",
+     "wire_id": 3
+    },
+    {
+     "index": 10,
+     "name": "LivingEntity.DATA_EFFECT_PARTICLES",
+     "serializer": "PARTICLES",
+     "wire_id": 17
+    },
+    {
+     "index": 11,
+     "name": "LivingEntity.DATA_EFFECT_AMBIENCE_ID",
+     "serializer": "BOOLEAN",
+     "wire_id": 8
+    },
+    {
+     "index": 12,
+     "name": "LivingEntity.DATA_ARROW_COUNT_ID",
+     "serializer": "INT",
+     "wire_id": 1
+    },
+    {
+     "index": 13,
+     "name": "LivingEntity.DATA_STINGER_COUNT_ID",
+     "serializer": "INT",
+     "wire_id": 1
+    },
+    {
+     "index": 14,
+     "name": "LivingEntity.SLEEPING_POS_ID",
+     "serializer": "OPTIONAL_BLOCK_POS",
+     "wire_id": 11
+    },
+    {
+     "index": 15,
+     "name": "Mob.DATA_MOB_FLAGS_ID",
+     "serializer": "BYTE",
+     "wire_id": 0
+    }
+   ],
+   "own": [
+    {
+     "index": 16,
+     "name": "MonarchEntity.ACTION",
+     "serializer": "INT",
+     "wire_id": 1
+    },
+    {
+     "index": 17,
+     "name": "MonarchEntity.DASHING",
+     "serializer": "BOOLEAN",
+     "wire_id": 8
+    }
+   ]
+  },
+  "the_sift:monarch_echo": {
+   "class": "mielon.thesift.entity.MonarchEntity",
+   "extends": "net.minecraft.world.entity.monster.Monster",
+   "inherited": [
+    {
+     "index": 0,
+     "name": "Entity.DATA_SHARED_FLAGS_ID",
+     "serializer": "BYTE",
+     "wire_id": 0
+    },
+    {
+     "index": 1,
+     "name": "Entity.DATA_AIR_SUPPLY_ID",
+     "serializer": "INT",
+     "wire_id": 1
+    },
+    {
+     "index": 2,
+     "name": "Entity.DATA_CUSTOM_NAME",
+     "serializer": "OPTIONAL_COMPONENT",
+     "wire_id": 6
+    },
+    {
+     "index": 3,
+     "name": "Entity.DATA_CUSTOM_NAME_VISIBLE",
+     "serializer": "BOOLEAN",
+     "wire_id": 8
+    },
+    {
+     "index": 4,
+     "name": "Entity.DATA_SILENT",
+     "serializer": "BOOLEAN",
+     "wire_id": 8
+    },
+    {
+     "index": 5,
+     "name": "Entity.DATA_NO_GRAVITY",
+     "serializer": "BOOLEAN",
+     "wire_id": 8
+    },
+    {
+     "index": 6,
+     "name": "Entity.DATA_POSE",
+     "serializer": "POSE",
+     "wire_id": 20
+    },
+    {
+     "index": 7,
+     "name": "Entity.DATA_TICKS_FROZEN",
+     "serializer": "INT",
+     "wire_id": 1
+    },
+    {
+     "index": 8,
+     "name": "LivingEntity.DATA_LIVING_ENTITY_FLAGS",
+     "serializer": "BYTE",
+     "wire_id": 0
+    },
+    {
+     "index": 9,
+     "name": "LivingEntity.DATA_HEALTH_ID",
+     "serializer": "FLOAT",
+     "wire_id": 3
+    },
+    {
+     "index": 10,
+     "name": "LivingEntity.DATA_EFFECT_PARTICLES",
+     "serializer": "PARTICLES",
+     "wire_id": 17
+    },
+    {
+     "index": 11,
+     "name": "LivingEntity.DATA_EFFECT_AMBIENCE_ID",
+     "serializer": "BOOLEAN",
+     "wire_id": 8
+    },
+    {
+     "index": 12,
+     "name": "LivingEntity.DATA_ARROW_COUNT_ID",
+     "serializer": "INT",
+     "wire_id": 1
+    },
+    {
+     "index": 13,
+     "name": "LivingEntity.DATA_STINGER_COUNT_ID",
+     "serializer": "INT",
+     "wire_id": 1
+    },
+    {
+     "index": 14,
+     "name": "LivingEntity.SLEEPING_POS_ID",
+     "serializer": "OPTIONAL_BLOCK_POS",
+     "wire_id": 11
+    },
+    {
+     "index": 15,
+     "name": "Mob.DATA_MOB_FLAGS_ID",
+     "serializer": "BYTE",
+     "wire_id": 0
+    }
+   ],
+   "own": [
+    {
+     "index": 16,
+     "name": "MonarchEntity.ACTION",
+     "serializer": "INT",
+     "wire_id": 1
+    },
+    {
+     "index": 17,
+     "name": "MonarchEntity.DASHING",
+     "serializer": "BOOLEAN",
+     "wire_id": 8
+    }
+   ]
+  },
+  "the_sift:monarch_summon_projectile": {
+   "class": "mielon.thesift.entity.MonarchProjectileEntity",
+   "extends": "net.minecraft.world.entity.projectile.Projectile",
+   "inherited": [
+    {
+     "index": 0,
+     "name": "Entity.DATA_SHARED_FLAGS_ID",
+     "serializer": "BYTE",
+     "wire_id": 0
+    },
+    {
+     "index": 1,
+     "name": "Entity.DATA_AIR_SUPPLY_ID",
+     "serializer": "INT",
+     "wire_id": 1
+    },
+    {
+     "index": 2,
+     "name": "Entity.DATA_CUSTOM_NAME",
+     "serializer": "OPTIONAL_COMPONENT",
+     "wire_id": 6
+    },
+    {
+     "index": 3,
+     "name": "Entity.DATA_CUSTOM_NAME_VISIBLE",
+     "serializer": "BOOLEAN",
+     "wire_id": 8
+    },
+    {
+     "index": 4,
+     "name": "Entity.DATA_SILENT",
+     "serializer": "BOOLEAN",
+     "wire_id": 8
+    },
+    {
+     "index": 5,
+     "name": "Entity.DATA_NO_GRAVITY",
+     "serializer": "BOOLEAN",
+     "wire_id": 8
+    },
+    {
+     "index": 6,
+     "name": "Entity.DATA_POSE",
+     "serializer": "POSE",
+     "wire_id": 20
+    },
+    {
+     "index": 7,
+     "name": "Entity.DATA_TICKS_FROZEN",
+     "serializer": "INT",
+     "wire_id": 1
+    }
+   ],
+   "own": [
+    {
+     "index": 8,
+     "name": "MonarchProjectileEntity.FALLING",
+     "serializer": "BOOLEAN",
+     "wire_id": 8
+    }
+   ]
+  },
+  "the_sift:monarch_explosion_projectile": {
+   "class": "mielon.thesift.entity.MonarchProjectileEntity",
+   "extends": "net.minecraft.world.entity.projectile.Projectile",
+   "inherited": [
+    {
+     "index": 0,
+     "name": "Entity.DATA_SHARED_FLAGS_ID",
+     "serializer": "BYTE",
+     "wire_id": 0
+    },
+    {
+     "index": 1,
+     "name": "Entity.DATA_AIR_SUPPLY_ID",
+     "serializer": "INT",
+     "wire_id": 1
+    },
+    {
+     "index": 2,
+     "name": "Entity.DATA_CUSTOM_NAME",
+     "serializer": "OPTIONAL_COMPONENT",
+     "wire_id": 6
+    },
+    {
+     "index": 3,
+     "name": "Entity.DATA_CUSTOM_NAME_VISIBLE",
+     "serializer": "BOOLEAN",
+     "wire_id": 8
+    },
+    {
+     "index": 4,
+     "name": "Entity.DATA_SILENT",
+     "serializer": "BOOLEAN",
+     "wire_id": 8
+    },
+    {
+     "index": 5,
+     "name": "Entity.DATA_NO_GRAVITY",
+     "serializer": "BOOLEAN",
+     "wire_id": 8
+    },
+    {
+     "index": 6,
+     "name": "Entity.DATA_POSE",
+     "serializer": "POSE",
+     "wire_id": 20
+    },
+    {
+     "index": 7,
+     "name": "Entity.DATA_TICKS_FROZEN",
+     "serializer": "INT",
+     "wire_id": 1
+    }
+   ],
+   "own": [
+    {
+     "index": 8,
+     "name": "MonarchProjectileEntity.FALLING",
+     "serializer": "BOOLEAN",
+     "wire_id": 8
+    }
+   ]
+  },
+  "the_sift:stalker": {
+   "class": "mielon.thesift.entity.StalkerEntity",
+   "extends": "net.minecraft.world.entity.monster.Monster",
+   "inherited": [
+    {
+     "index": 0,
+     "name": "Entity.DATA_SHARED_FLAGS_ID",
+     "serializer": "BYTE",
+     "wire_id": 0
+    },
+    {
+     "index": 1,
+     "name": "Entity.DATA_AIR_SUPPLY_ID",
+     "serializer": "INT",
+     "wire_id": 1
+    },
+    {
+     "index": 2,
+     "name": "Entity.DATA_CUSTOM_NAME",
+     "serializer": "OPTIONAL_COMPONENT",
+     "wire_id": 6
+    },
+    {
+     "index": 3,
+     "name": "Entity.DATA_CUSTOM_NAME_VISIBLE",
+     "serializer": "BOOLEAN",
+     "wire_id": 8
+    },
+    {
+     "index": 4,
+     "name": "Entity.DATA_SILENT",
+     "serializer": "BOOLEAN",
+     "wire_id": 8
+    },
+    {
+     "index": 5,
+     "name": "Entity.DATA_NO_GRAVITY",
+     "serializer": "BOOLEAN",
+     "wire_id": 8
+    },
+    {
+     "index": 6,
+     "name": "Entity.DATA_POSE",
+     "serializer": "POSE",
+     "wire_id": 20
+    },
+    {
+     "index": 7,
+     "name": "Entity.DATA_TICKS_FROZEN",
+     "serializer": "INT",
+     "wire_id": 1
+    },
+    {
+     "index": 8,
+     "name": "LivingEntity.DATA_LIVING_ENTITY_FLAGS",
+     "serializer": "BYTE",
+     "wire_id": 0
+    },
+    {
+     "index": 9,
+     "name": "LivingEntity.DATA_HEALTH_ID",
+     "serializer": "FLOAT",
+     "wire_id": 3
+    },
+    {
+     "index": 10,
+     "name": "LivingEntity.DATA_EFFECT_PARTICLES",
+     "serializer": "PARTICLES",
+     "wire_id": 17
+    },
+    {
+     "index": 11,
+     "name": "LivingEntity.DATA_EFFECT_AMBIENCE_ID",
+     "serializer": "BOOLEAN",
+     "wire_id": 8
+    },
+    {
+     "index": 12,
+     "name": "LivingEntity.DATA_ARROW_COUNT_ID",
+     "serializer": "INT",
+     "wire_id": 1
+    },
+    {
+     "index": 13,
+     "name": "LivingEntity.DATA_STINGER_COUNT_ID",
+     "serializer": "INT",
+     "wire_id": 1
+    },
+    {
+     "index": 14,
+     "name": "LivingEntity.SLEEPING_POS_ID",
+     "serializer": "OPTIONAL_BLOCK_POS",
+     "wire_id": 11
+    },
+    {
+     "index": 15,
+     "name": "Mob.DATA_MOB_FLAGS_ID",
+     "serializer": "BYTE",
+     "wire_id": 0
+    }
+   ],
+   "own": [
+    {
+     "index": 16,
+     "name": "StalkerEntity.DASHING",
+     "serializer": "BOOLEAN",
+     "wire_id": 8
+    },
+    {
+     "index": 17,
+     "name": "StalkerEntity.DASH_YAW",
+     "serializer": "FLOAT",
+     "wire_id": 3
+    }
+   ]
+  },
+  "the_sift:nuzzle": {
+   "class": "mielon.thesift.entity.NuzzleEntity",
+   "extends": "net.minecraft.world.entity.animal.sheep.Sheep",
+   "inherited": [
+    {
+     "index": 0,
+     "name": "Entity.DATA_SHARED_FLAGS_ID",
+     "serializer": "BYTE",
+     "wire_id": 0
+    },
+    {
+     "index": 1,
+     "name": "Entity.DATA_AIR_SUPPLY_ID",
+     "serializer": "INT",
+     "wire_id": 1
+    },
+    {
+     "index": 2,
+     "name": "Entity.DATA_CUSTOM_NAME",
+     "serializer": "OPTIONAL_COMPONENT",
+     "wire_id": 6
+    },
+    {
+     "index": 3,
+     "name": "Entity.DATA_CUSTOM_NAME_VISIBLE",
+     "serializer": "BOOLEAN",
+     "wire_id": 8
+    },
+    {
+     "index": 4,
+     "name": "Entity.DATA_SILENT",
+     "serializer": "BOOLEAN",
+     "wire_id": 8
+    },
+    {
+     "index": 5,
+     "name": "Entity.DATA_NO_GRAVITY",
+     "serializer": "BOOLEAN",
+     "wire_id": 8
+    },
+    {
+     "index": 6,
+     "name": "Entity.DATA_POSE",
+     "serializer": "POSE",
+     "wire_id": 20
+    },
+    {
+     "index": 7,
+     "name": "Entity.DATA_TICKS_FROZEN",
+     "serializer": "INT",
+     "wire_id": 1
+    },
+    {
+     "index": 8,
+     "name": "LivingEntity.DATA_LIVING_ENTITY_FLAGS",
+     "serializer": "BYTE",
+     "wire_id": 0
+    },
+    {
+     "index": 9,
+     "name": "LivingEntity.DATA_HEALTH_ID",
+     "serializer": "FLOAT",
+     "wire_id": 3
+    },
+    {
+     "index": 10,
+     "name": "LivingEntity.DATA_EFFECT_PARTICLES",
+     "serializer": "PARTICLES",
+     "wire_id": 17
+    },
+    {
+     "index": 11,
+     "name": "LivingEntity.DATA_EFFECT_AMBIENCE_ID",
+     "serializer": "BOOLEAN",
+     "wire_id": 8
+    },
+    {
+     "index": 12,
+     "name": "LivingEntity.DATA_ARROW_COUNT_ID",
+     "serializer": "INT",
+     "wire_id": 1
+    },
+    {
+     "index": 13,
+     "name": "LivingEntity.DATA_STINGER_COUNT_ID",
+     "serializer": "INT",
+     "wire_id": 1
+    },
+    {
+     "index": 14,
+     "name": "LivingEntity.SLEEPING_POS_ID",
+     "serializer": "OPTIONAL_BLOCK_POS",
+     "wire_id": 11
+    },
+    {
+     "index": 15,
+     "name": "Mob.DATA_MOB_FLAGS_ID",
+     "serializer": "BYTE",
+     "wire_id": 0
+    },
+    {
+     "index": 16,
+     "name": "AgeableMob.DATA_BABY_ID",
+     "serializer": "BOOLEAN",
+     "wire_id": 8
+    },
+    {
+     "index": 17,
+     "name": "AgeableMob.AGE_LOCKED",
+     "serializer": "BOOLEAN",
+     "wire_id": 8
+    },
+    {
+     "index": 18,
+     "name": "Sheep.DATA_WOOL_ID",
+     "serializer": "BYTE",
+     "wire_id": 0
+    }
+   ],
+   "own": []
+  },
+  "the_sift:slabber": {
+   "class": "mielon.thesift.entity.SlabberEntity",
+   "extends": "net.minecraft.world.entity.animal.Animal",
+   "inherited": [
+    {
+     "index": 0,
+     "name": "Entity.DATA_SHARED_FLAGS_ID",
+     "serializer": "BYTE",
+     "wire_id": 0
+    },
+    {
+     "index": 1,
+     "name": "Entity.DATA_AIR_SUPPLY_ID",
+     "serializer": "INT",
+     "wire_id": 1
+    },
+    {
+     "index": 2,
+     "name": "Entity.DATA_CUSTOM_NAME",
+     "serializer": "OPTIONAL_COMPONENT",
+     "wire_id": 6
+    },
+    {
+     "index": 3,
+     "name": "Entity.DATA_CUSTOM_NAME_VISIBLE",
+     "serializer": "BOOLEAN",
+     "wire_id": 8
+    },
+    {
+     "index": 4,
+     "name": "Entity.DATA_SILENT",
+     "serializer": "BOOLEAN",
+     "wire_id": 8
+    },
+    {
+     "index": 5,
+     "name": "Entity.DATA_NO_GRAVITY",
+     "serializer": "BOOLEAN",
+     "wire_id": 8
+    },
+    {
+     "index": 6,
+     "name": "Entity.DATA_POSE",
+     "serializer": "POSE",
+     "wire_id": 20
+    },
+    {
+     "index": 7,
+     "name": "Entity.DATA_TICKS_FROZEN",
+     "serializer": "INT",
+     "wire_id": 1
+    },
+    {
+     "index": 8,
+     "name": "LivingEntity.DATA_LIVING_ENTITY_FLAGS",
+     "serializer": "BYTE",
+     "wire_id": 0
+    },
+    {
+     "index": 9,
+     "name": "LivingEntity.DATA_HEALTH_ID",
+     "serializer": "FLOAT",
+     "wire_id": 3
+    },
+    {
+     "index": 10,
+     "name": "LivingEntity.DATA_EFFECT_PARTICLES",
+     "serializer": "PARTICLES",
+     "wire_id": 17
+    },
+    {
+     "index": 11,
+     "name": "LivingEntity.DATA_EFFECT_AMBIENCE_ID",
+     "serializer": "BOOLEAN",
+     "wire_id": 8
+    },
+    {
+     "index": 12,
+     "name": "LivingEntity.DATA_ARROW_COUNT_ID",
+     "serializer": "INT",
+     "wire_id": 1
+    },
+    {
+     "index": 13,
+     "name": "LivingEntity.DATA_STINGER_COUNT_ID",
+     "serializer": "INT",
+     "wire_id": 1
+    },
+    {
+     "index": 14,
+     "name": "LivingEntity.SLEEPING_POS_ID",
+     "serializer": "OPTIONAL_BLOCK_POS",
+     "wire_id": 11
+    },
+    {
+     "index": 15,
+     "name": "Mob.DATA_MOB_FLAGS_ID",
+     "serializer": "BYTE",
+     "wire_id": 0
+    },
+    {
+     "index": 16,
+     "name": "AgeableMob.DATA_BABY_ID",
+     "serializer": "BOOLEAN",
+     "wire_id": 8
+    },
+    {
+     "index": 17,
+     "name": "AgeableMob.AGE_LOCKED",
+     "serializer": "BOOLEAN",
+     "wire_id": 8
+    }
+   ],
+   "own": [
+    {
+     "index": 18,
+     "name": "SlabberEntity.DATA_LICKING",
+     "serializer": "BOOLEAN",
+     "wire_id": 8
+    }
+   ]
+  },
+  "the_sift:nester": {
+   "class": "mielon.thesift.entity.NesterEntity",
+   "extends": "net.minecraft.world.entity.monster.Monster",
+   "inherited": [
+    {
+     "index": 0,
+     "name": "Entity.DATA_SHARED_FLAGS_ID",
+     "serializer": "BYTE",
+     "wire_id": 0
+    },
+    {
+     "index": 1,
+     "name": "Entity.DATA_AIR_SUPPLY_ID",
+     "serializer": "INT",
+     "wire_id": 1
+    },
+    {
+     "index": 2,
+     "name": "Entity.DATA_CUSTOM_NAME",
+     "serializer": "OPTIONAL_COMPONENT",
+     "wire_id": 6
+    },
+    {
+     "index": 3,
+     "name": "Entity.DATA_CUSTOM_NAME_VISIBLE",
+     "serializer": "BOOLEAN",
+     "wire_id": 8
+    },
+    {
+     "index": 4,
+     "name": "Entity.DATA_SILENT",
+     "serializer": "BOOLEAN",
+     "wire_id": 8
+    },
+    {
+     "index": 5,
+     "name": "Entity.DATA_NO_GRAVITY",
+     "serializer": "BOOLEAN",
+     "wire_id": 8
+    },
+    {
+     "index": 6,
+     "name": "Entity.DATA_POSE",
+     "serializer": "POSE",
+     "wire_id": 20
+    },
+    {
+     "index": 7,
+     "name": "Entity.DATA_TICKS_FROZEN",
+     "serializer": "INT",
+     "wire_id": 1
+    },
+    {
+     "index": 8,
+     "name": "LivingEntity.DATA_LIVING_ENTITY_FLAGS",
+     "serializer": "BYTE",
+     "wire_id": 0
+    },
+    {
+     "index": 9,
+     "name": "LivingEntity.DATA_HEALTH_ID",
+     "serializer": "FLOAT",
+     "wire_id": 3
+    },
+    {
+     "index": 10,
+     "name": "LivingEntity.DATA_EFFECT_PARTICLES",
+     "serializer": "PARTICLES",
+     "wire_id": 17
+    },
+    {
+     "index": 11,
+     "name": "LivingEntity.DATA_EFFECT_AMBIENCE_ID",
+     "serializer": "BOOLEAN",
+     "wire_id": 8
+    },
+    {
+     "index": 12,
+     "name": "LivingEntity.DATA_ARROW_COUNT_ID",
+     "serializer": "INT",
+     "wire_id": 1
+    },
+    {
+     "index": 13,
+     "name": "LivingEntity.DATA_STINGER_COUNT_ID",
+     "serializer": "INT",
+     "wire_id": 1
+    },
+    {
+     "index": 14,
+     "name": "LivingEntity.SLEEPING_POS_ID",
+     "serializer": "OPTIONAL_BLOCK_POS",
+     "wire_id": 11
+    },
+    {
+     "index": 15,
+     "name": "Mob.DATA_MOB_FLAGS_ID",
+     "serializer": "BYTE",
+     "wire_id": 0
+    }
+   ],
+   "own": [
+    {
+     "index": 16,
+     "name": "NesterEntity.DATA_ACTION",
+     "serializer": "INT",
+     "wire_id": 1
+    }
+   ]
+  },
+  "the_sift:pollinator": {
+   "class": "mielon.thesift.entity.PollinatorEntity",
+   "extends": "net.minecraft.world.entity.monster.Monster",
+   "inherited": [
+    {
+     "index": 0,
+     "name": "Entity.DATA_SHARED_FLAGS_ID",
+     "serializer": "BYTE",
+     "wire_id": 0
+    },
+    {
+     "index": 1,
+     "name": "Entity.DATA_AIR_SUPPLY_ID",
+     "serializer": "INT",
+     "wire_id": 1
+    },
+    {
+     "index": 2,
+     "name": "Entity.DATA_CUSTOM_NAME",
+     "serializer": "OPTIONAL_COMPONENT",
+     "wire_id": 6
+    },
+    {
+     "index": 3,
+     "name": "Entity.DATA_CUSTOM_NAME_VISIBLE",
+     "serializer": "BOOLEAN",
+     "wire_id": 8
+    },
+    {
+     "index": 4,
+     "name": "Entity.DATA_SILENT",
+     "serializer": "BOOLEAN",
+     "wire_id": 8
+    },
+    {
+     "index": 5,
+     "name": "Entity.DATA_NO_GRAVITY",
+     "serializer": "BOOLEAN",
+     "wire_id": 8
+    },
+    {
+     "index": 6,
+     "name": "Entity.DATA_POSE",
+     "serializer": "POSE",
+     "wire_id": 20
+    },
+    {
+     "index": 7,
+     "name": "Entity.DATA_TICKS_FROZEN",
+     "serializer": "INT",
+     "wire_id": 1
+    },
+    {
+     "index": 8,
+     "name": "LivingEntity.DATA_LIVING_ENTITY_FLAGS",
+     "serializer": "BYTE",
+     "wire_id": 0
+    },
+    {
+     "index": 9,
+     "name": "LivingEntity.DATA_HEALTH_ID",
+     "serializer": "FLOAT",
+     "wire_id": 3
+    },
+    {
+     "index": 10,
+     "name": "LivingEntity.DATA_EFFECT_PARTICLES",
+     "serializer": "PARTICLES",
+     "wire_id": 17
+    },
+    {
+     "index": 11,
+     "name": "LivingEntity.DATA_EFFECT_AMBIENCE_ID",
+     "serializer": "BOOLEAN",
+     "wire_id": 8
+    },
+    {
+     "index": 12,
+     "name": "LivingEntity.DATA_ARROW_COUNT_ID",
+     "serializer": "INT",
+     "wire_id": 1
+    },
+    {
+     "index": 13,
+     "name": "LivingEntity.DATA_STINGER_COUNT_ID",
+     "serializer": "INT",
+     "wire_id": 1
+    },
+    {
+     "index": 14,
+     "name": "LivingEntity.SLEEPING_POS_ID",
+     "serializer": "OPTIONAL_BLOCK_POS",
+     "wire_id": 11
+    },
+    {
+     "index": 15,
+     "name": "Mob.DATA_MOB_FLAGS_ID",
+     "serializer": "BYTE",
+     "wire_id": 0
+    }
+   ],
+   "own": [
+    {
+     "index": 16,
+     "name": "PollinatorEntity.SPITTING",
+     "serializer": "BOOLEAN",
+     "wire_id": 8
+    }
+   ]
+  },
+  "the_sift:pollinator_projectile": {
+   "class": "mielon.thesift.entity.PollinatorProjectileEntity",
+   "extends": "net.minecraft.world.entity.projectile.Projectile",
+   "inherited": [
+    {
+     "index": 0,
+     "name": "Entity.DATA_SHARED_FLAGS_ID",
+     "serializer": "BYTE",
+     "wire_id": 0
+    },
+    {
+     "index": 1,
+     "name": "Entity.DATA_AIR_SUPPLY_ID",
+     "serializer": "INT",
+     "wire_id": 1
+    },
+    {
+     "index": 2,
+     "name": "Entity.DATA_CUSTOM_NAME",
+     "serializer": "OPTIONAL_COMPONENT",
+     "wire_id": 6
+    },
+    {
+     "index": 3,
+     "name": "Entity.DATA_CUSTOM_NAME_VISIBLE",
+     "serializer": "BOOLEAN",
+     "wire_id": 8
+    },
+    {
+     "index": 4,
+     "name": "Entity.DATA_SILENT",
+     "serializer": "BOOLEAN",
+     "wire_id": 8
+    },
+    {
+     "index": 5,
+     "name": "Entity.DATA_NO_GRAVITY",
+     "serializer": "BOOLEAN",
+     "wire_id": 8
+    },
+    {
+     "index": 6,
+     "name": "Entity.DATA_POSE",
+     "serializer": "POSE",
+     "wire_id": 20
+    },
+    {
+     "index": 7,
+     "name": "Entity.DATA_TICKS_FROZEN",
+     "serializer": "INT",
+     "wire_id": 1
+    }
+   ],
+   "own": [
+    {
+     "index": 8,
+     "name": "PollinatorProjectileEntity.PLAYER_THROWN",
+     "serializer": "BOOLEAN",
+     "wire_id": 8
+    }
+   ]
+  },
+  "the_sift:rift": {
+   "class": "mielon.thesift.entity.RiftEntity",
+   "extends": "net.minecraft.world.entity.Entity",
+   "inherited": [
+    {
+     "index": 0,
+     "name": "Entity.DATA_SHARED_FLAGS_ID",
+     "serializer": "BYTE",
+     "wire_id": 0
+    },
+    {
+     "index": 1,
+     "name": "Entity.DATA_AIR_SUPPLY_ID",
+     "serializer": "INT",
+     "wire_id": 1
+    },
+    {
+     "index": 2,
+     "name": "Entity.DATA_CUSTOM_NAME",
+     "serializer": "OPTIONAL_COMPONENT",
+     "wire_id": 6
+    },
+    {
+     "index": 3,
+     "name": "Entity.DATA_CUSTOM_NAME_VISIBLE",
+     "serializer": "BOOLEAN",
+     "wire_id": 8
+    },
+    {
+     "index": 4,
+     "name": "Entity.DATA_SILENT",
+     "serializer": "BOOLEAN",
+     "wire_id": 8
+    },
+    {
+     "index": 5,
+     "name": "Entity.DATA_NO_GRAVITY",
+     "serializer": "BOOLEAN",
+     "wire_id": 8
+    },
+    {
+     "index": 6,
+     "name": "Entity.DATA_POSE",
+     "serializer": "POSE",
+     "wire_id": 20
+    },
+    {
+     "index": 7,
+     "name": "Entity.DATA_TICKS_FROZEN",
+     "serializer": "INT",
+     "wire_id": 1
+    }
+   ],
+   "own": [
+    {
+     "index": 8,
+     "name": "RiftEntity.DATA_TARGET_SIFT",
+     "serializer": "BOOLEAN",
+     "wire_id": 8
+    },
+    {
+     "index": 9,
+     "name": "RiftEntity.DATA_LONG_ALONG_X",
+     "serializer": "BOOLEAN",
+     "wire_id": 8
+    },
+    {
+     "index": 10,
+     "name": "RiftEntity.DATA_CLOSING",
+     "serializer": "BOOLEAN",
+     "wire_id": 8
+    },
+    {
+     "index": 11,
+     "name": "RiftEntity.DATA_APPEARING",
+     "serializer": "BOOLEAN",
+     "wire_id": 8
+    },
+    {
+     "index": 12,
+     "name": "RiftEntity.DATA_BORN",
+     "serializer": "LONG",
+     "wire_id": 2
+    },
+    {
+     "index": 13,
+     "name": "RiftEntity.DATA_END",
+     "serializer": "LONG",
+     "wire_id": 2
+    }
+   ]
+  },
+  "the_sift:mini_rift": {
+   "class": "mielon.thesift.entity.MiniRiftEntity",
+   "extends": "net.minecraft.world.entity.Entity",
+   "inherited": [
+    {
+     "index": 0,
+     "name": "Entity.DATA_SHARED_FLAGS_ID",
+     "serializer": "BYTE",
+     "wire_id": 0
+    },
+    {
+     "index": 1,
+     "name": "Entity.DATA_AIR_SUPPLY_ID",
+     "serializer": "INT",
+     "wire_id": 1
+    },
+    {
+     "index": 2,
+     "name": "Entity.DATA_CUSTOM_NAME",
+     "serializer": "OPTIONAL_COMPONENT",
+     "wire_id": 6
+    },
+    {
+     "index": 3,
+     "name": "Entity.DATA_CUSTOM_NAME_VISIBLE",
+     "serializer": "BOOLEAN",
+     "wire_id": 8
+    },
+    {
+     "index": 4,
+     "name": "Entity.DATA_SILENT",
+     "serializer": "BOOLEAN",
+     "wire_id": 8
+    },
+    {
+     "index": 5,
+     "name": "Entity.DATA_NO_GRAVITY",
+     "serializer": "BOOLEAN",
+     "wire_id": 8
+    },
+    {
+     "index": 6,
+     "name": "Entity.DATA_POSE",
+     "serializer": "POSE",
+     "wire_id": 20
+    },
+    {
+     "index": 7,
+     "name": "Entity.DATA_TICKS_FROZEN",
+     "serializer": "INT",
+     "wire_id": 1
+    }
+   ],
+   "own": [
+    {
+     "index": 8,
+     "name": "MiniRiftEntity.DATA_CLOSING",
+     "serializer": "BOOLEAN",
+     "wire_id": 8
+    }
+   ]
+  },
+  "the_sift:siftite_return": {
+   "class": "mielon.thesift.entity.SiftiteReturnEntity",
+   "extends": "net.minecraft.world.entity.Entity",
+   "inherited": [
+    {
+     "index": 0,
+     "name": "Entity.DATA_SHARED_FLAGS_ID",
+     "serializer": "BYTE",
+     "wire_id": 0
+    },
+    {
+     "index": 1,
+     "name": "Entity.DATA_AIR_SUPPLY_ID",
+     "serializer": "INT",
+     "wire_id": 1
+    },
+    {
+     "index": 2,
+     "name": "Entity.DATA_CUSTOM_NAME",
+     "serializer": "OPTIONAL_COMPONENT",
+     "wire_id": 6
+    },
+    {
+     "index": 3,
+     "name": "Entity.DATA_CUSTOM_NAME_VISIBLE",
+     "serializer": "BOOLEAN",
+     "wire_id": 8
+    },
+    {
+     "index": 4,
+     "name": "Entity.DATA_SILENT",
+     "serializer": "BOOLEAN",
+     "wire_id": 8
+    },
+    {
+     "index": 5,
+     "name": "Entity.DATA_NO_GRAVITY",
+     "serializer": "BOOLEAN",
+     "wire_id": 8
+    },
+    {
+     "index": 6,
+     "name": "Entity.DATA_POSE",
+     "serializer": "POSE",
+     "wire_id": 20
+    },
+    {
+     "index": 7,
+     "name": "Entity.DATA_TICKS_FROZEN",
+     "serializer": "INT",
+     "wire_id": 1
+    }
+   ],
+   "own": [
+    {
+     "index": 8,
+     "name": "SiftiteReturnEntity.DATA_ITEM",
+     "serializer": "ITEM_STACK",
+     "wire_id": 7
+    }
+   ]
+  },
+  "the_sift:ash_willow_boat": {
+   "class": "net.minecraft.world.entity.vehicle.boat.Boat (vanilla class, modded type)",
+   "extends": "net.minecraft.world.entity.vehicle.boat.AbstractBoat",
+   "inherited": [
+    {
+     "index": 0,
+     "name": "Entity.DATA_SHARED_FLAGS_ID",
+     "serializer": "BYTE",
+     "wire_id": 0
+    },
+    {
+     "index": 1,
+     "name": "Entity.DATA_AIR_SUPPLY_ID",
+     "serializer": "INT",
+     "wire_id": 1
+    },
+    {
+     "index": 2,
+     "name": "Entity.DATA_CUSTOM_NAME",
+     "serializer": "OPTIONAL_COMPONENT",
+     "wire_id": 6
+    },
+    {
+     "index": 3,
+     "name": "Entity.DATA_CUSTOM_NAME_VISIBLE",
+     "serializer": "BOOLEAN",
+     "wire_id": 8
+    },
+    {
+     "index": 4,
+     "name": "Entity.DATA_SILENT",
+     "serializer": "BOOLEAN",
+     "wire_id": 8
+    },
+    {
+     "index": 5,
+     "name": "Entity.DATA_NO_GRAVITY",
+     "serializer": "BOOLEAN",
+     "wire_id": 8
+    },
+    {
+     "index": 6,
+     "name": "Entity.DATA_POSE",
+     "serializer": "POSE",
+     "wire_id": 20
+    },
+    {
+     "index": 7,
+     "name": "Entity.DATA_TICKS_FROZEN",
+     "serializer": "INT",
+     "wire_id": 1
+    },
+    {
+     "index": 8,
+     "name": "VehicleEntity.DATA_ID_HURT",
+     "serializer": "INT",
+     "wire_id": 1
+    },
+    {
+     "index": 9,
+     "name": "VehicleEntity.DATA_ID_HURTDIR",
+     "serializer": "INT",
+     "wire_id": 1
+    },
+    {
+     "index": 10,
+     "name": "VehicleEntity.DATA_ID_DAMAGE",
+     "serializer": "FLOAT",
+     "wire_id": 3
+    },
+    {
+     "index": 11,
+     "name": "AbstractBoat.DATA_ID_PADDLE_LEFT",
+     "serializer": "BOOLEAN",
+     "wire_id": 8
+    },
+    {
+     "index": 12,
+     "name": "AbstractBoat.DATA_ID_PADDLE_RIGHT",
+     "serializer": "BOOLEAN",
+     "wire_id": 8
+    },
+    {
+     "index": 13,
+     "name": "AbstractBoat.DATA_ID_BUBBLE_TIME",
+     "serializer": "INT",
+     "wire_id": 1
+    }
+   ],
+   "own": []
+  },
+  "the_sift:overgrown_willow_boat": {
+   "class": "net.minecraft.world.entity.vehicle.boat.Boat (vanilla class, modded type)",
+   "extends": "net.minecraft.world.entity.vehicle.boat.AbstractBoat",
+   "inherited": [
+    {
+     "index": 0,
+     "name": "Entity.DATA_SHARED_FLAGS_ID",
+     "serializer": "BYTE",
+     "wire_id": 0
+    },
+    {
+     "index": 1,
+     "name": "Entity.DATA_AIR_SUPPLY_ID",
+     "serializer": "INT",
+     "wire_id": 1
+    },
+    {
+     "index": 2,
+     "name": "Entity.DATA_CUSTOM_NAME",
+     "serializer": "OPTIONAL_COMPONENT",
+     "wire_id": 6
+    },
+    {
+     "index": 3,
+     "name": "Entity.DATA_CUSTOM_NAME_VISIBLE",
+     "serializer": "BOOLEAN",
+     "wire_id": 8
+    },
+    {
+     "index": 4,
+     "name": "Entity.DATA_SILENT",
+     "serializer": "BOOLEAN",
+     "wire_id": 8
+    },
+    {
+     "index": 5,
+     "name": "Entity.DATA_NO_GRAVITY",
+     "serializer": "BOOLEAN",
+     "wire_id": 8
+    },
+    {
+     "index": 6,
+     "name": "Entity.DATA_POSE",
+     "serializer": "POSE",
+     "wire_id": 20
+    },
+    {
+     "index": 7,
+     "name": "Entity.DATA_TICKS_FROZEN",
+     "serializer": "INT",
+     "wire_id": 1
+    },
+    {
+     "index": 8,
+     "name": "VehicleEntity.DATA_ID_HURT",
+     "serializer": "INT",
+     "wire_id": 1
+    },
+    {
+     "index": 9,
+     "name": "VehicleEntity.DATA_ID_HURTDIR",
+     "serializer": "INT",
+     "wire_id": 1
+    },
+    {
+     "index": 10,
+     "name": "VehicleEntity.DATA_ID_DAMAGE",
+     "serializer": "FLOAT",
+     "wire_id": 3
+    },
+    {
+     "index": 11,
+     "name": "AbstractBoat.DATA_ID_PADDLE_LEFT",
+     "serializer": "BOOLEAN",
+     "wire_id": 8
+    },
+    {
+     "index": 12,
+     "name": "AbstractBoat.DATA_ID_PADDLE_RIGHT",
+     "serializer": "BOOLEAN",
+     "wire_id": 8
+    },
+    {
+     "index": 13,
+     "name": "AbstractBoat.DATA_ID_BUBBLE_TIME",
+     "serializer": "INT",
+     "wire_id": 1
+    }
+   ],
+   "own": []
+  },
+  "the_sift:ash_willow_chest_boat": {
+   "class": "net.minecraft.world.entity.vehicle.boat.ChestBoat (vanilla class, modded type)",
+   "extends": "net.minecraft.world.entity.vehicle.boat.AbstractChestBoat",
+   "inherited": [
+    {
+     "index": 0,
+     "name": "Entity.DATA_SHARED_FLAGS_ID",
+     "serializer": "BYTE",
+     "wire_id": 0
+    },
+    {
+     "index": 1,
+     "name": "Entity.DATA_AIR_SUPPLY_ID",
+     "serializer": "INT",
+     "wire_id": 1
+    },
+    {
+     "index": 2,
+     "name": "Entity.DATA_CUSTOM_NAME",
+     "serializer": "OPTIONAL_COMPONENT",
+     "wire_id": 6
+    },
+    {
+     "index": 3,
+     "name": "Entity.DATA_CUSTOM_NAME_VISIBLE",
+     "serializer": "BOOLEAN",
+     "wire_id": 8
+    },
+    {
+     "index": 4,
+     "name": "Entity.DATA_SILENT",
+     "serializer": "BOOLEAN",
+     "wire_id": 8
+    },
+    {
+     "index": 5,
+     "name": "Entity.DATA_NO_GRAVITY",
+     "serializer": "BOOLEAN",
+     "wire_id": 8
+    },
+    {
+     "index": 6,
+     "name": "Entity.DATA_POSE",
+     "serializer": "POSE",
+     "wire_id": 20
+    },
+    {
+     "index": 7,
+     "name": "Entity.DATA_TICKS_FROZEN",
+     "serializer": "INT",
+     "wire_id": 1
+    },
+    {
+     "index": 8,
+     "name": "VehicleEntity.DATA_ID_HURT",
+     "serializer": "INT",
+     "wire_id": 1
+    },
+    {
+     "index": 9,
+     "name": "VehicleEntity.DATA_ID_HURTDIR",
+     "serializer": "INT",
+     "wire_id": 1
+    },
+    {
+     "index": 10,
+     "name": "VehicleEntity.DATA_ID_DAMAGE",
+     "serializer": "FLOAT",
+     "wire_id": 3
+    },
+    {
+     "index": 11,
+     "name": "AbstractBoat.DATA_ID_PADDLE_LEFT",
+     "serializer": "BOOLEAN",
+     "wire_id": 8
+    },
+    {
+     "index": 12,
+     "name": "AbstractBoat.DATA_ID_PADDLE_RIGHT",
+     "serializer": "BOOLEAN",
+     "wire_id": 8
+    },
+    {
+     "index": 13,
+     "name": "AbstractBoat.DATA_ID_BUBBLE_TIME",
+     "serializer": "INT",
+     "wire_id": 1
+    }
+   ],
+   "own": []
+  },
+  "the_sift:overgrown_willow_chest_boat": {
+   "class": "net.minecraft.world.entity.vehicle.boat.ChestBoat (vanilla class, modded type)",
+   "extends": "net.minecraft.world.entity.vehicle.boat.AbstractChestBoat",
+   "inherited": [
+    {
+     "index": 0,
+     "name": "Entity.DATA_SHARED_FLAGS_ID",
+     "serializer": "BYTE",
+     "wire_id": 0
+    },
+    {
+     "index": 1,
+     "name": "Entity.DATA_AIR_SUPPLY_ID",
+     "serializer": "INT",
+     "wire_id": 1
+    },
+    {
+     "index": 2,
+     "name": "Entity.DATA_CUSTOM_NAME",
+     "serializer": "OPTIONAL_COMPONENT",
+     "wire_id": 6
+    },
+    {
+     "index": 3,
+     "name": "Entity.DATA_CUSTOM_NAME_VISIBLE",
+     "serializer": "BOOLEAN",
+     "wire_id": 8
+    },
+    {
+     "index": 4,
+     "name": "Entity.DATA_SILENT",
+     "serializer": "BOOLEAN",
+     "wire_id": 8
+    },
+    {
+     "index": 5,
+     "name": "Entity.DATA_NO_GRAVITY",
+     "serializer": "BOOLEAN",
+     "wire_id": 8
+    },
+    {
+     "index": 6,
+     "name": "Entity.DATA_POSE",
+     "serializer": "POSE",
+     "wire_id": 20
+    },
+    {
+     "index": 7,
+     "name": "Entity.DATA_TICKS_FROZEN",
+     "serializer": "INT",
+     "wire_id": 1
+    },
+    {
+     "index": 8,
+     "name": "VehicleEntity.DATA_ID_HURT",
+     "serializer": "INT",
+     "wire_id": 1
+    },
+    {
+     "index": 9,
+     "name": "VehicleEntity.DATA_ID_HURTDIR",
+     "serializer": "INT",
+     "wire_id": 1
+    },
+    {
+     "index": 10,
+     "name": "VehicleEntity.DATA_ID_DAMAGE",
+     "serializer": "FLOAT",
+     "wire_id": 3
+    },
+    {
+     "index": 11,
+     "name": "AbstractBoat.DATA_ID_PADDLE_LEFT",
+     "serializer": "BOOLEAN",
+     "wire_id": 8
+    },
+    {
+     "index": 12,
+     "name": "AbstractBoat.DATA_ID_PADDLE_RIGHT",
+     "serializer": "BOOLEAN",
+     "wire_id": 8
+    },
+    {
+     "index": 13,
+     "name": "AbstractBoat.DATA_ID_BUBBLE_TIME",
+     "serializer": "INT",
+     "wire_id": 1
+    }
+   ],
+   "own": []
+  }
+ }
+}

@@ -1,0 +1,19 @@
+[package]
+name = "mod-the-sift"
+version = "2.0.6"
+edition = "2024"
+license = "MIT"
+description = "The Sift 2.0.6's GeckoLib creatures drawn by Horizon's GeckoLib port"
+publish = false
+
+[lib]
+name = "the_sift_geckolib"
+
+[dependencies]
+# Linked into Horizon M1 by outputs/horizon-runtime/build-m1-f1bb66f.py (horizon-mod-api pointed at the
+# workspace SDK; mod-geckolib is the geckolib package beside this one, staged under the same id).
+horizon-mod-api = { path = ".horizon/sdk/api/crates/horizon-mod-api" }
+geckolib = { package = "mod-geckolib", path = "../geckolib" }
+glam = "0.30"
+log = "0.4"
+serde_json = "1"

@@ -32,6 +32,7 @@ apply cleanly to the exact f1bb66f source, and the game with them and the sample
 | native-setting-cache | targets the old hooks API (`Game::native_setting`), gone in f1bb66f: dropped; re-check mod settings reads in `native_hooks/mod_settings.rs` if a HUD mod shows up in a profile |
 | pass-merge, screen-effects-fold, fix-pack-swirl, fix-slime-translucent, leaf-cull-pack-aware, anim-frame-compact | ported by hand onto f1bb66f and in the stack (each folder has NOTES.md with its tests) |
 | fix-charged-aura, pack-primitives | ported by hand (Dec 16): the code they touch changed upstream. pack-primitives was rebuilt for f1bb66f's staged primitives; upstream fixed the same thing in nightly 7ec3f5b, so drop it on the next rebase |
+| fabric-sift (new, last) | joins a Fabric 26.3 server running The Sift + GeckoLib: Fabric handshake and registry sync, modded entities and raw payloads to linked mods. Fabric mode turns on by itself when the linked mods' `mod-content/` manifests cover every mod the server requires. Mods: `mods/native/geckolib`, `mods/native/the_sift_geckolib`. See its NOTES.md and `docs/sift-friends.md` |
 | adaptive-upload | dropped: f1bb66f paces uploads itself (`UploadPace`); see its NOTES.md |
 | keybind-qol (new) | J toggles fullbright again (`key.fullbright`), the key search finds keys by the key they're on, `!` lists only clashes, F3 combos no longer clash with plain keys. Layout: `docs/keybinds.md` |
 

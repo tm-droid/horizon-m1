@@ -1,0 +1,18 @@
+[package]
+name = "mod-geckolib"
+version = "5.0.1"
+edition = "2024"
+license = "MIT"
+description = "GeckoLib 5.0.1 (for Minecraft 26.3) as a Horizon library mod owning the `geckolib` namespace"
+publish = false
+
+[lib]
+name = "geckolib"
+
+[dependencies]
+# Linked into Horizon M1 by outputs/horizon-runtime/build-m1-f1bb66f.py, which points horizon-mod-api at
+# the workspace SDK. geckolib-core (engine-independent GeckoLib runtime) is vendored inside this package.
+horizon-mod-api = { path = ".horizon/sdk/api/crates/horizon-mod-api" }
+geckolib-core = { path = "geckolib-core" }
+glam = "0.30"
+log = "0.4"

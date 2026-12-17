@@ -1,0 +1,50 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "misc.idle": {
+      "loop": true,
+      "animation_length": 2.0,
+      "bones": {
+        "head": {
+          "rotation": {
+            "0.0": [0, 0, 0],
+            "1.0": [0, 90, 0],
+            "2.0": [0, 0, 0]
+          }
+        },
+        "body": {
+          "position": {
+            "0.0": { "vector": [0, 0, 0], "easing": "step", "easingArgs": [2] },
+            "1.0": { "vector": [0, 4, 0], "easing": "step", "easingArgs": [2] },
+            "2.0": { "vector": [0, 0, 0] }
+          },
+          "scale": 1.5
+        },
+        "tail": {
+          "rotation": {
+            "0.0": { "vector": [0, 0, 0], "easing": "catmullrom" },
+            "0.5": { "vector": [0, 10, 0], "easing": "catmullrom" },
+            "1.0": { "vector": [0, 30, 0], "easing": "catmullrom" },
+            "1.5": { "vector": [0, 20, 0], "easing": "catmullrom" },
+            "2.0": { "vector": [0, 0, 0], "easing": "catmullrom" }
+          },
+          "position": [0, "math.sin(query.anim_time * 90) * 2", 0]
+        }
+      }
+    },
+    "attack.bite": {
+      "loop": "hold_on_last_frame",
+      "animation_length": 0.5,
+      "bones": {
+        "head": {
+          "rotation": {
+            "0.0": [0, 0, 0],
+            "0.25": { "pre": [-30, 0, 0], "post": [-45, 0, 0] },
+            "0.5": [0, 0, 0]
+          }
+        }
+      },
+      "sound_effects": { "0.25": { "effect": "drake:bite" } }
+    }
+  }
+}
