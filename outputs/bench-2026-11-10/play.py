@@ -116,21 +116,52 @@ def glide():
 def places():
     cmd("gamerule send_command_feedback true")
     for biome in ("desert", "snowy_plains"):
-        r = json.dumps(cmd(f"locate biome minecraft:{biome}")); time.sleep(1.5); r += json.dumps(ctl("messages"))
-        m = [h for h in re.findall(r"\[(-?\d+), (-?\d+|~), (-?\d+)\]", r)]
-        if not m: note(f"find {biome}", "INFO", r[-300:]); continue
-        x, _, z = m[-1]; cmd("gamemode spectator"); cmd(f"tp @s {x} 120 {z}"); ctl("wait-ready", "120", timeout=125)
-        cmd("gamemode creative"); cmd(f"execute positioned {x} 0 {z} positioned over motion_blocking run tp @s ~ ~ ~ 0 10"); shot(f"place-{biome}", 1.6)
-        if biome == "snowy_plains":
-            ctl("options-set", "showSubtitles", "false"); tap("f5"); shot("cold-breath", 2.5); tap("f5"); tap("f5")
-    note("biome name on entering", "LOOK", "place-*.png, cold-breath.png")
+        at = find(biome)
+        if not at: continue
+        cmd("gamerule send_command_feedback false"); x, z = at; cmd("gamemode spectator"); cmd(f"tp @s {x} 120 {z}"); ctl("wait-ready", "120", timeout=125)
+        cmd("gamemode creative"); cmd(f"execute positioned {x} 0 {z} positioned over motion_blocking run tp @s ~ ~ ~ 0 10")
+        for i in range(5): shot(f"place-{biome}-{i}", 0.5)  # the name shows once, two seconds after coming in
+        if biome == "snowy_plains": tap("f5"); shot("cold-breath", 2.5); tap("f5"); tap("f5")
+        cmd("gamerule send_command_feedback true")
+    cmd("gamerule send_command_feedback false"); note("biome name on entering", "LOOK", "place-*.png, cold-breath.png")
 
 
 def steps():
     cmd("gamemode survival")
     for i in range(6): cmd(f"fill {X-2} {Y+i} {Z+4+i} {X-2} {Y+i} {Z+4+i} stone_stairs[facing=south]")
+    cmd(f"fill {X-3} {Y+5} {Z+10} {X-1} {Y+5} {Z+20} smooth_stone")  # a landing, so the walk ends at the top
     stand(f"{X-1}.5", Y, f"{Z+1}.5", 0, 0)  # x = -528.5 is block -529: below zero, block n starts at n
     ctl("hold", "w", 2.4, timeout=20); s = ctl("state"); expect("walks up six stairs", json.dumps(s).find(f"{Y+6}") > 0, json.dumps(s)[:260]); shot("stairs-top"); cmd("gamemode creative")
+
+
+def find(biome):
+    cmd(f"locate biome minecraft:{biome}")
+    for _ in range(20):
+        time.sleep(0.5); r = json.dumps(ctl("messages"))
+        m = re.findall(rf"minecraft:{biome} is at.{{0,400}}?\[(-?\d+), (?:-?\d+|~), (-?\d+)\]", r)
+        if m: return int(m[-1][0]), int(m[-1][1])
+    note(f"find {biome}", "INFO", r[-300:]); return None
+
+
+def alive():
+    """Needs --env HORIZON_ALIVE_TEST=1 for birds and stars on demand."""
+    stand(f"{X}.5", Y, f"{Z}.5", 0, -22)
+    for i in range(5): shot(f"alive-birds-{i}", 1.3)
+    cmd("time set 18000")
+    time.sleep(1.5)
+    for i in range(24): shot(f"alive-star-{i:02}")
+    cmd("time set 3000"); cmd(f"fill {X-6} {Y} {Z} {X+6} {Y} {Z+14} leaf_litter[segment_amount=4]"); cmd("gamemode survival")
+    stand(f"{X}.5", Y, f"{Z}.5", 0, 35); tap("f5"); ctl("key", "ctrl", "down"); ctl("key", "w", "down"); time.sleep(1.4); shot("alive-leaves"); ctl("release"); tap("f5"); tap("f5"); cmd("gamemode creative")
+    x, z = X, Z; cmd("gamemode spectator"); cmd(f"tp @s {x} -20 {z}"); ctl("wait-ready", "120", timeout=125)
+    cmd(f"fill {x-7} -26 {z-7} {x+7} -13 {z+13} stone"); cmd(f"fill {x-6} -21 {z-6} {x+6} -16 {z+12} air"); cmd(f"setblock {x+3} -21 {z+6} torch"); cmd("gamemode creative")
+    stand(f"{x}.5", -21, f"{z}.5", 0, 0); shot("alive-dust", 7)
+    cmd("gamerule send_command_feedback true"); at = find("beach"); cmd("gamerule send_command_feedback false")
+    if not at: return
+    x, z = at; cmd("gamemode spectator"); cmd(f"tp @s {x} 70 {z}"); ctl("wait-ready", "120", timeout=125)
+    cmd(f"fill {x-14} 63 {z-14} {x+16} 76 {z+14} air"); cmd(f"fill {x-14} 58 {z-14} {x+16} 61 {z+14} sand"); cmd(f"fill {x-14} 62 {z-14} {x} 62 {z+14} sand")
+    cmd(f"fill {x+1} 59 {z-14} {x+16} 62 {z+14} water"); cmd("gamemode creative"); stand(f"{x-3}.5", 63, z, -65, 28); time.sleep(3)
+    for i in range(6): shot(f"alive-shore-{i}", 1.0)
+    note("birds, stars, leaves, dust, foam", "LOOK", "alive-*.png")
 
 
 def screens():
@@ -141,14 +172,14 @@ def screens():
     if b: ctl("click", b)
     shot("keys", 0.6); ids = [(w["id"], w.get("kind"), w.get("label")) for w in ctl("ui")["widgets"]]; note("widgets on the key page", "INFO", ids[:14])
     fields = [i for i in ids if i[1] == "field"]
-    if fields: ctl("click", fields[0][0]); ctl("type", "zoom"); shot("keys-search", 0.6)
+    if fields: ctl("click", fields[0][0]); ctl("type", "sneak"); shot("keys-search", 0.6)
     for _ in range(3):
         try: ctl("close")
         except Exception: tap("esc")
         time.sleep(0.2)
 
 
-ALL = [guards, items, shader, pets, steps, storm, glide, screens, places]
+ALL = [guards, items, shader, pets, steps, storm, glide, screens, places, alive]
 with bench.heavy_lock():
     rec["gate"] = str(bench.gate()); bench.BUILDS["T"] = A.version; bench.NAMES["T"] = "TEST"
     profile = bench.PROFILES / f"play-{A.out}-{int(time.time())}"; verify3.stage_user(profile)

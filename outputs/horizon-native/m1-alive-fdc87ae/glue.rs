@@ -4,7 +4,7 @@
 // of the features.
 
 use super::m1_alive::{self as alive, BIRDS, DUST, FEATURES, ID, LEAVES, Random, SHORE, STARS};
-use super::m1_alive_dust::{self as dust, Pace};
+use super::m1_alive_dust::{self as dust, Motes, Pace};
 use super::m1_alive_shore::{self as shore, Ground, Shore};
 use super::m1_alive_sky::{Allowed, Eye, Sky};
 use super::native_hooks::NativeMod;
@@ -25,6 +25,8 @@ const WASH: &str = "minecraft:block.water.ambient";
 /// Quiet, and as low as the engine plays it.
 const WASH_VOLUME: f32 = 0.14;
 const WASH_PITCH: f32 = 0.5;
+/// Half a mote's size, in blocks.
+const MOTE: f64 = 0.011;
 /// Dry leaves where the biome gives no colour.
 const LEAF: u32 = 0xA3_7546;
 
@@ -52,6 +54,7 @@ struct State {
     shore: Shore,
     sky: Sky,
     dust: Pace,
+    motes: Motes,
     splash: Pace,
     wash: Pace,
     leaf: Pace,
@@ -67,6 +70,7 @@ impl State {
             shore: Shore::new(),
             sky: Sky::new(),
             dust: Pace::new(),
+            motes: Motes::new(),
             splash: Pace::new(),
             wash: Pace::new(),
             leaf: Pace::new(),
@@ -77,6 +81,7 @@ impl State {
     fn leave(&mut self) {
         self.shore = Shore::new();
         self.sky = Sky::new();
+        self.motes = Motes::new();
     }
 }
 
@@ -133,6 +138,7 @@ pub(super) fn tick(game: &mut Game<'_>) {
         } else if !state.shore.edges().is_empty() {
             state.shore = Shore::new();
         }
+        state.motes.tick();
         if switches[DUST] && alive::dusty(light) && state.dust.ready() {
             dust_tick(game, state, eye, &mut roll);
         }
@@ -273,7 +279,7 @@ fn shore_tick(
 // Dust and leaves.
 
 fn dust_tick(
-    game: &mut Game<'_>,
+    game: &Game<'_>,
     state: &mut State,
     eye: [f64; 3],
     roll: &mut impl FnMut() -> f64,
@@ -286,9 +292,8 @@ fn dust_tick(
         return;
     }
     state.dust.spend(dust::DUST_PACE);
-    // Grey specks that hang, and paler ones that sink.
-    let kind = if roll() < 0.6 { ParticleType::Mycelium } else { ParticleType::WhiteAsh };
-    game.native_add_particle(&ParticleOptions::simple(kind), at, [0.0; 3]);
+    let light = game.native_light(block);
+    state.motes.add(at, light, roll);
 }
 
 fn leaf_tick(game: &mut Game<'_>, state: &mut State, roll: &mut impl FnMut() -> f64) {
@@ -324,7 +329,7 @@ pub(super) fn primitives(
         return;
     }
     let switches = ON.get();
-    if !(switches[SHORE] || switches[BIRDS] || switches[STARS]) {
+    if !(switches[SHORE] || switches[BIRDS] || switches[STARS] || switches[DUST]) {
         return;
     }
     // The last frame's view: near enough for a width in pixels and for what is behind.
@@ -343,6 +348,18 @@ pub(super) fn primitives(
                 edge.foam(time, camera, |strip| {
                     primitives.filled_box(strip.min, strip.max, foam(strip.alpha, bright));
                 });
+            }
+        }
+        if switches[DUST] {
+            for mote in state.motes.iter() {
+                let (at, strength) = mote.show(partial);
+                let bright = alive::brightness(mote.light, 0);
+                let part = |v: f32| (v * bright) as u32;
+                let color = ((strength * 130.0) as u32) << 24
+                    | part(255.0) << 16
+                    | part(238.0) << 8
+                    | part(205.0);
+                primitives.filled_box(at.map(|v| v - MOTE), at.map(|v| v + MOTE), color);
             }
         }
         if state.sky.is_empty() {

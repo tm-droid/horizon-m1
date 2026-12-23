@@ -63,6 +63,73 @@ pub fn tint(rgb: u32, roll: f64) -> [f32; 4] {
     [part(16), part(8), part(0), 1.0]
 }
 
+/// The most motes in the air.
+pub const MOTES: usize = 20;
+
+/// A speck that hangs in the air and catches the light where it is.
+#[derive(Clone, Copy, Debug)]
+pub struct Mote {
+    at: [f64; 3],
+    pub light: (u8, u8),
+    phase: f64,
+    age: f64,
+    life: f64,
+}
+
+/// The motes near the player, in a fixed number of places.
+#[derive(Debug)]
+pub struct Motes {
+    places: [Option<Mote>; MOTES],
+}
+
+impl Motes {
+    pub const fn new() -> Self {
+        Self { places: [None; MOTES] }
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.places.iter().all(Option::is_none)
+    }
+
+    pub fn tick(&mut self) {
+        for place in &mut self.places {
+            if let Some(mote) = place {
+                mote.age += 1.0;
+                if mote.age >= mote.life {
+                    *place = None;
+                }
+            }
+        }
+    }
+
+    /// Nothing when every place is taken.
+    pub fn add(&mut self, at: [f64; 3], light: (u8, u8), roll: &mut impl FnMut() -> f64) {
+        if let Some(place) = self.places.iter_mut().find(|place| place.is_none()) {
+            let (phase, life) = (roll() * 100.0, 80.0 + 60.0 * roll());
+            *place = Some(Mote { at, light, phase, age: 0.0, life });
+        }
+    }
+
+    pub fn iter(&self) -> impl Iterator<Item = &Mote> {
+        self.places.iter().flatten()
+    }
+}
+
+impl Mote {
+    /// Where it is and how strong, 0 to 1: it drifts, sinks a little, and turns in the light.
+    pub fn show(&self, partial: f64) -> ([f64; 3], f64) {
+        let age = self.age + partial;
+        let turn = age * 0.03 + self.phase;
+        let at = [
+            self.at[0] + 0.22 * turn.sin(),
+            self.at[1] - 0.003 * age + 0.06 * (turn * 1.7).sin(),
+            self.at[2] + 0.22 * (turn * 0.8).cos(),
+        ];
+        let ends = (age / 20.0).min((self.life - age) / 25.0).clamp(0.0, 1.0);
+        (at, ends * (0.65 + 0.35 * (turn * 3.1).sin()))
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -118,5 +185,26 @@ mod tests {
     fn a_tint_keeps_its_channels() {
         assert_eq!(tint(0xFF_8000, 1.0), [1.0, 128.0 / 255.0, 0.0, 1.0]);
         assert!(tint(0xFF_FFFF, 0.0)[0] < 0.81);
+    }
+
+    #[test]
+    fn motes_drift_fade_and_go() {
+        let (mut motes, mut roll) = (Motes::new(), rolls(3));
+        for _ in 0..MOTES + 5 {
+            motes.add([0.0; 3], (8, 0), &mut roll);
+        }
+        assert_eq!(motes.iter().count(), MOTES);
+        assert!(motes.iter().all(|m| m.show(0.0).1 == 0.0), "they fade in");
+        let mut most: f64 = 0.0;
+        for _ in 0..140 {
+            for m in motes.iter() {
+                let (was, now) = (m.show(0.0), m.show(1.0));
+                assert!((0.0..=1.0).contains(&now.1) && (now.1 - was.1).abs() < 0.12);
+                assert!(now.0.iter().all(|v| v.abs() < 1.0));
+                most = most.max(now.1);
+            }
+            motes.tick();
+        }
+        assert!(most > 0.6 && motes.is_empty());
     }
 }

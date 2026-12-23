@@ -52,6 +52,7 @@ MODS = [
     ("m1_moments", None, "local: outputs/horizon-native/m1-moments-fdc87ae"),
     ("m1_handy", None, "local: outputs/horizon-native/m1-handy-fdc87ae"),
     ("m1_alive", None, "local: outputs/horizon-native/m1-alive-fdc87ae"),
+    ("m1_pockets", None, "local: outputs/horizon-native/m1-pockets-fdc87ae"),
 ]
 
 

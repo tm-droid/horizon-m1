@@ -8,6 +8,8 @@ pub const BIRD_LINES: usize = 5;
 pub const TAIL: usize = 6;
 /// How far off a flock comes into view and is lost again, in blocks over the ground.
 const SIGHT: f64 = 150.0;
+/// A bird's size, against a wing span of 2.8 blocks: seen from the ground, true sizes are specks.
+const SIZE: f64 = 1.9;
 /// Blocks a tick.
 const SPEED: f64 = 0.33;
 /// Ticks a flock takes to fade when the weather turns.
@@ -184,12 +186,12 @@ impl Flock {
         } else {
             roll() * std::f64::consts::TAU
         };
-        let near = 45.0 + 45.0 * roll();
+        let near = 44.0 + 32.0 * roll();
         let half = (SIGHT * SIGHT - near * near).sqrt();
         let turn = if roll() < 0.5 { 1.0 } else { -1.0 };
         let (out, heading) = ([side.cos(), side.sin()], [-side.sin() * turn, side.cos() * turn]);
         // Over the hills, and over the player wherever they stand.
-        let height = (eye.at[1] + 32.0 + 22.0 * roll()).max(108.0);
+        let height = (eye.at[1] + 24.0 + 18.0 * roll()).max(108.0);
         let from = [
             eye.at[0] + out[0] * near - heading[0] * half,
             height,
@@ -200,9 +202,9 @@ impl Flock {
             // A loose arrowhead: every second bird to the other side.
             let (rank, wing) = (i.div_ceil(2) as f64, if i % 2 == 0 { 1.0 } else { -1.0 });
             Bird {
-                behind: rank * 2.6 + roll() * 1.8,
-                beside: wing * (rank * 2.3 + roll() * 1.5),
-                above: roll() * 2.4 - 1.2,
+                behind: rank * 3.6 + roll() * 2.4,
+                beside: wing * (rank * 3.2 + roll() * 2.0),
+                above: roll() * 3.0 - 1.5,
                 phase: roll() * 400.0,
             }
         });
@@ -262,6 +264,7 @@ impl Flock {
             }
             let pixels = eye.pixels / distance;
             let point = |forward: f64, right: f64, up: f64| {
+                let [forward, right, up] = [forward, right, up].map(|v| v * SIZE);
                 [
                     at[0] + x * forward - z * right,
                     at[1] + up,
@@ -269,7 +272,7 @@ impl Flock {
                 ]
             };
             let mut line = |from, to, blocks: f64| {
-                let width = (blocks * pixels).clamp(1.0, 24.0) as f32;
+                let width = (blocks * SIZE * pixels).clamp(1.0, 24.0) as f32;
                 out(Line { from, to, color: color(BIRD, alpha), width });
             };
             let [wrist, tip] = wings(drift);

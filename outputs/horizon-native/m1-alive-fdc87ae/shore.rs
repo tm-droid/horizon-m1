@@ -6,8 +6,8 @@ pub const RADIUS: i32 = 24;
 const SPAN: i32 = RADIUS * 2 + 1;
 /// The most edges kept, and the most strips each draws.
 pub const MOST: usize = 64;
-pub const STRIPS: usize = 3;
-/// Nearer than this an edge's foam line is in two pieces.
+pub const STRIPS: usize = 8;
+/// Nearer than this an edge's foam is in four pieces, and beyond in two.
 const NEAR: f64 = 14.0;
 /// Ticks from one wave to the next.
 const PERIOD: f64 = 130.0;
@@ -68,10 +68,19 @@ impl Edge {
         [x + 0.5 + dx * 0.5, y + 1.0, z + 0.5 + dz * 0.5]
     }
 
-    /// The wave at this edge at `time`, in ticks. Neighbours are nearly in step, and some waves
-    /// come further up than others.
+    /// The wave at the middle of this edge at `time`, in ticks.
     pub fn front(&self, time: f64) -> Front {
-        let (x, z) = (f64::from(self.at[0]), f64::from(self.at[2]));
+        self.front_at(time, 0.5)
+    }
+
+    /// The wave at `along` of this edge. It bends along the coast without a break from one edge
+    /// to the next, and some waves come further up than others.
+    fn front_at(&self, time: f64, along: f64) -> Front {
+        let side = SIDES[self.side];
+        let part = |axis: usize, d: i32| {
+            f64::from(self.at[axis]) + if d == 0 { along } else { 0.5 }
+        };
+        let (x, z) = (part(0, side[0]), part(2, side[1]));
         let turn = time / PERIOD + 0.16 * (x * 0.11 + z * 0.07).sin() + 0.1 * (z * 0.19).cos();
         let (wave, u) = (turn.floor(), turn.rem_euclid(1.0));
         let top = 0.45 + 0.27 * (x * 0.37 + z * 0.41 + wave * 2.4).sin();
@@ -91,35 +100,46 @@ impl Edge {
         self.front(time - 1.0).reach < 0.0 && self.front(time).reach >= 0.0
     }
 
-    /// The foam at `time`, seen from `eye`: a line at the front, and behind it a thin sheet on
-    /// the beach or a fainter line on the water.
+    /// The foam at `time`, seen from `eye`: a bright line at the front, and behind it a thin
+    /// sheet on the beach or a fainter line on the water.
     pub fn foam(&self, time: f64, eye: [f64; 3], mut out: impl FnMut(Strip)) {
         let middle = self.middle();
         let away = (middle[0] - eye[0]).hypot(middle[2] - eye[2]);
         let edge = f64::from(RADIUS);
         let fade = ((edge - away) / 6.0).clamp(0.0, 1.0);
-        let front = self.front(time);
-        let alpha = front.alpha * fade;
-        if alpha <= 0.02 {
-            return;
-        }
-        let pieces = if away < NEAR { 2 } else { 1 };
-        let mut least = f64::MAX;
+        let pieces = if away < NEAR { 4 } else { 2 };
         for piece in 0..pieces {
-            // Uneven by whole texture pixels, and differently for each wave.
-            let ragged = self.pick(piece, front.wave) * 3.0 / 16.0;
-            let reach = front.reach - ragged;
-            least = least.min(reach);
-            let along = f64::from(piece) / f64::from(pieces);
-            let span = [along, along + 1.0 / f64::from(pieces)];
-            out(self.strip([reach - 0.125, reach], span, 0.8 * alpha));
+            let length = 1.0 / f64::from(pieces);
+            let along = f64::from(piece) * length;
+            let front = self.front_at(time, along + length * 0.5);
+            let alpha = front.alpha * fade;
+            if alpha <= 0.02 {
+                continue;
+            }
+            // Edges by whole texture pixels, as everything else here has them.
+            let reach = ((front.reach - self.ripple(along + length * 0.5, front.wave)) * 16.0)
+                .round()
+                / 16.0;
+            let thick = (1.0 + self.pick(piece, front.wave)).min(3.0) / 16.0;
+            let span = [along, along + length];
+            out(self.strip([reach - thick, reach], span, 0.72 * alpha));
+            let behind = reach - thick;
+            if behind > 0.0 {
+                out(self.strip([0.0, behind], span, 0.24 * alpha));
+            } else {
+                // What the front leaves on the water, wider and fainter.
+                let back = behind.min(-0.02);
+                out(self.strip([back - 0.25, back], span, 0.2 * alpha));
+            }
         }
-        if least > 0.2 {
-            out(self.strip([0.0, least - 0.125], [0.0, 1.0], 0.22 * alpha));
-        } else if least < -0.1 {
-            let back = least - 0.35;
-            out(self.strip([back - 0.0625, back], [0.0, 1.0], 0.4 * alpha));
-        }
+    }
+
+    /// How far the front lags at `along` of this edge, 0 to 0.45 blocks: smooth along the coast
+    /// and different for each wave.
+    fn ripple(&self, along: f64, wave: f64) -> f64 {
+        let axis = if SIDES[self.side][0] == 0 { 0 } else { 2 };
+        let at = f64::from(self.at[axis]) + along;
+        0.225 + 0.15 * (at * 1.3 + wave * 2.1).sin() + 0.075 * (at * 2.9 - wave * 1.7).sin()
     }
 
     /// 0, 1, 2 or 3, the same every time for the same piece and wave.
@@ -127,7 +147,7 @@ impl Edge {
         let mut h = (self.at[0] as u32).wrapping_mul(0x9E37_79B1)
             ^ (self.at[2] as u32).wrapping_mul(0x85EB_CA77)
             ^ (wave as i64 as u32).wrapping_mul(0xC2B2_AE3D)
-            ^ (piece + 2 * self.side as u32).wrapping_mul(0x27D4_EB2F);
+            ^ (piece + 4 * self.side as u32).wrapping_mul(0x27D4_EB2F);
         h ^= h >> 15;
         h = h.wrapping_mul(0x2C1B_3C6D);
         f64::from((h >> 13) & 3)
