@@ -15,6 +15,8 @@ import bench, verify3  # noqa: E402
 ap = argparse.ArgumentParser()
 ap.add_argument("version"); ap.add_argument("out")
 ap.add_argument("--shader"); ap.add_argument("--env", action="append", default=[]); ap.add_argument("--only")
+ap.add_argument("--packs", default="", help="comma list of pack zips to add on top (last wins)")
+ap.add_argument("--under", default="", help="PACK.zip=NAME;...: add the pack just below the enabled pack whose name holds NAME")
 A = ap.parse_args()
 X, Y, Z = -527, 200, 57
 SET = [f"fill {X-12} {Y-1} {Z-4} {X+12} {Y-1} {Z+16} smooth_stone",
@@ -47,6 +49,16 @@ def main():
                     subprocess.run(["/bin/cp", "-c", str(src), str(profile / "shaderpacks")], check=True)
             assert (profile / "shaderpacks" / A.shader).exists(), "no such shader pack"
             bench.override(profile / "horizon-graphics.txt", {"pickedShaderPack": A.shader})
+        sel = json.loads(next(l for l in (profile / "options.txt").read_text().splitlines() if l.startswith("resourcePacks:")).split(":", 1)[1])
+        plan = [(p, None) for p in A.packs.split(",") if p] + [tuple(u.split("=", 1)) for u in A.under.split(";") if u]
+        for src, below in plan:
+            src = Path(src).resolve()
+            subprocess.run(["/bin/cp", "-c", str(src), str(profile / "resourcepacks")], check=True)
+            at = len(sel) if below is None else next(i for i, x in enumerate(sel) if below.lower() in x.lower())
+            sel.insert(at, "file/" + src.name)
+        if plan:
+            bench.override(profile / "options.txt", {"resourcePacks": json.dumps(sel, ensure_ascii=False)})
+        rec["packs"] = plan
         bench.CUR_ENV.clear(); bench.CUR_ENV.update(dict(e.split("=", 1) for e in A.env))
         was = bench.get_mute(); bench.mute(True)
         g = bench.Game("T", profile, "look")
