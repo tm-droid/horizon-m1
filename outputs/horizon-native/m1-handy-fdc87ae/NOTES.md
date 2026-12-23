@@ -10,7 +10,7 @@ Options > Mods > M1 Handy. One file per key in `horizon-mods/.horizon-mod-data/m
 
 | Key | Default | Feature | When off |
 |---|---|---|---|
-| `locator_heads` | on | Player heads over the locator bar's dots | The bar is only read by the game; vanilla's dots |
+| `locator_heads` | off, because vanilla shows only a coloured dot and a server may count names as an advantage | Player heads over the locator bar's dots | The bar is only read by the game; vanilla's dots |
 | `full_bundles` | on | Every stack of a bundle, and `37/64` on its bar | Vanilla's tooltip |
 | `guard_strip` | on | An axe does not strip logs or wood | The click goes on |
 | `guard_budding` | on | Budding amethyst is not broken | The click goes on |

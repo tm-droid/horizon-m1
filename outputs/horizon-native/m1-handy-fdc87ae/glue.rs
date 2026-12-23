@@ -221,8 +221,14 @@ pub(super) fn place(
     if game.options.split_guest {
         return ControlFlow::Continue(());
     }
-    if CRAFTING.get().busy() {
-        return ControlFlow::Break(());
+    let mut craft = CRAFTING.get();
+    if craft.busy() {
+        // While the result is on its way another recipe has to wait. Before that the click
+        // stands, as an ordinary one: a late answer could pass for a second craft's.
+        ARMED.set(false);
+        let goes = craft.give_up();
+        CRAFTING.set(craft);
+        return if goes { ControlFlow::Continue(()) } else { ControlFlow::Break(()) };
     }
     if ARMED.take()
         && crafting
@@ -323,6 +329,17 @@ fn swap_tick(game: &mut Game<'_>) {
             _ => true,
         }
     });
+    // A server's stack over the item's own maximum would be split, and could be dropped.
+    let oversized = slot.is_some_and(|slot| {
+        [slot, ROW_ABOVE + slot].into_iter().any(|i| {
+            let stack = game.inventory.get(i).and_then(Option::as_ref);
+            stack.is_some_and(|stack| stack.count > game.max_stack(stack))
+        })
+    });
+    if oversized {
+        SWAPPING.set(RowSwap::IDLE);
+        return;
+    }
     // The number key's own click, on the slot above. The server swaps both at once or neither.
     let clicked = slot
         .is_none_or(|slot| game.tweak_click(ROW_ABOVE + slot, slot as i32, Input::Swap));

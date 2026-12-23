@@ -124,7 +124,10 @@ pub(super) fn tick(game: &mut Game<'_>) {
     sound::switch(switches[THUNDER] && alone, switches[EARS] && alone);
     if game.player.is_none() {
         new_level();
-        SIGHTS.with_borrow_mut(|sights| sights.places = Places::new());
+        // A change of dimension has no player for a moment either.
+        if game.remote.is_none() {
+            SIGHTS.with_borrow_mut(|sights| sights.places = Places::new());
+        }
         return;
     }
     // Claps held back are always handed on, with the feature turned off since or not.
@@ -469,7 +472,7 @@ pub(super) fn chat(game: &mut Game<'_>, system: bool, sender: u128, line: &Text)
     let named = game
         .remote
         .as_ref()
-        .is_some_and(|remote| moments::mentions(&line.plain(), &remote.session.name));
+        .is_some_and(|remote| moments::mentions(&line.plain(), &remote.session.name, sender == 0));
     if !named {
         return;
     }

@@ -26,7 +26,7 @@ const fn feature(key: &'static str, label: &'static str, default: bool) -> Featu
 
 /// In the settings page's order.
 pub const FEATURES: [Feature; 7] = [
-    feature("locator_heads", "Locator Bar Heads", true),
+    feature("locator_heads", "Locator Bar Heads", false),
     feature("full_bundles", "Full Bundle View", true),
     feature("guard_strip", "Guard: Stripping Logs", true),
     feature("guard_budding", "Guard: Budding Amethyst", true),
@@ -182,6 +182,14 @@ impl Craft {
     }
     pub fn busy(self) -> bool {
         self.stage != Stage::Idle
+    }
+    /// Another recipe is clicked. False once the result was asked for; before that the craft ends.
+    pub fn give_up(&mut self) -> bool {
+        if self.stage == Stage::Taken {
+            return false;
+        }
+        *self = Self::IDLE;
+        true
     }
     /// A client tick. True when the result is to be taken now, once.
     pub fn tick(&mut self, bench: Bench) -> bool {
@@ -412,5 +420,13 @@ mod tests {
         assert_eq!(swap.tick(false, |_| true), None);
         assert_eq!(swap, RowSwap::IDLE);
         assert_eq!(swap.tick(true, |_| true), None);
+    }
+
+    #[test]
+    fn another_recipe_ends_a_craft_until_its_result_is_asked_for() {
+        let mut craft = Craft::placed();
+        assert!(craft.give_up() && !craft.busy());
+        let mut craft = Craft { stage: Stage::Taken, ticks: 0 };
+        assert!(!craft.give_up() && craft.busy());
     }
 }

@@ -66,14 +66,25 @@ fn bare(line: &str) -> String {
 }
 
 /// Whether someone else's `line` has `name` in it as a whole word. A line that starts with
-/// `<name>` is the player's own, sent back by a server that doesn't say who wrote it.
-pub fn mentions(line: &str, name: &str) -> bool {
+/// `<name>` is the player's own. Where the server doesn't say who wrote it (`unsigned`), so is
+/// one with the name before its first `:`, `>` or `»`, as in `[VIP] name: hi`.
+pub fn mentions(line: &str, name: &str, unsigned: bool) -> bool {
     let (line, name) = (bare(line), bare(name));
     if name.is_empty() || line.strip_prefix('<').is_some_and(|l| own(l, &name)) {
         return false;
     }
+    if unsigned
+        && let Some((writer, _)) = line.split_once([':', '>', '»'])
+        && has_word(writer, &name)
+    {
+        return false;
+    }
+    has_word(&line, &name)
+}
+
+fn has_word(line: &str, name: &str) -> bool {
     let part = |c: char| c.is_alphanumeric() || c == '_';
-    line.match_indices(&name).any(|(at, _)| {
+    line.match_indices(name).any(|(at, _)| {
         !line[..at].chars().next_back().is_some_and(part)
             && !line[at + name.len()..].chars().next().is_some_and(part)
     })
@@ -159,29 +170,29 @@ mod tests {
 
     #[test]
     fn a_name_counts_as_a_whole_word() {
-        assert!(mentions("<Bob> hey Steve!", "Steve"));
-        assert!(mentions("<Bob> STEVE, come", "Steve"));
-        assert!(mentions("<Bob> @steve", "Steve"));
-        assert!(mentions("Bob: §aSteve§r look", "Steve"));
-        assert!(mentions("<Bob> Steves? no, Steve", "Steve"));
-        assert!(!mentions("<Bob> Steven is here", "Steve"));
-        assert!(!mentions("<Bob> xX_Steve", "Steve"));
-        assert!(!mentions("<Bob> hello", "Steve"));
-        assert!(!mentions("<Bob> hello", ""));
+        assert!(mentions("<Bob> hey Steve!", "Steve", false));
+        assert!(mentions("<Bob> STEVE, come", "Steve", false));
+        assert!(mentions("<Bob> @steve", "Steve", false));
+        assert!(mentions("Bob: §aSteve§r look", "Steve", false));
+        assert!(mentions("<Bob> Steves? no, Steve", "Steve", false));
+        assert!(!mentions("<Bob> Steven is here", "Steve", false));
+        assert!(!mentions("<Bob> xX_Steve", "Steve", false));
+        assert!(!mentions("<Bob> hello", "Steve", false));
+        assert!(!mentions("<Bob> hello", "", false));
     }
 
     #[test]
     fn names_and_lines_in_any_script_are_safe() {
-        assert!(mentions("<Боб> привет Ёж", "ёж"));
-        assert!(!mentions("ёжик", "Ёж"));
-        assert!(!mentions("§", "Steve"));
-        assert!(mentions("İ Steve", "Steve"));
+        assert!(mentions("<Боб> привет Ёж", "ёж", false));
+        assert!(!mentions("ёжик", "Ёж", false));
+        assert!(!mentions("§", "Steve", false));
+        assert!(mentions("İ Steve", "Steve", false));
     }
 
     #[test]
     fn the_players_own_line_is_not_a_mention() {
-        assert!(!mentions("<Steve> I am Steve", "Steve"));
-        assert!(mentions("<Steven> hi Steve", "Steve"));
+        assert!(!mentions("<Steve> I am Steve", "Steve", false));
+        assert!(mentions("<Steven> hi Steve", "Steve", false));
     }
 
     #[test]
@@ -200,5 +211,14 @@ mod tests {
             assert!((10.0..=11.0).contains(&x) && (-5.0..=-4.0).contains(&z));
             assert!((64.5..=65.2).contains(&y));
         }
+    }
+
+    #[test]
+    fn an_unsigned_line_with_the_name_in_front_is_ones_own() {
+        assert!(!mentions("[VIP] Steve: hi", "Steve", true));
+        assert!(!mentions("§aSteve §7» hi Steve", "Steve", true));
+        assert!(mentions("[VIP] Bob: Steve: come", "Steve", true));
+        assert!(mentions("Bob » hi Steve", "Steve", true));
+        assert!(mentions("Steve: look", "Steve", false));
     }
 }
