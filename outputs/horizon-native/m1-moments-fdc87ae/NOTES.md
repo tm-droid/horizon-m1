@@ -2,7 +2,7 @@
 
 Small client features that make moments feel like something. All code here is original. Licence: MIT.
 
-It has not been built with Horizon or run in the game. What was checked: the unit tests of the five logic files pass, and `glue.rs` with every `h_*.rs` type-checks with plain `rustc` against hand-written stubs that copy the engine signatures below. Signatures were read in `outputs/tmp/fix9-src` at HEAD `2b64e1f`. Commit `fdc87ae` is not in that tree's git, so the two were not compared.
+Built into fix10 to fix12 and tried in the game on 2026-12-24 with `play.py`: late thunder, banking, petting and biome names work. Cold breath was not clearly seen; the chat chime and minecart sparks were not tried.
 
 ## Settings
 

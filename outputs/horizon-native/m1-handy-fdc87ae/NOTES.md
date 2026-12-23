@@ -2,7 +2,7 @@
 
 Five small client features for Horizon. All code here is original. Licence: MIT.
 
-Not compiled in the engine and not run in the game. Signatures were read in `outputs/tmp/fix9-src`; `docs/extras.md` and `docs/pvp.md` there list none of these features. The unit tests pass, and the glue and helpers type-check against a stub with the engine's signatures copied by hand. That stub is not part of the bundle.
+Built into fix10 to fix12 and tried in the game on 2026-12-24 with `play.py`: the guards against stripping logs and breaking budding amethyst and ender chests all pass. Locator heads, quick craft and the row swap were not tried.
 
 ## Settings
 

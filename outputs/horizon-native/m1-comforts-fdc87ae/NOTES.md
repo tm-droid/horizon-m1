@@ -2,7 +2,7 @@
 
 Four small client features for Horizon. All code here is original. Licence: MIT.
 
-Nothing here has been compiled or run. Signatures were read in `outputs/tmp/fix9-src` (HEAD `bcf898e`). Commit `fdc87ae` is not in that tree's git, so the two were not compared.
+Built into fix9 to fix12 and tried in the game on 2026-12-24 with `play.py`: the shulker grid, sliding items and the shader key work; the eased step was only seen in passing.
 
 ## Settings
 

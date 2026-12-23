@@ -2,7 +2,7 @@
 
 Small client effects that make the world feel lived in. All code here is original. Licence: MIT.
 
-It has not been built with Horizon or run in the game. What was checked: the unit tests of the four logic files pass, and `glue.rs` with every `h_*.rs` type-checks with plain `rustc` against hand-written stubs that copy the engine signatures below (`world_primitives.rs` is the engine's own file). Each injection's bindings were compared with its target by script. Signatures were read in `outputs/tmp/fix9-src` at HEAD `0284ce8`. The foam and the birds were also drawn to a picture with a small projection of their real output, which shows their shapes, not the game's light, depth or shader packs.
+Built into fix11 and fix12 and tried in the game on 2026-12-24 with `play.py`: foam, birds, shooting stars, dust and kicked leaves all show.
 
 ## Settings
 

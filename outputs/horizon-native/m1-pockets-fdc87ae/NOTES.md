@@ -2,7 +2,7 @@
 
 Remembers what is in the containers you closed, points at the ones that hold an item, and locks inventory slots. All code here is original. Licence: MIT.
 
-It has not been built with Horizon or run in the game. What was checked: the unit tests of `pockets.rs` and `memory.rs` pass; `glue.rs`, `remote.rs` and every `h_*.rs` type-check with plain `rustc` against a hand-written stub that copies the engine signatures below; a scenario on that stub (open, close, search, locks, a broken chest, leaving and joining again) passes; each injection's bindings were compared with its target by script. Signatures were read in `outputs/tmp/fix9-src`. The stub is not part of the bundle.
+Built into fix12 and tried in the game on 2026-12-24 with `play.py`: finding an item through walls, the glowing slots, and locks refusing shift-click and the drop key work.
 
 No feature existed already: `docs/extras.md`, the bundled mods and the other M1 bundles have sorting and Mouse Tweaks controls, but no chest memory, search or slot locks.
 
