@@ -146,7 +146,7 @@ varying float isEndPortal;  // END PORTAL LIKE NEEDED
 #include "/lib/end_portal.glsl"
 
 void main() {
-    #if (defined SHADOW_CASTING && !defined NETHER) || defined DISTANT_HORIZONS
+    #if defined DISTANT_HORIZONS
         #if AA_TYPE > 0
             float dither = shiftedDither13(gl_FragCoord.xy);
         #else
@@ -221,6 +221,28 @@ void main() {
     }
 
     #if defined SHADOW_CASTING && !defined NETHER
+        #if defined COLORED_SHADOW
+            vec3 shadowValue = vec3(1.0);
+        #else
+            float shadowValue = 1.0;
+        #endif
+
+        // MakeUp M1: the shadow only scales direct light and fades to "lit" at the edge of the
+        // shadow map, so faces without direct light and terrain past the edge skip the lookups.
+        // The gloss adds direct light of its own, whatever the face's strength.
+        #if defined MATERIAL_GLOSS
+        if(shadowDiffuse < 1.0) {
+        #else
+        if(directLightStrength > 0.0 && shadowDiffuse < 1.0) {
+        #endif
+        #if !defined DISTANT_HORIZONS
+            #if AA_TYPE > 0
+                float dither = shiftedDither13(gl_FragCoord.xy);
+            #else
+                float dither = dither17(gl_FragCoord.xy);
+            #endif
+        #endif
+
         #if SHADOW_LOCK > 0
             vec3 offsetVector = vNormal * 0.002;
             vec3 preSnapPos = vWorldPos + offsetVector;
@@ -236,12 +258,13 @@ void main() {
         #endif
 
         #if defined COLORED_SHADOW
-            vec3 shadowValue = get_colored_shadow(shadow_real_pos, dither);
+            shadowValue = get_colored_shadow(shadow_real_pos, dither);
             shadowValue = mix(shadowValue, vec3(1.0), shadowDiffuse);
         #else
-            float shadowValue = get_shadow(shadow_real_pos, dither);
+            shadowValue = get_shadow(shadow_real_pos, dither);
             shadowValue = mix(shadowValue, 1.0, shadowDiffuse);
         #endif
+        }
     #else
         float shadowValue = abs((dayNightMix * 2.0) - 1.0);
     #endif

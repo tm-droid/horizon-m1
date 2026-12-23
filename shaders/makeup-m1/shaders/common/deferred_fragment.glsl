@@ -176,8 +176,10 @@ void main() {
         float ao_att =
             pow(clamp(linearDepth * 1.6, 0.0, 1.0), mix(fogDensityCoeff, 1.0, rainStrength));
 
-        float final_ao = mix(dbao(dither), 1.0, ao_att);
-        blockColor.rgb *= final_ao;
+        // MakeUp M1: at full attenuation (sky, far terrain) the occlusion is 1, so skip its samples.
+        if(ao_att < 1.0) {
+            blockColor.rgb *= mix(dbao(dither), 1.0, ao_att);
+        }
     #endif
 
     #if defined THE_END || defined NETHER
