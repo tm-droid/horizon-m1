@@ -1,0 +1,38 @@
+diff --git a/crates/horizon-client/src/game/fishing.rs b/crates/horizon-client/src/game/fishing.rs
+index 8f926e8..9c71916 100644
+--- a/crates/horizon-client/src/game/fishing.rs
++++ b/crates/horizon-client/src/game/fishing.rs
+@@ -649,11 +649,8 @@ impl Game<'_> {
+     pub(super) fn biome_name_at(&self, p: Vec3) -> Option<String> {
+         let (x, y, z) = (p.x.floor() as i32, p.y.floor() as i32, p.z.floor() as i32);
+         let c = self.world.chunks.get(&(x >> 4, z >> 4))?;
+-        Some(
+-            world_biomes!(self).list[c.biome(x, y, z) as usize]
+-                .name
+-                .clone(),
+-        )
++        let b = world_biomes!(self).list.get(c.biome(x, y, z) as usize)?;
++        Some(b.name.clone())
+     }
+     fn water_height(&self, x: i32, y: i32, z: i32) -> Option<(f32, bool)> {
+         let f = self.res.facts().get(self.world.block(x, y, z));
+diff --git a/crates/horizon-client/src/game/music.rs b/crates/horizon-client/src/game/music.rs
+index 1b0704a..97c597e 100644
+--- a/crates/horizon-client/src/game/music.rs
++++ b/crates/horizon-client/src/game/music.rs
+@@ -262,11 +262,10 @@ impl Game<'_> {
+         self.world
+             .chunks
+             .get(&(x >> 4, z >> 4))
+-            .map_or("minecraft:plains", |c| {
+-                world_biomes!(self).list[c.biome(x, y, z) as usize]
+-                    .name
+-                    .as_str()
+-            })
++            // A proxy's next server can send a shorter biome list while the last
++            // server's chunks are still here.
++            .and_then(|c| world_biomes!(self).list.get(c.biome(x, y, z) as usize))
++            .map_or("minecraft:plains", |b| b.name.as_str())
+     }
+     /// `isEyeInFluid(WATER)`: the eye inside the water of its block column.
+     pub(super) fn eye_in_water(&self, x: f64, eye_y: f64, z: f64) -> bool {

@@ -1,0 +1,85 @@
+diff --git a/crates/horizon-client-render/src/font.rs b/crates/horizon-client-render/src/font.rs
+index 340d58b..ff66001 100644
+--- a/crates/horizon-client-render/src/font.rs
++++ b/crates/horizon-client-render/src/font.rs
+@@ -316,8 +316,13 @@ fn load_bitmap(
+     if rows.is_empty() || rows[0].is_empty() {
+         return out;
+     }
+-    let cell_w = sw / rows[0].len() as u32;
++    let columns = rows[0].len();
++    let cell_w = sw / columns as u32;
+     let cell_h = sh / rows.len() as u32;
++    if cell_w == 0 || cell_h == 0 {
++        log::warn!("font sheet {file} is smaller than its characters");
++        return out;
++    }
+     let height = p["height"].as_f64().unwrap_or(8.0) as f32;
+     let ascent = p["ascent"].as_f64().unwrap_or(7.0) as f32;
+     let scale = height / cell_h as f32;
+@@ -328,7 +333,8 @@ fn load_bitmap(
+         )
+     });
+     for (r, row) in rows.iter().enumerate() {
+-        for (c, ch) in row.iter().enumerate() {
++        // A row longer than the first would read past the sheet.
++        for (c, ch) in row.iter().take(columns).enumerate() {
+             if *ch == '\0' || out.contains_key(ch) {
+                 continue;
+             }
+@@ -1621,6 +1627,24 @@ mod tests {
+         assert_eq!(font.random_glyph(&Style::default(), 512.0).advance, 6.0);
+     }
+ 
++    /// A server pack's rows of different lengths: the extra characters have no cell.
++    #[test]
++    fn a_row_longer_than_the_first_stays_inside_its_sheet() {
++        let sheet = png(16, 16, |_, _| true);
++        let def = br#"{"providers":[{"type":"bitmap","file":"minecraft:font/uneven.png","height":8,"ascent":7,"chars":["ab","cdefgh"]}]}"#;
++        let root = root(
++            "uneven-bitmap",
++            &[
++                ("assets/minecraft/font/default.json", def),
++                ("assets/minecraft/textures/font/uneven.png", &sheet),
++            ],
++        );
++        let font = load(&root);
++        let _ = std::fs::remove_dir_all(&root);
++        assert!(font.glyph('d').rect.is_some(), "a cell of the sheet");
++        assert_eq!(font.glyph('h').advance, 6.0, "the missing glyph");
++    }
++
+     /// Nexo's GUI glyphs: a bitmap `height` of 287 with no advance, so every glyph wider than 31
+     /// pixels has a fishy advance, and is still drawn.
+     #[test]
+diff --git a/crates/horizon-client/src/game/lan.rs b/crates/horizon-client/src/game/lan.rs
+index 06af900..439e50e 100644
+--- a/crates/horizon-client/src/game/lan.rs
++++ b/crates/horizon-client/src/game/lan.rs
+@@ -1527,6 +1527,13 @@ impl Game<'_> {
+         for (conn, dim) in open {
+             if self.enter_level(Some(host), dim).is_ok() {
+                 self.guest_close_all(host, conn);
++                // The inventory's own 2x2 grid is no open menu, and isn't saved.
++                self.lan_crafting_removed(
++                    host,
++                    conn,
++                    Some(0),
++                    super::lan_crafting::MenuRemoval::Live,
++                );
+             }
+         }
+         if let Err(e) = self.enter_level(Some(host), back) {
+diff --git a/crates/horizon-client/src/game/lan_mount_menu.rs b/crates/horizon-client/src/game/lan_mount_menu.rs
+index d63ac07..473ee69 100644
+--- a/crates/horizon-client/src/game/lan_mount_menu.rs
++++ b/crates/horizon-client/src/game/lan_mount_menu.rs
+@@ -124,6 +124,8 @@ impl Game<'_> {
+         };
+         if let Some(gi) = host.hub.guests.iter().position(|g| g.conn == conn)
+             && !host.hub.guests[gi].spectator()
++            // A mount that died this tick has dropped its chest already.
++            && self.lan_mount_valid(&host.hub.guests[gi], mob)
+             && let Some(index) = self.mobs.iter().position(|m| m.id == mob)
+         {
+             let mut menu = self.mount_engine_menu(index, columns);
