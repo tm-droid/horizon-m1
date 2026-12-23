@@ -16,6 +16,8 @@ case "${1:-}" in
 snapshot)
   mkdir -p "$DEST/game/shaderpacks" "$DEST/game/config" "$DEST/launcher"
   for f in $FILES_GAME; do [ -f "$GAME/$f" ] && cp -p "$GAME/$f" "$DEST/game/$f"; done
+  # The last server's address is personal and this repo is public.
+  sed -i '' 's/^lastServer:.*/lastServer:/' "$DEST/game/options.txt"
   for f in "$GAME"/shaderpacks/*.txt; do [ -f "$f" ] && cp -p "$f" "$DEST/game/shaderpacks/"; done
   rsync -a --delete "$GAME/config/" "$DEST/game/config/"
   for f in $FILES_LAUNCHER; do cp -p "$LAUNCHER/$f" "$DEST/launcher/$f"; done
