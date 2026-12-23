@@ -275,7 +275,7 @@ mod tests {
         assert!(is_on(Some(setting(true)), false));
         assert!(!is_on(Some("garbage"), false));
         let defaults = FEATURES.map(|f| f.default);
-        assert_eq!(defaults, [true, true, true, true, true, false, false]);
+        assert_eq!(defaults, [false, true, true, true, true, false, false]);
     }
 
     #[test]
