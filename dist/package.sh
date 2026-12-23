@@ -75,7 +75,12 @@ with open(credits, "w") as o:
             ", `Tanush Fixes` and `Horizon-Texture-Fixes` were made for Horizon M1 (with the tools in this repo) from the listed mods' own\n"
             "assets. If you are an author and want a pack removed, open an issue on\n"
             "https://github.com/tm-droid/horizon-m1 and it is taken down.\n\n"
-            f"Shader: `{shader}` (MakeUp Ultra Fast by Javier Garduño), with the settings file used here.\n\n"
+            + (f"Shader: `{shader}`, Horizon M1's changed version of MakeUp Ultra Fast 9.6a by Javier Garduño, under the\n"
+               "GNU LGPL 3.0. Its licence, credits and list of changes are in the zip; the source and its history are in\n"
+               "https://github.com/tm-droid/horizon-m1/tree/main/shaders/makeup-m1. The settings file is the one used here.\n\n"
+               if shader.startswith("MakeUp-M1") else
+               f"Shader: `{shader}` (MakeUp Ultra Fast by Javier Garduño), with the settings file used here.\n\n")
+            +
             f"{len(rows)} resource packs, in load order (last wins):\n\n| Pack | Description (from pack.mcmeta) |\n|---|---|\n")
     o.write("\n".join(rows) + "\n")
 print(f"look: {len(rows)} packs + {shader}")

@@ -30,6 +30,10 @@ Jade is licensed CC BY-NC-SA 4.0: it is credited here, used noncommercially, and
 
 The game client is [Horizon](https://github.com/horizon-rust/horizon) by Ludovic Marie and the Horizon contributors, licensed under the GNU LGPL v3.0 (`Horizon-LICENSE.txt`, which builds on the GNU GPL v3.0 in `GPL-3.0.txt`). This build is modified. The release also ships the official Horizon launcher app (Horizon.app 0.2.97) from [horizon-rust/horizon releases](https://github.com/horizon-rust/horizon/releases), unmodified.
 
+## Upscaler
+
+When the world is drawn below the window's size, the picture is enlarged with a WGSL version of [Snapdragon Game Super Resolution 1](https://github.com/SnapdragonStudios/snapdragon-gsr) by Qualcomm Innovation Center, Inc., under the BSD 3-Clause licence (`Snapdragon-GSR-BSD-3-Clause.txt`).
+
 ## Source for this build (LGPL)
 
 The modified Horizon source for the shipped client is:
