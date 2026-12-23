@@ -12,5 +12,6 @@ Javier Garduño - GNU Lesser General Public License v3.0
     #define UNKNOWN_DIM
 #endif
 #define GBUFFER_WEATHER
+#define NO_SHADOWS
 
-#include "/common/solid_blocks_vertex.glsl"
+#include "/common/weather_vertex.glsl"

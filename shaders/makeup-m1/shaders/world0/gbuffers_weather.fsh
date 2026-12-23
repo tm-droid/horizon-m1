@@ -7,6 +7,7 @@ Javier Garduño - GNU Lesser General Public License v3.0
 */
 
 #define GBUFFER_WEATHER
+#define NO_SHADOWS
 #define SPECIAL_TRANS
 
-#include "/common/solid_blocks_fragment.glsl"
+#include "/common/weather_fragment.glsl"
