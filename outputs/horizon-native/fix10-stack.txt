@@ -63,3 +63,4 @@ fix9-20-custom-entity-models-this-is-the-entry-s-own
 fix9-21-block-sprites-make-the-mip-chains-on-several
 fix9-22-custom-entity-models-rot-x-is-lerped-within
 fix9-23-elder-guardian-and-phantom-culling-bounds-gr
+fix9-24-wait-for-the-gpu-before-reading-the-mouse-ho

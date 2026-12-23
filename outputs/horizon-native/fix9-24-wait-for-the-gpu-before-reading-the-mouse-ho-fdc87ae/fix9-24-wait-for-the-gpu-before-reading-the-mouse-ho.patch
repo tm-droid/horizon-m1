@@ -1,0 +1,176 @@
+diff --git a/crates/horizon-client-render/src/gfx.rs b/crates/horizon-client-render/src/gfx.rs
+index e6526ab..102b01c 100644
+--- a/crates/horizon-client-render/src/gfx.rs
++++ b/crates/horizon-client-render/src/gfx.rs
+@@ -1114,6 +1114,8 @@ pub struct Renderer {
+     /// Splitscreen: the caller waits for the GPU once every player has submitted
+     /// (`wait_in_flight`), so one player's work overlaps the GPU drawing another's.
+     pub paced_elsewhere: bool,
++    /// How far on-screen frames may run ahead of the GPU (`catch_up_with_gpu`).
++    pace: Pace,
+     /// Which steps of the first frame on this device still go to the log
+     /// (see `startup_step`).
+     first_frame: FirstFrame,
+@@ -4776,6 +4778,7 @@ impl Renderer {
+             offscreen,
+             in_flight: std::collections::VecDeque::new(),
+             paced_elsewhere: false,
++            pace: Pace::from_env(),
+             first_frame: if previous.is_none() {
+                 FirstFrame::Acquire
+             } else {
+@@ -7694,7 +7697,8 @@ impl Renderer {
+         } else {
+             self.surface.as_ref().map(|s| s.get_current_texture())
+         };
+-        self.last_wait = landed + queued + acquire.elapsed();
++        self.pace.acquire = acquire.elapsed();
++        self.last_wait = landed + queued + self.pace.acquire;
+         // Inside the acquire's time already.
+         self.queue.take_waited();
+         let (surface_frame, reconfigure) = match acquired {
+@@ -11465,6 +11469,8 @@ impl Renderer {
+             if !self.paced_elsewhere {
+                 self.wait_in_flight();
+             }
++        } else if self.pace.on {
++            self.in_flight.push_back(submission);
+         }
+         self.last_wait += present.elapsed();
+         // Inside the present's time already.
+@@ -11832,6 +11838,79 @@ fn scaled_screenshot_factor(
+     let buffer = ((b * b + 4.0 * a * max_buffer as f64).sqrt() - b) / (2.0 * a);
+     wanted.min(side.min(buffer) as f32)
+ }
++/// See `Renderer::catch_up_with_gpu`. `HORIZON_GPU_QUEUE=1` turns it on, and
++/// `HORIZON_GPU_QUEUE_LOG=1` logs both waits' averages every 600 frames.
++struct Pace {
++    on: bool,
++    log: bool,
++    /// The last frame waited for the GPU, before or after it read the mouse.
++    behind: bool,
++    /// The last frame's wait for a drawable, after it read the mouse.
++    acquire: std::time::Duration,
++    frames: u32,
++    acquired: std::time::Duration,
++    waited: std::time::Duration,
++}
++impl Pace {
++    fn from_env() -> Self {
++        let set = |name| std::env::var_os(name).is_some_and(|v| v == "1");
++        Self::new(set("HORIZON_GPU_QUEUE"), set("HORIZON_GPU_QUEUE_LOG"))
++    }
++    fn new(on: bool, log: bool) -> Self {
++        Self {
++            on,
++            log,
++            behind: false,
++            acquire: std::time::Duration::ZERO,
++            frames: 0,
++            acquired: std::time::Duration::ZERO,
++            waited: std::time::Duration::ZERO,
++        }
++    }
++    /// A frame that waited `waited` before reading the mouse ended.
++    fn end_frame(&mut self, waited: std::time::Duration) {
++        self.behind = self.on && self.acquire + waited > std::time::Duration::from_millis(2);
++        self.frames += 1;
++        self.acquired += self.acquire;
++        self.waited += waited;
++        if self.frames == 600 {
++            if self.log {
++                log::info!(
++                    "Horizon renderer: gpu queue: {:.2} ms a frame waited after the mouse was read, {:.2} ms before",
++                    self.acquired.as_secs_f64() * 1000.0 / 600.0,
++                    self.waited.as_secs_f64() * 1000.0 / 600.0
++                );
++            }
++            *self = Self {
++                behind: self.behind,
++                ..Self::new(self.on, self.log)
++            };
++        }
++    }
++}
++#[cfg(test)]
++mod pace_tests {
++    use super::Pace;
++    use std::time::Duration;
++    #[test]
++    fn a_frame_catches_up_only_while_the_gpu_is_behind() {
++        let mut pace = Pace::new(true, false);
++        pace.end_frame(Duration::ZERO);
++        assert!(!pace.behind, "a fast GPU is never waited for");
++        pace.acquire = Duration::from_millis(9);
++        pace.end_frame(Duration::ZERO);
++        assert!(pace.behind, "the drawable came late");
++        pace.acquire = Duration::ZERO;
++        pace.end_frame(Duration::from_millis(9));
++        assert!(pace.behind, "still behind: the wait only moved");
++        pace.end_frame(Duration::ZERO);
++        assert!(!pace.behind, "caught up");
++        let mut off = Pace::new(false, true);
++        off.acquire = Duration::from_millis(9);
++        off.end_frame(Duration::ZERO);
++        assert!(!off.behind, "only measured");
++    }
++}
+ /// Bytes per row of a `width`-pixel frame read back at 4 bytes a pixel.
+ fn padded_row(width: u32) -> u32 {
+     (width * 4).next_multiple_of(wgpu::COPY_BYTES_PER_ROW_ALIGNMENT)
+@@ -11915,13 +11994,41 @@ impl Renderer {
+         if let Some(Some(timer)) = Self::pass_timer(&mut self.pack_post, &mut self.native) {
+             timer.submitted(&self.queue);
+         }
+-        if offscreen && let Some(submission) = submission {
++        if (offscreen || self.pace.on)
++            && let Some(submission) = submission
++        {
+             self.in_flight.push_back(submission);
+-            if !self.paced_elsewhere {
++            if offscreen && !self.paced_elsewhere {
+                 self.wait_frames();
+             }
+         }
+     }
++    /// After an on-screen frame, before the next one reads the mouse: when the GPU is behind,
++    /// waits until only the frame just drawn is on it. Without this the next frame places its
++    /// camera first and then waits for a free drawable, so it shows an older view by that wait.
++    /// The GPU still has a whole frame to work on meanwhile.
++    pub fn catch_up_with_gpu(&mut self) {
++        if self.surface.is_none() || !(self.pace.on || self.pace.log) {
++            return;
++        }
++        let mut waited = std::time::Duration::ZERO;
++        if self.pace.behind {
++            // Submitted first: a wait would hold back the submit thread.
++            self.land_frame();
++            let start = Instant::now();
++            while self.in_flight.len() > 1 {
++                let index = self.in_flight.pop_front();
++                let _ = self.device.poll(wgpu::PollType::Wait {
++                    submission_index: index,
++                    timeout: Some(std::time::Duration::from_secs(5)),
++                });
++            }
++            waited = start.elapsed();
++        } else {
++            self.in_flight.clear();
++        }
++        self.pace.end_frame(waited);
++    }
+     /// No swapchain paces offscreen frames: keep two on the GPU at most.
+     pub fn wait_in_flight(&mut self) {
+         self.land_frame();
+diff --git a/crates/horizon-client/src/game.rs b/crates/horizon-client/src/game.rs
+index e532dd2..177894f 100644
+--- a/crates/horizon-client/src/game.rs
++++ b/crates/horizon-client/src/game.rs
+@@ -18626,6 +18626,7 @@ impl Game<'_> {
+                         }
+                         self.frame_stats.record_gpu(&r.gpu_times);
+                         r.gpu_times.clear();
++                        r.catch_up_with_gpu();
+                     }
+                     self.limit_frame();
+                     self.pause = self.pauses_game();
