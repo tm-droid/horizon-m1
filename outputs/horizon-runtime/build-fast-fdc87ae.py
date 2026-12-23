@@ -113,6 +113,7 @@ def main():
     ap.add_argument("--profile", default="fast", help="cargo profile; 'm1' = release + thin LTO, cgu=1, no incremental")
     ap.add_argument("--mod-patch", action="append", default=[], metavar="MOD=NAME",
                     help="apply NATIVE/NAME-fdc87ae/NAME.patch to that mod's bundle (repeatable)")
+    ap.add_argument("--base-version", default=BASE_TAG, help="installed version the new one is cloned from (its tools and prepared data)")
     ap.add_argument("--rustflags", default=None, help="RUSTFLAGS for cargo, e.g. '-C target-cpu=apple-m1'")
     a = ap.parse_args()
     global STACK
@@ -220,6 +221,9 @@ def main():
     dest = DATA / "versions" / version
     if dest.exists():
         sys.exit(f"exists: {version}")
+    base = DATA / "versions" / a.base_version
+    if not base.is_dir():  # before the 17-minute compile, not after it
+        sys.exit(f"no base version {a.base_version}: pass --base-version")
     cmd = [str(TOOLCHAIN / "bin/cargo"), "build", "--locked", "--profile", a.profile, *cfg,
            "--manifest-path", str(work / "Cargo.toml"), "-p", "horizon-client", "--bin", "horizon-client"]
     t0 = time.time()
@@ -230,7 +234,7 @@ def main():
         sys.exit("cargo failed")
     new = dest.with_name(dest.name + ".new")
     shutil.rmtree(new, ignore_errors=True)
-    run(["/bin/cp", "-cR", str(BASE), str(new)])
+    run(["/bin/cp", "-cR", str(base), str(new)])
     shutil.copy2(CARGO_TARGET / a.profile / "horizon-client", new / "horizon-client")
     binary = hashlib.sha256((new / "horizon-client").read_bytes()).hexdigest()
     base_meta = {}
