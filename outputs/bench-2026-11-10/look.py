@@ -15,6 +15,7 @@ import bench, verify3  # noqa: E402
 ap = argparse.ArgumentParser()
 ap.add_argument("version"); ap.add_argument("out")
 ap.add_argument("--shader"); ap.add_argument("--env", action="append", default=[]); ap.add_argument("--only")
+ap.add_argument("--show", action="store_true", help="also shoot the resource pack showroom")
 ap.add_argument("--packs", default="", help="comma list of pack zips to add on top (last wins)")
 ap.add_argument("--under", default="", help="PACK.zip=NAME;...: add the pack just below the enabled pack whose name holds NAME")
 A = ap.parse_args()
@@ -31,6 +32,26 @@ SET = [f"fill {X-12} {Y-1} {Z-4} {X+12} {Y-1} {Z+16} smooth_stone",
        f"fill {X+8} {Y} {Z+9} {X+11} {Y} {Z+12} glass", f"fill {X+9} {Y} {Z+10} {X+10} {Y} {Z+11} water",
        f"setblock {X-9} {Y} {Z+7} torch", f"setblock {X+7} {Y} {Z+7} short_grass", f"setblock {X+8} {Y} {Z+7} poppy",
        f'summon cow {X} {Y} {Z+7} {{NoAI:1b,CustomName:"Name tag",CustomNameVisible:1b,Rotation:[180f,0f]}}']
+
+
+# The showroom for resource packs, 60 blocks further along: one row of blocks per kind, items in frames, then mobs.
+Q = Z + 60
+def frame(x, y, item):
+    return f'summon item_frame {x} {y} {Q+11} {{Facing:2b,Fixed:1b,Invisible:1b,Item:{{id:"minecraft:{item[0]}",count:1{item[1]}}}}}'
+def potion(kind): return ("potion", f',components:{{"minecraft:potion_contents":{{potion:"minecraft:{kind}"}}}}')
+ITEMS = [potion(k) for k in ("healing", "swiftness", "fire_resistance", "night_vision", "strength", "poison")] + \
+        [(i, "") for i in ("coast_armor_trim_smithing_template", "sentry_armor_trim_smithing_template", "wheat_seeds",
+                           "pumpkin_seeds", "beetroot_seeds", "bucket", "cooked_beef", "bread", "music_disc_cat", "diamond", "raw_iron", "enchanted_book")]
+SHOW = [f"fill {X-12} {Y-1} {Q-4} {X+12} {Y-1} {Q+12} grass_block", f"fill {X-12} {Y} {Q+12} {X+12} {Y+6} {Q+12} smooth_stone",
+        f"fill {X-11} {Y-1} {Q+1} {X-7} {Y-1} {Q+3} dirt_path", f"fill {X-6} {Y-1} {Q+1} {X-3} {Y-1} {Q+3} dirt",
+        f"fill {X-2} {Y-1} {Q+1} {X+2} {Y-1} {Q+3} moss_block", f"fill {X-2} {Y} {Q+3} {X} {Y} {Q+3} moss_carpet", f"setblock {X+2} {Y} {Q+3} flowering_azalea",
+        f"fill {X+4} {Y-1} {Q+1} {X+8} {Y-1} {Q+3} water", f"setblock {X+5} {Y} {Q+2} lily_pad", f"setblock {X+7} {Y} {Q+3} lily_pad"] + \
+       [f"fill {X-11+3*i} {Y} {Q+5} {X-10+3*i} {Y} {Q+5} {w}_fence" for i, w in enumerate(("oak", "spruce", "birch", "jungle", "acacia", "dark_oak", "crimson"))] + \
+       [f"setblock {X-11+2*i} {Y} {Q+8} {b}" for i, b in enumerate(("crafting_table", "smithing_table", "fletching_table", "cartography_table", "barrel[facing=up]",
+        "furnace[facing=north]", "loom", "stonecutter", "rail", "bricks", "oak_leaves[persistent=true]", "wheat[age=7]"))] + \
+       [frame(X-11+2*(i % 6), Y+2+i//6, it) for i, it in enumerate(ITEMS)]
+MOBS = ["bossbar add look:test \"Boss bar\"", "bossbar set look:test players @a", "bossbar set look:test value 60"] + \
+       [f"summon {m} {X-8+4*i} {Y} {Q+7} {{NoAI:1b,Silent:1b,PersistenceRequired:1b,Rotation:[180f,0f]}}" for i, m in enumerate(("warden", "warden", "phantom", "skeleton", "villager"))]
 
 
 def main():
@@ -88,6 +109,16 @@ def main():
             shot("set-day", 5)
             cmd("time set 18000"); shot("set-night", 5); cmd("time set 3000")
             cmd("weather rain"); shot("set-rain", 9); cmd("weather clear")
+            if A.show or A.packs or A.under:
+                go(f"{X}.5 {Y+2} {Q-3}.5", 0, 18)
+                for c in SHOW: cmd(c)
+                shot("show-blocks", 6)
+                go(f"{X-5}.5 {Y+1} {Q+6}.5", 0, 0); shot("show-items", 4)
+                cmd(f"kill @e[type=item_frame,x={X},y={Y},z={Q},distance=..40]")
+                cmd(f"fill {X-12} {Y} {Q+5} {X+12} {Y+1} {Q+8} air")
+                for c in MOBS: cmd(c)
+                go(f"{X}.5 {Y+1} {Q-1}.5", 0, 5); shot("show-mobs", 5)
+                cmd("bossbar remove look:test")
             go("0 80 0", 0, 10, "the_nether"); shot("nether", 6)
             go("100 60 0", 90, 5, "the_end"); shot("end", 6)
             rec["ok"] = not rec["errors"]
