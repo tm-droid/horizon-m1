@@ -65,6 +65,14 @@ def real_stage(profile, build, scenario, world_from, variant=None):
         for f in (shader, shader + ".txt"):
             if (GAME / "shaderpacks" / f).exists():
                 subprocess.run(["/bin/cp", "-c", str(GAME / "shaderpacks" / f), str(profile / "shaderpacks")], check=True)
+    picked = ((B.VARIANTS.get(variant) or {}).get("gfx") or {}).get("pickedShaderPack") if variant else None
+    if picked and picked != shader:  # a variant with another shader pack: stage that one and its settings
+        (profile / "shaderpacks").mkdir(exist_ok=True)
+        assert (GAME / "shaderpacks" / picked).exists(), f"no shader pack {picked}"
+        for f in (picked, picked + ".txt"):
+            if (GAME / "shaderpacks" / f).exists():
+                subprocess.run(["/bin/cp", "-c", str(GAME / "shaderpacks" / f), str(profile / "shaderpacks")], check=True)
+        shader = picked
     if variant in SUB:  # replace a pack (name contains old) with a local pack file
         old, new = SUB[variant]
         new = Path(new)
