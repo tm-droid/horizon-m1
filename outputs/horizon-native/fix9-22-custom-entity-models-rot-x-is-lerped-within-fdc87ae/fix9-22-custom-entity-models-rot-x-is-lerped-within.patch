@@ -1,0 +1,74 @@
+diff --git a/crates/horizon-client/src/mobs/cem_anim.rs b/crates/horizon-client/src/mobs/cem_anim.rs
+index d7c68cc..89b91a8 100644
+--- a/crates/horizon-client/src/mobs/cem_anim.rs
++++ b/crates/horizon-client/src/mobs/cem_anim.rs
+@@ -627,8 +627,11 @@ fn params(m: &Mob, s: &State, frame: &Frame, rule_index: f32, slots: &mut [f32])
+             // EMF/OptiFine feed rot_x/rot_y in radians. Fresh Animations lerps rot_y
+             // into a yaw drag and clamps the difference to +-1, so degrees saturate the
+             // clamp and lean every running player sideways. Body yaw is the
+-            // partial-tick one the model is drawn with (same lerp as render.rs).
+-            RotX => m.head_pitch.to_radians(),
++            // partial-tick one the model is drawn with (same lerp as render.rs), and the
++            // pitch is lerped alike (EMF's getEntityRX, `Mth.rotLerp`).
++            RotX => (m.previous_head_pitch
++                + wrap(m.head_pitch - m.previous_head_pitch) * s.partial)
++                .to_radians(),
+             RotY => (m.previous_body_yaw + wrap(m.body_yaw - m.previous_body_yaw) * s.partial)
+                 .to_radians(),
+             Id => m.id as f32,
+@@ -642,8 +645,9 @@ fn params(m: &Mob, s: &State, frame: &Frame, rule_index: f32, slots: &mut [f32])
+             PlayerX => frame.player[0] as f32,
+             PlayerY => frame.player[1] as f32,
+             PlayerZ => frame.player[2] as f32,
+-            PlayerRotX => frame.player_rot[0],
+-            PlayerRotY => frame.player_rot[1],
++            // EMF's getPlayerRX/RY: radians too.
++            PlayerRotX => frame.player_rot[0].to_radians(),
++            PlayerRotY => frame.player_rot[1].to_radians(),
+             // The model's matching random-model rule (`optifine/cem/<name>.properties`),
+             // whose number the animations read: a grazing cow reads 2.
+             RuleIndex => rule_index,
+@@ -970,12 +974,43 @@ mod tests {
+         assert_eq!(poses.get("root")[..6], [5.0, 1.5, 30.0, 7.0, 5.0, 2.0]);
+     }
+ 
++    /// EMF's `rot_x`/`rot_y`: radians, lerped within the tick the short way round. A body
++    /// turning from 170 to -170 degrees reads 180 halfway, not -0. The camera's are radians too.
++    #[test]
++    fn rot_y_and_rot_x_are_lerped_radians() {
++        let mut m = mob();
++        (m.previous_body_yaw, m.body_yaw) = (170.0, -170.0);
++        (m.previous_head_pitch, m.head_pitch) = (10.0, 30.0);
++        let model = bone("root", vec![]);
++        let animation = animate(
++            &model,
++            &[
++                ("root.tx", "rot_y"),
++                ("root.ty", "rot_x"),
++                ("root.tz", "player_rot_y"),
++            ],
++        );
++        let mut s = still();
++        s.partial = 0.5;
++        let frame = Frame {
++            player_rot: [0.0, 90.0],
++            ..Frame::default()
++        };
++        let mut poses = Poses::new(&model);
++        animation.run_in(&frame, &m, &s, &mut poses);
++        let [x, y, z] = [0, 1, 2].map(|i| poses.get("root")[i]);
++        assert!((x - std::f32::consts::PI).abs() < 1e-4, "rot_y read {x}");
++        assert!((y - 20f32.to_radians()).abs() < 1e-4, "rot_x read {y}");
++        assert!((z - std::f32::consts::FRAC_PI_2).abs() < 1e-4, "player_rot_y read {z}");
++    }
++
+     #[test]
+     fn rot_x_and_rot_y_are_radians() {
+         let mut m = mob();
+         m.body_yaw = 90.0;
+         m.previous_body_yaw = 90.0;
+         m.head_pitch = 180.0;
++        m.previous_head_pitch = 180.0;
+         let s = State {
+             pos: 0.0,
+             speed: 0.0,

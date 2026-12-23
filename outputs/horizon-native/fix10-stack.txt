@@ -61,3 +61,5 @@ fix9-18-connected-textures-a-texture-a-rule-names-ke
 fix9-19-connected-textures-tiles-chain-by-name-and-d
 fix9-20-custom-entity-models-this-is-the-entry-s-own
 fix9-21-block-sprites-make-the-mip-chains-on-several
+fix9-22-custom-entity-models-rot-x-is-lerped-within
+fix9-23-elder-guardian-and-phantom-culling-bounds-gr
