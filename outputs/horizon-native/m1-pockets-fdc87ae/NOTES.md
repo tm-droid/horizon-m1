@@ -35,7 +35,7 @@ Four remembered blocks are looked at each tick. One whose chunk is loaded and wh
 
 **Locked slots.** The hotbar, the three rows, armour and off hand. The drop key, with Control too, and a shift-click are refused in `menu_click` and `remote_menu_ops`, before anything is predicted or sent, and the padlock turns red for a moment. With no screen open, `remote_drop` is stopped and the action bar says so. A Shift double click that would take a locked stack along moves only the clicked one. Horizon's sorting goes around locked slots. Locks belong to the slot, not the item, and are kept for each world.
 
-Not refused, as they are deliberate: picking the stack up and throwing it, number keys, F, the scroll wheel of Mouse Tweaks, M1 Handy's row swap, the creative screen's Destroy Item slot, and dying.
+Not refused, as they are deliberate: picking the stack up and throwing it, a double click that gathers the same item from everywhere, a Shift double click in the creative screen, number keys, F, the scroll wheel of Mouse Tweaks, M1 Handy's row swap, the creative screen's Destroy Item slot, and dying.
 
 **Cost.** Without a search, a frame costs a few checks. With locks, an open inventory builds its slot list once more a frame. A search adds four shapes for each container.
 

@@ -3,8 +3,10 @@
 //
 // The file is text, one container a line, the oldest first:
 //   m1_pockets 1
+//   seed -4172144997902289642
 //   locks 41
-//   chest minecraft:overworld 10 64 -3 11 64 -3 minecraft:coal=64 minecraft:stick=3
+//   chest minecraft:overworld/c6195f1f2a1d2a56 10 64 -3 11 64 -3 minecraft:coal=64 minecraft:stick=3
+// The dimension has the level's seed after it, as the worlds behind one address share names.
 // The second position is a double chest's other half, `-` for anything else.
 
 use std::fmt::Write as _;
@@ -172,6 +174,8 @@ pub struct Memory {
     places: Vec<Place>,
     /// The locked slots' bits.
     pub locks: u64,
+    /// The seed of the world this is of, once known.
+    pub seed: Option<i64>,
     /// The place `checkup` looks at next.
     next: usize,
 }
@@ -179,6 +183,15 @@ pub struct Memory {
 impl Memory {
     pub fn places(&self) -> &[Place] {
         &self.places
+    }
+
+    /// Takes this for the world of `seed`. A folder's old memory is dropped when another world has
+    /// been made in its place.
+    pub fn settle(&mut self, seed: i64) {
+        if self.seed.is_some_and(|old| old != seed) {
+            *self = Self::default();
+        }
+        self.seed = Some(seed);
     }
 
     /// Remembers a container that closed, in place of what was known at its blocks. An empty one
@@ -263,7 +276,11 @@ impl Memory {
     }
 
     fn write(&self) -> String {
-        let mut out = format!("{HEADER}\nlocks {}\n", self.locks);
+        let mut out = format!("{HEADER}\n");
+        if let Some(seed) = self.seed {
+            let _ = writeln!(out, "seed {seed}");
+        }
+        let _ = writeln!(out, "locks {}", self.locks);
         for p in self.places.iter().filter(|p| is_id(&p.dimension)) {
             let [x, y, z] = p.at;
             let _ = write!(out, "{} {} {x} {y} {z}", p.kind.word(), p.dimension);
@@ -291,6 +308,8 @@ impl Memory {
         for line in lines {
             if let Some(locks) = line.strip_prefix("locks ") {
                 memory.locks = locks.trim().parse().unwrap_or(0);
+            } else if let Some(seed) = line.strip_prefix("seed ") {
+                memory.seed = seed.trim().parse().ok();
             } else if let Some(place) = read_place(line) {
                 memory.places.push(place);
             }
@@ -324,6 +343,11 @@ impl Memory {
         fs::write(&new, self.write())?;
         fs::rename(&new, path)
     }
+}
+
+/// `dimension` as places keep it.
+pub fn level_key(dimension: &str, seed: i64) -> String {
+    format!("{dimension}/{seed:016x}")
 }
 
 fn read_place(line: &str) -> Option<Place> {
@@ -591,5 +615,28 @@ mod tests {
         assert!(min[0] > 0.0 && max[0] < 2.0 && max[0] - min[0] > 1.8 && max[1] < 65.0);
         let [min, max] = place(Kind::Barrel, [0, 0, 0], None, &[]).bounds();
         assert!(min[1] < 0.0 && max[1] > 1.0);
+    }
+
+    #[test]
+    fn worlds_are_told_apart_by_their_seed() {
+        let key = level_key("minecraft:overworld", -2);
+        assert_eq!(key, "minecraft:overworld/fffffffffffffffe");
+        let mut memory = Memory::default();
+        memory.settle(-2);
+        memory.locks = 5;
+        let mut place = Place::new(Kind::Barrel, &key, [1, 2, 3], None);
+        place.add("minecraft:coal", 4);
+        memory.remember(place);
+        let mut read = Memory::read(&memory.write()).unwrap();
+        assert_eq!(read, memory);
+        read.settle(-2);
+        assert_eq!(read, memory);
+        // Another world's block at the same place says nothing about this one's.
+        let other = level_key("minecraft:overworld", 7);
+        for now in 0..100 {
+            assert!(!read.checkup(now, &other, 4, |_| Some(None)));
+        }
+        read.settle(7);
+        assert!(read.places().is_empty() && read.locks == 0);
     }
 }

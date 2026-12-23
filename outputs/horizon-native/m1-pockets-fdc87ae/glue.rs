@@ -26,6 +26,8 @@ use winit::keyboard::KeyCode;
 type Switches = [bool; FEATURES.len()];
 
 const ALL_OFF: Switches = [false; FEATURES.len()];
+/// Ticks a clicked block has to open its menu.
+const ANSWER: u32 = 40;
 /// How far a search looks, in blocks.
 const REACH: f64 = 64.0;
 /// A menu whose clicked block is farther from the eyes is some other menu.
@@ -42,6 +44,8 @@ thread_local! {
     static ON: Cell<Switches> = const { Cell::new(ALL_OFF) };
     /// The settings page's switches, once read.
     static CHOSEN: Cell<Option<Switches>> = const { Cell::new(None) };
+    /// The block last clicked, and the tick it was first seen in.
+    static CLICKED: Cell<Option<(Pos, u32)>> = const { Cell::new(None) };
     /// Client ticks, wrapping.
     static NOW: Cell<u32> = const { Cell::new(0) };
     /// The locked slots of the world being played: `Memory::locks`, for a quick look.
@@ -147,6 +151,14 @@ pub(super) fn tick(game: &mut Game<'_>) {
     ON.set(switches);
     let now = NOW.get().wrapping_add(1);
     NOW.set(now);
+    let clicked = m1_pockets_remote::use_target(game).filter(|_| switches[MEMORY]).map(|at| {
+        CLICKED.get().filter(|(old, _)| *old == at).unwrap_or((at, now))
+    });
+    CLICKED.set(clicked);
+    if clicked.is_some_and(|(_, since)| now.wrapping_sub(since) >= ANSWER) {
+        m1_pockets_remote::forget_target(game);
+        CLICKED.set(None);
+    }
     let keeps = game.remote.is_some() && (switches[MEMORY] || switches[LOCK]);
     let say = STATE.with_borrow_mut(|state| {
         if !keeps {
@@ -218,12 +230,15 @@ fn settle(game: &Game<'_>, state: &mut State) {
     };
     let mut file = name.map(|name| game.native_data_dir(ID).join("worlds").join(name));
     let read = file.as_ref().map_or_else(|| Ok(Memory::default()), |file| Memory::load(file));
-    let memory = read.unwrap_or_else(|e| {
+    let mut memory = read.unwrap_or_else(|e| {
         // What can't be read is not written over either.
         log::warn!("M1 Pockets: could not read the chest memory, so this visit is not kept: {e}");
         file = None;
         Memory::default()
     });
+    if matches!(id, NativeWorldId::Singleplayer(_)) {
+        memory.settle(m1_pockets_remote::seed(game));
+    }
     LOCKS.set(memory.locks);
     state.world = Some(World { id, file, memory, changed: None, failed: false });
 }
@@ -247,7 +262,7 @@ pub(super) fn level_load(game: &Game<'_>, dimension: &str) {
         return;
     }
     STATE.with_borrow_mut(|state| {
-        dimension.clone_into(&mut state.dimension);
+        state.dimension = memory::level_key(dimension, m1_pockets_remote::seed(game));
         state.entered = true;
         state.open = None;
         state.search = None;
@@ -586,15 +601,25 @@ pub(super) fn click(
     // ones too. With no item noted it moves none.
     if input == Input::QuickMove
         && pockets::lock_bit(slot).is_some()
-        && let Some(moved) = &game.last_quick_moved
-        && (0..36).chain(500..505).any(|own| {
-            pockets::locked(locks, own)
-                && own_stack(game, own).is_some_and(|s| s.same_item_same_components(moved))
-        })
+        && game.last_quick_moved.as_ref().is_some_and(|moved| locked_holds(game, moved))
     {
         game.last_quick_moved = None;
     }
     if refuses(game, slot, input) { ControlFlow::Break(true) } else { ControlFlow::Continue(()) }
+}
+
+/// Whether a locked slot has the same item as `stack`.
+fn locked_holds(game: &Game<'_>, stack: &ItemStack) -> bool {
+    let locks = locks(game);
+    (0..36).chain(500..505).any(|own| {
+        pockets::locked(locks, own)
+            && own_stack(game, own).is_some_and(|s| s.same_item_same_components(stack))
+    })
+}
+
+/// Before a Shift double click moves every stack like `moved`.
+pub(super) fn move_all(game: &Game<'_>, moved: &ItemStack) -> ControlFlow<()> {
+    if locked_holds(game, moved) { ControlFlow::Break(()) } else { ControlFlow::Continue(()) }
 }
 
 /// Before clicks are predicted and sent: the ones that don't come through `click`.

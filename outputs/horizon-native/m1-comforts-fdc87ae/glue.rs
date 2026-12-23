@@ -10,7 +10,7 @@ use super::m1_comforts_steps::{Steps, Tick};
 use super::native_hooks::NativeMod;
 use super::{DragView, Game, Screen, storage};
 use horizon_client::hud::HudBatch;
-use horizon_client::item_tooltip::TooltipDisplay;
+use horizon_client::item_tooltip::{TooltipDisplay, container_lines};
 use horizon_client::items::ItemStack;
 use horizon_client::pose::Pose;
 use horizon_client::shader_pack_list;
@@ -124,14 +124,20 @@ fn preview<'a>(game: &Game<'_>, stack: &'a ItemStack) -> Option<(&'a [(u8, ItemS
 
 /// The grid shows what the box's lines would list.
 pub(super) fn preview_lines(game: &Game<'_>, stack: &ItemStack, lines: &mut Vec<(Text, u32)>) {
-    let Some((contents, _)) = preview(game, stack) else {
+    if preview(game, stack).is_none() {
         return;
+    }
+    // The same lines as the game's own tooltip writes, in any language.
+    let names = &game.pack.names;
+    let name = |s: &ItemStack| {
+        s.custom_name().or_else(|| s.item_name()).unwrap_or_else(|| names.display_item(&s.item))
     };
-    let mut slots: Vec<&(u8, ItemStack)> = contents.iter().collect();
-    slots.sort_by_key(|(slot, _)| *slot);
-    let counts: Vec<String> = slots.iter().map(|(_, item)| item.count.to_string()).collect();
+    let list: Vec<String> = container_lines(stack, &name, &|key| names.display_get(key))
+        .iter()
+        .map(|line| Text::legacy(line).plain())
+        .collect();
     let texts: Vec<String> = lines.iter().map(|(text, _)| text.plain()).collect();
-    if let Some(range) = comforts::listed(&texts, &counts) {
+    if let Some(range) = comforts::listed(&texts, &list) {
         lines.drain(range);
     }
 }

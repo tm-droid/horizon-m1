@@ -110,23 +110,14 @@ pub fn pack_name(name: &str) -> &str {
     }
 }
 
-/// Which of a tooltip's lines list a box's contents, given how many items its first stacks hold
-/// (vanilla names five, then says how many more there are): the grid shows them all. The name on
-/// the first line is never one of them.
-pub fn listed(lines: &[String], counts: &[String]) -> Option<std::ops::Range<usize>> {
-    let shown = counts.len().min(5);
-    if shown == 0 {
+/// Where `list`, the lines the game wrote for a box's contents, stands whole in a tooltip's
+/// `lines`. The name on the first line is never part of it.
+pub fn listed(lines: &[String], list: &[String]) -> Option<std::ops::Range<usize>> {
+    if list.is_empty() {
         return None;
     }
-    let names = |at: usize| {
-        lines[at..at + shown]
-            .iter()
-            .zip(counts)
-            .all(|(line, count)| line.split(' ').next() == Some(count))
-    };
-    let start = (1..(lines.len() + 1).saturating_sub(shown)).find(|&at| names(at))?;
-    let more = usize::from(counts.len() > 5 && start + shown < lines.len());
-    Some(start..start + shown + more)
+    let start = 1 + lines.get(1..)?.windows(list.len()).position(|run| run == list)?;
+    Some(start..start + list.len())
 }
 
 #[cfg(test)]
@@ -172,17 +163,18 @@ mod tests {
     }
 
     #[test]
-    fn a_boxs_list_is_found_after_its_name() {
+    fn a_boxs_list_is_found_whole_after_its_name() {
         let own = |v: &[&str]| v.iter().map(|s| (*s).to_owned()).collect::<Vec<_>>();
-        let counts = own(&["1", "2", "3", "4", "5", "6"]);
-        let lines = own(&["3 Boxes", "1 x A", "2 x B", "3 x C", "4 x D", "5 x E", "and 1 more...", "Minecraft"]);
-        assert_eq!(listed(&lines, &counts), Some(1..7));
-        assert_eq!(listed(&own(&["1 x A", "Lore", "1 x A"]), &counts[..1]), Some(2..3));
-        assert_eq!(listed(&own(&["Box", "Lore"]), &counts), None);
-        assert_eq!(listed(&own(&["Box"]), &counts[..1]), None);
-        assert_eq!(listed(&own(&["Box", "1 x A"]), &[]), None);
-        // 12 is not 1.
-        assert_eq!(listed(&own(&["Box", "12 x A"]), &counts[..1]), None);
+        let list = own(&["1 x A", "2 x B", "and 1 more..."]);
+        let lines = own(&["Box", "Lore", "1 x A", "2 x B", "and 1 more...", "Minecraft"]);
+        assert_eq!(listed(&lines, &list), Some(2..5));
+        assert_eq!(listed(&own(&["1 x A", "Lore"]), &list[..1]), None);
+        // Half a list, a line that only begins the same, and nothing at all.
+        assert_eq!(listed(&own(&["Box", "1 x A", "2 x B"]), &list), None);
+        assert_eq!(listed(&own(&["Box", "1 component(s)"]), &list[..1]), None);
+        assert_eq!(listed(&own(&["Box"]), &list), None);
+        assert_eq!(listed(&[], &list), None);
+        assert_eq!(listed(&lines, &[]), None);
     }
 
     #[test]
