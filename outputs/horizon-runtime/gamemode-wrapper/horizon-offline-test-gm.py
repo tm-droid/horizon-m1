@@ -10,7 +10,7 @@ import shutil
 import subprocess
 import time
 
-ROOT = Path('/Users/tanushmalhotra/Library/Application Support/ElyPrismLauncher')
+ROOT = (Path.home() / 'Library/Application Support/ElyPrismLauncher')
 RUNTIME = ROOT / "outputs/horizon-runtime"
 RUNTIME_REVISIONS = {"nightly-2026-11-01-c9d474d": "c9d474dd9116e84c243f8992d75c11314df56f06",
                      "nightly-2026-11-03-f42ef42": "f42ef42ef6ceccb3c6a20bea2481d87949a51c81"}

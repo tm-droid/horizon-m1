@@ -12,7 +12,7 @@ from pathlib import Path
 
 HOME = Path.home()
 VERS = HOME / "Library/Application Support/horizon-launcher/versions"
-HZ = HOME / "Developer/Horizon"
+HZ = HOME / "Developer/Tanush Coding/Horizon"
 MIG = HZ / "outputs/horizon-converter/2026-11-04-Tanush-f42-v3"
 SHADER = HZ / "outputs/horizon-runtime/game/shaderpacks/MakeUp-UltraFast-9.6.zip"
 OUT = HZ / "outputs/bench-2026-11-10"

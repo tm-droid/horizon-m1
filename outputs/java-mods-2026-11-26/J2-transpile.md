@@ -96,4 +96,4 @@ desktop-embed terms; Eaglercraft WASM-GC bundle size; exact TeaVM per-class JCL 
 - DARPA TRACTOR https://www.darpa.mil/research/programs/translating-all-c-to-rust ; NDSS 2026 keynote https://www.ndss-symposium.org/wp-content/uploads/NDSS-2026-Keynote-DWallach.pdf
 - Mixin https://github.com/SpongePowered/Mixin/wiki/Flippin'-Mixins,-how-do-they-work%3F ; Fabric wiki https://wiki.fabricmc.net/tutorial:mixin_introduction
 - AppleSkin https://github.com/squeek502/AppleSkin (Unlicense; measured locally, scratch clone only, not read for porting)
-- Horizon J0: ~/Developer/Horizon/docs/research/java-mods-j0-upstream-2026-11-26.md
+- Horizon J0: ~/Developer/Tanush Coding/Horizon/docs/research/java-mods-j0-upstream-2026-11-26.md

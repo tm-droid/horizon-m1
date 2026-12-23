@@ -2,7 +2,7 @@
 
 Date: 2026-11-10. Read-only audit, nothing built. Mod git 20f1d56, written for Horizon 2ebf00a, to be built on fdc87ae.
 
-Mod path: `/Users/tanushmalhotra/Developer/Horizon/outputs/horizon-runtime/m1-performance-r12/mod-src/daniliammo__Minimap-Worldmap-and-waypoints-reworked`
+Mod path: `~/Developer/Tanush Coding/Horizon/outputs/horizon-runtime/m1-performance-r12/mod-src/daniliammo__Minimap-Worldmap-and-waypoints-reworked`
 Mixin dir: `mixins/minimap_worldmap_waypoints_reworked/` (runtime.rs 5130 lines, client.rs 4193, binding_ui.rs, small helpers, horizon-mixin.toml).
 Reference tree: `outputs/horizon-runtime/m1-performance-r12/20261110-195836/source/crates`.
 

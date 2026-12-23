@@ -92,6 +92,6 @@ Searched: 2 web searches, 5 pages read via `ctx_index`, about 190 direct Modrint
 - https://api.cfwidget.com/minecraft/mc-mods/jei (and about 115 other slugs)
 - https://blog.curseforge.com/top-25-most-popular-minecraft-mods-on-curseforge/ (2025-09-01)
 - https://blog.curseforge.com/celebrating-300k-minecraft-mods-15-iconic-mods-that-shaped-the-community/ (2026)
-- Local: `~/Developer/Horizon/docs/research/java-mods-j0-upstream-2026-11-26.md`
-- Local: `~/Developer/Horizon/mods.lock.tsv`
-- Local: the `docs` folder of `~/Developer/Horizon/outputs/horizon-src-nightly/nightly-2026-11-22-f1bb66f`, including `modpacks/atm10-mods.csv`
+- Local: `~/Developer/Tanush Coding/Horizon/docs/research/java-mods-j0-upstream-2026-11-26.md`
+- Local: `~/Developer/Tanush Coding/Horizon/mods.lock.tsv`
+- Local: the `docs` folder of `~/Developer/Tanush Coding/Horizon/outputs/horizon-src-nightly/nightly-2026-11-22-f1bb66f`, including `modpacks/atm10-mods.csv`

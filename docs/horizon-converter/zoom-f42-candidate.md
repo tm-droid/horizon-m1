@@ -22,7 +22,7 @@ The [f42 hook-only contract](https://github.com/horizon-rust/horizon/blob/f42ef4
 After queued capacity/resource checks, create the disposable instance **only if absent**, using the isolated launcher `instance create Horizon-Zoom-Pilot`. The exact planned build is:
 
 ```sh
-TASK_ROOT='/Users/tanushmalhotra/Library/Application Support/ElyPrismLauncher'
+TASK_ROOT="$HOME/Library/Application Support/ElyPrismLauncher"
 env CARGO_BUILD_JOBS=1 \
   "$TASK_ROOT/outputs/horizon-runtime/launch-isolated.command" native-build \
   "$TASK_ROOT/outputs/horizon-native/zoom-f42-candidate/bundle" \

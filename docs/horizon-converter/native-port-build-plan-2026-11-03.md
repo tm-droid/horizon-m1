@@ -57,7 +57,7 @@ Official packager source at registry commit `bc40e7bafeee66c57a2013617bf893ca8e4
 The existing `outputs/horizon-runtime/launch-isolated.command` forwards arguments with the verified isolation environment and self-update disabled. All commands below write only within that isolated launcher/game area; no HOME/CODEX_HOME/global PATH changes are required. Run them only in a granted device-queue turn after source review and capacity checks, with no game running during the cold build. Create the disposable instance only if absent:
 
 ```sh
-TASK_ROOT='/Users/tanushmalhotra/Library/Application Support/ElyPrismLauncher'
+TASK_ROOT="$HOME/Library/Application Support/ElyPrismLauncher"
 "$TASK_ROOT/outputs/horizon-runtime/launch-isolated.command" instance create Horizon-Zoom-Pilot
 env CARGO_BUILD_JOBS=1 \
   "$TASK_ROOT/outputs/horizon-runtime/launch-isolated.command" native-build \

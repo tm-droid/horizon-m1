@@ -1,7 +1,7 @@
 # G2: minimap_worldmap_waypoints_reworked 0.5.0 CPU audit (read-only, 2026-11-26)
 
 Source (pin 20f1d56, used by build-fast/daily4-fdc87ae):
-`~/Developer/Horizon/outputs/horizon-runtime/m1-performance-r12/mod-src/daniliammo__Minimap-Worldmap-and-waypoints-reworked/mixins/minimap_worldmap_waypoints_reworked/{runtime.rs,client.rs}`
+`~/Developer/Tanush Coding/Horizon/outputs/horizon-runtime/m1-performance-r12/mod-src/daniliammo__Minimap-Worldmap-and-waypoints-reworked/mixins/minimap_worldmap_waypoints_reworked/{runtime.rs,client.rs}`
 (paths below are relative to that dir). Nothing was built or run; gains are estimates.
 
 ## Why map-terrain is 17.6%

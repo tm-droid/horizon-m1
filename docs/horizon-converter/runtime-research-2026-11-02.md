@@ -18,7 +18,7 @@ Launcher 0.2.37 verifies signed Nightly checksums. Its CLI uses the synthesized 
 
 ```sh
 horizon-launcher install nightly-2026-11-01-c9d474d
-horizon-launcher prepare --version nightly-2026-11-01-c9d474d --minecraft '/Users/tanushmalhotra/Library/Application Support/ElyPrismLauncher/instances/Tanush-26.3/minecraft'
+horizon-launcher prepare --version nightly-2026-11-01-c9d474d --minecraft "$HOME/Library/Application Support/ElyPrismLauncher/instances/Tanush-26.3/minecraft"
 ```
 
 Exact launcher source walks ancestors to `instances` and its parent regardless of the launcher directory’s name, so this ElyPrism path discovers shared assets/libraries. Missing pinned files can still prevent preparation. First preparation needs the pinned server JAR and Java 25. Official launcher resolves/downloads requirements for the owning signed-in account.

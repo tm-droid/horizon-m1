@@ -16,7 +16,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 import u6_cem_resolve as r
 
 OUT = r.HOME / "resourcepacks" / "Horizon-Tanush-Compat-2026-11-10.zip"
-LANT = Path.home() / "Developer/Horizon/outputs/horizon-native/lantern-compat-f42-r1/lantern-compat.zip"
+LANT = Path.home() / "Developer/Tanush Coding/Horizon/outputs/horizon-native/lantern-compat-f42-r1/lantern-compat.zip"
 CEM = "assets/minecraft/optifine/cem/"
 EMPTY = ("fin_back_1", "fin_back_2", "tail")
 

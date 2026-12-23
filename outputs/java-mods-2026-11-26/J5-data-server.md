@@ -1,6 +1,6 @@
 # J5 data-only and server-side routes (2026-11-26, researcher agent report)
 
-J5 report. The file `~/Developer/Horizon/outputs/java-mods-2026-11-26/J5-data-server.md` was not written, because the session was read-only. Please save this text there.
+J5 report. The file `~/Developer/Tanush Coding/Horizon/outputs/java-mods-2026-11-26/J5-data-server.md` was not written, because the session was read-only. Please save this text there.
 
 ## Verdict
 
@@ -64,7 +64,7 @@ Data-only routes already cover most "mod-like" resource packs, structure datapac
 - **Extended enums:** a server with extended enums in clientbound networking also disconnects vanilla clients (DeepWiki: https://deepwiki.com/search/08f0fab1-f303-40a4-9957-b74d9d69c5cc). Confidence: medium.
 - **Legacy Forge:** not checked.
 - **ViaVersion:** 5.12.0 (2026-09-18) added 26.3 client support, and 5.12.1 to 5.12.3 fix the 26.2 to 26.3 path (https://github.com/ViaVersion/ViaVersion/releases). ViaVersion alone lets a newer client join an older server (its README). ViaFabric 0.4.22 is alpha (Modrinth API), and I could not confirm 26.3-client support for it. Via cannot translate modded content (inference).
-- **Online mode:** `play` needs a signed-in Microsoft account. Offline servers work with `~/Developer/Horizon/tools/play-offline.sh`, and LAN discovery is offline only (`docs/status.md`).
+- **Online mode:** `play` needs a signed-in Microsoft account. Offline servers work with `~/Developer/Tanush Coding/Horizon/tools/play-offline.sh`, and LAN discovery is offline only (`docs/status.md`).
 
 ## Launcher server route (question 6)
 
@@ -106,6 +106,6 @@ Searched: 6 web searches, 1 DeepWiki query, about 20 Modrinth/GitHub/Fabric-meta
 - Polymer: https://modrinth.com/mod/polymer
 - Fresh Animations: https://modrinth.com/resourcepack/fresh-animations
 - Fabric meta: https://meta.fabricmc.net/v2/versions/loader/26.3
-- Local research docs: `~/Developer/Horizon/docs/research/java-mods-j0-upstream-2026-11-26.md` and `makeup-packs-gpu-audit-2026-11-10.md`
-- Local upstream docs and crates (`horizon-optifine`, `horizon-shaders`, `horizon-polytone`) under `~/Developer/Horizon/outputs/horizon-src-nightly/nightly-2026-11-22-f1bb66f`
+- Local research docs: `~/Developer/Tanush Coding/Horizon/docs/research/java-mods-j0-upstream-2026-11-26.md` and `makeup-packs-gpu-audit-2026-11-10.md`
+- Local upstream docs and crates (`horizon-optifine`, `horizon-shaders`, `horizon-polytone`) under `~/Developer/Tanush Coding/Horizon/outputs/horizon-src-nightly/nightly-2026-11-22-f1bb66f`
 - Scratch scans: `<scratchpad>`

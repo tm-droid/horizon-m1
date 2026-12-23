@@ -2,7 +2,7 @@
 
 **J3 prior art: what other projects did about Java mods and plugins**
 
-Bottom line: no project reimplemented the Java mod interface without a JVM. Translation layers (Connector, Kilt) run only inside a real JVM on real Minecraft classes, and both are still beta or alpha. Scratch-built servers use their own plugin APIs. The only Rust host that ran Java mod or plugin code used an embedded JVM, at about 1 GB. Plan mode barred file writes, so `~/Developer/Horizon/outputs/java-mods-2026-11-26/J3-prior-art.md` was not written. Sources were read 2026-11-25/26 unless a date is given.
+Bottom line: no project reimplemented the Java mod interface without a JVM. Translation layers (Connector, Kilt) run only inside a real JVM on real Minecraft classes, and both are still beta or alpha. Scratch-built servers use their own plugin APIs. The only Rust host that ran Java mod or plugin code used an embedded JVM, at about 1 GB. Plan mode barred file writes, so `~/Developer/Tanush Coding/Horizon/outputs/java-mods-2026-11-26/J3-prior-art.md` was not written. Sources were read 2026-11-25/26 unless a date is given.
 
 **Per project: what it does | runs foreign mods? | measured perf/RAM | lesson**
 

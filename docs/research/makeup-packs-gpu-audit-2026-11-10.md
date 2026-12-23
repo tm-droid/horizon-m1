@@ -49,6 +49,6 @@ Atlas verdict: sprites that go into block/item atlases total about 18 MB at one 
 Little hard data. Sources only say MakeUp Ultra Fast ships with most expensive effects off, shadows are the main strain, shadowless presets are the low-end start, and to configure it in its own menu rather than OptiFine's. No per-option M1 numbers exist; the costs above come from the GLSL. Sources: https://shadersmods.com/makeup-ultra-fast-shaders , https://modrinth.com/shader/makeup-ultra-fast-shaders , https://cybrancee.com/blog/the-best-minecraft-shader-packs-for-low-end-computers/
 
 ## 7. Files and caveats
-- Proposed sidecar (not installed): ~/Developer/Horizon/outputs/makeup-m1-proposal-2026-11-10/MakeUp-UltraFast-9.6.zip.txt (tier A active, tier B commented).
+- Proposed sidecar (not installed): ~/Developer/Tanush Coding/Horizon/outputs/makeup-m1-proposal-2026-11-10/MakeUp-UltraFast-9.6.zip.txt (tier A active, tier B commented).
 - Not touched: user game dir, shader zips, options.txt, horizon-graphics.txt.
 - Context: u7a bench shows R11 build runs MakeUp at ~26 ms GPU versus ~34 ms on fdc87ae/DAILY builds, so a larger regression sits in the engine than any option here removes. Prior audit (gpu-m1-audit-2026-11-10.md) items 2-4 (merged gbuffers passes, redundant vanilla pass, alpha-test discard) are bigger than the pack options.

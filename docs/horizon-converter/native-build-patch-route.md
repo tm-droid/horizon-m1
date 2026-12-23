@@ -45,7 +45,7 @@ The installed e8cd0aa tool has only `plan`, `apply` and `check` subcommands; it 
 After the worker's target correction and source guard checks, the root may run this command shape under its shared queue (not executed by this research unit):
 
 ```sh
-TASK_ROOT='/Users/tanushmalhotra/Library/Application Support/ElyPrismLauncher'
+TASK_ROOT="$HOME/Library/Application Support/ElyPrismLauncher"
 NATIVE_HOME="$TASK_ROOT/outputs/horizon-runtime/launcher-data"
 env \
   PATH="$NATIVE_HOME/rust/1.99.1-aarch64-apple-darwin/bin:$PATH" \

@@ -1,6 +1,6 @@
 # G3: render (main) thread audit, forest flight
 
-Data: `~/Developer/horizon-engine/.local/perf-bench/prof/tp.xml` (xctrace Time Profiler), main thread = 2830 samples (~1 ms each).
+Data: `~/Developer/Tanush Coding/horizon-engine/.local/perf-bench/prof/tp.xml` (xctrace Time Profiler), main thread = 2830 samples (~1 ms each).
 Source: `outputs/horizon-src-nightly/nightly-2026-11-08-fdc87ae/crates` (fdc87ae). Read-only audit, nothing built or run.
 Percentages are inclusive, of all 2830 main-thread samples. "getcwd" is the known `Game::game_dir()` issue (13.7%, already patched); samples below exclude it unless stated.
 

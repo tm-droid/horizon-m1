@@ -1,7 +1,7 @@
 #!/bin/zsh
 # usage: ab.sh <A|B> <n>  -- A=bare, B=GM wrapper; fullscreen, MakeUp, uncapped (260). Run via queue only.
-B="/Users/tanushmalhotra/Library/Application Support/ElyPrismLauncher"; R="$B/outputs/horizon-runtime"; G="$R/gamemode-wrapper"
-Q=/Users/tanushmalhotra/Documents/Codex/2026-10-30/realtime-voice-chat-2/outputs/device-testing-queue.py
+B="$HOME/Library/Application Support/ElyPrismLauncher"; R="$B/outputs/horizon-runtime"; G="$R/gamemode-wrapper"
+Q=$HOME/Documents/Codex/2026-10-30/realtime-voice-chat-2/outputs/device-testing-queue.py
 arm=$1; n=$2
 if [ $arm = A ]; then export HGM_EXE="$R/launcher-data/versions/nightly-2026-11-03-f42ef42/horizon-client"; else export HGM_EXE="$G/Horizon GM.app/Contents/MacOS/horizon-client"; fi
 export HGM_FULLSCREEN=1 HORIZON_TEST_QUEUE=1

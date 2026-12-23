@@ -27,7 +27,7 @@ with `up-rain-depth ... pack_post.rs:2911 does not apply` (depends on cloud-prep
 
 ## Resume commands (display unlocked, `pgrep -x horizon-client` empty)
 ```
-cd ~/Developer/Horizon
+cd "$HOME/Developer/Tanush Coding/Horizon"
 python3 outputs/bench-2026-11-10/bench.py run --scenarios packs --order D7F,STK,D7F,STK,D7F,STK --tag u7ea --start 301
 # gap >= 8% -> continue:
 python3 outputs/bench-2026-11-10/bench.py run --scenarios packs --order D7F,NOP,NOV,NOU,D7F,NOP,NOV,NOU,D7F,NOP,NOV,NOU --tag u7eb --start 320

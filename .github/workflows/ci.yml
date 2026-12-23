@@ -60,6 +60,11 @@ jobs:
           bad=$(git grep -I -l -E '[A-Za-z0-9._%+-]+@(gmail|outlook|hotmail|icloud|yahoo|proton)\.' || true)
           [ -z "$bad" ] || { echo "Email address in:"; echo "$bad"; exit 1; }
 
+      - name: No home folder paths (they carry the account name)
+        run: |
+          bad=$(git grep -I -l -E '/Users/[a-z]+[a-z0-9._-]*/' -- ':!.github/workflows/ci.yml' || true)
+          [ -z "$bad" ] || { echo "Home folder path in (use ~ or \$HOME):"; echo "$bad"; exit 1; }
+
       - name: No tokens or play-offline output tracked
         run: |
           bad=$(git ls-files | grep -E '(^|/)play-offline\.out$' || true)

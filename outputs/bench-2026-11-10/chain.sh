@@ -1,5 +1,5 @@
 #!/bin/zsh
-cd ~/Developer/Horizon/outputs/bench-2026-11-10
+cd "$HOME/Developer/Tanush Coding/Horizon/outputs/bench-2026-11-10"
 while pgrep -f "bench.py run" >/dev/null; do sleep 5; done
 grep -q "STOP\|USER ACTIVE\|Traceback" run-packs-1.log && exit 1
 python3 -I bench.py run --scenarios packs --order S,R,D --tag a --start 7 > run-packs-2.log 2>&1 || exit 2

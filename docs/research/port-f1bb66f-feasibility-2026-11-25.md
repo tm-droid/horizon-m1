@@ -19,7 +19,7 @@ Estimated rework: about 2-3 weeks of agent work in total (see "Rework estimate")
 
 ## Source
 
-- Tree: `~/Developer/Horizon/outputs/horizon-src-nightly/nightly-2026-11-22-f1bb66f/` (200M, 73 crates).
+- Tree: `~/Developer/Tanush Coding/Horizon/outputs/horizon-src-nightly/nightly-2026-11-22-f1bb66f/` (200M, 73 crates).
   The tarball comes from `codeload.github.com/not-exist/horizon/tar.gz/f1bb66f353...`, because `github.com/horizon-rust` returns 404.
 - `git get-tar-commit-id` returns `f1bb66f353cf67f2aa4665293fc75c8d91186fc7`. That hash is also in `.source-commit`.
 - The tree is git-ignored by `.gitignore:28` (`/outputs/horizon-src-nightly/`). The tarball is kept at `outputs/horizon-src-nightly/dl-f1bb66f/f1bb66f.tar.gz` (60,692,351 B).
@@ -202,7 +202,7 @@ These are rough figures, not measured:
 
 ## Port steps
 
-1. Run `~/Developer/Horizon/tools/config-sync.sh snapshot` and commit `config/` in the repo.
+1. Run `~/Developer/Tanush Coding/Horizon/tools/config-sync.sh snapshot` and commit `config/` in the repo.
 2. Copy `outputs/horizon-src-nightly/nightly-2026-11-22-f1bb66f/` to a work dir outside `outputs/`. Run `git init`, commit it as `f1bb66f` (clean base), then make the commit that holds our patches. Our commit's hash becomes `HORIZON_GAME_BUILD_ID`.
 3. Apply the 11 NEEDED patches. Rework the 13 CONFLICT patches in the order S, then M, then L. Before porting anim-frame-compact, fix-slime-translucent and fix-pack-swirl, check whether upstream already fixed them.
 4. Edit `horizon-graphics.txt` with the game closed: drop `blueMapRadius`, `blueMapAutoDetect`, `hdrSmoothGradients`, and choose values for the new keys you want (`parallelTick`, `targetFps`, `dynamicResolution`).

@@ -3,7 +3,7 @@
 # Starts client fullscreen at title screen, records gamepolicyd logs.
 set -u; HGM_FS="${HGM_FS---fullscreen}"
 EXE="$1"; LABEL="$2"; SECS="${3:-20}"
-B="/Users/tanushmalhotra/Library/Application Support/ElyPrismLauncher"; R="$B/outputs/horizon-runtime"
+B="$HOME/Library/Application Support/ElyPrismLauncher"; R="$B/outputs/horizon-runtime"
 VER="$R/launcher-data/versions/nightly-2026-11-03-f42ef42"
 OUT="$R/gamemode-wrapper/out"; mkdir -p "$OUT"
 D=$(mktemp -d /private/tmp/gm-probe.XXXX)
