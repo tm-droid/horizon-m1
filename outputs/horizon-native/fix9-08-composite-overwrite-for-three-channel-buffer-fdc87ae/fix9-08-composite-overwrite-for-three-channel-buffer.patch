@@ -1,0 +1,32 @@
+diff --git a/crates/horizon-client-render/src/gfx/pack_post.rs b/crates/horizon-client-render/src/gfx/pack_post.rs
+index 646a9f6..5e87243 100644
+--- a/crates/horizon-client-render/src/gfx/pack_post.rs
++++ b/crates/horizon-client-render/src/gfx/pack_post.rs
+@@ -2145,7 +2145,10 @@ fn build_pass(
+         && p.covers
+         && p.scale == [1.0, 0.0, 0.0]
+         && targets.iter().flatten().all(|t| {
+-            t.blend.is_none() && t.write_mask == wgpu::ColorWrites::ALL
++            // `COLOR` is a three-channel buffer's: its alpha is 1 whatever is written.
++            t.blend.is_none()
++                && (t.write_mask == wgpu::ColorWrites::ALL
++                    || t.write_mask == wgpu::ColorWrites::COLOR)
+         })
+         && !kills(&program.fragment);
+     let created = checked(device, || {
+@@ -5791,6 +5794,15 @@ impl PackPost {
+                     if attachments.len() <= l {
+                         attachments.resize(l + 1, None);
+                     }
++                    // Nothing writes a three-channel buffer's alpha: its clear keeps the 1.
++                    let ops = if pass.overwrites && self.rgb & 1 << buffer != 0 {
++                        wgpu::Operations {
++                            load: wgpu::LoadOp::Clear(wgpu::Color::BLACK),
++                            store: wgpu::StoreOp::Store,
++                        }
++                    } else {
++                        ops
++                    };
+                     attachments[l] = view(buffer).and_then(|v| attach(v, ops));
+                 }
+             }

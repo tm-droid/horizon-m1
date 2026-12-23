@@ -1,0 +1,79 @@
+diff --git a/crates/horizon-client-render/src/gfx/pack_post.rs b/crates/horizon-client-render/src/gfx/pack_post.rs
+index 6964500..646a9f6 100644
+--- a/crates/horizon-client-render/src/gfx/pack_post.rs
++++ b/crates/horizon-client-render/src/gfx/pack_post.rs
+@@ -5843,9 +5843,14 @@ impl PackPost {
+         };
+         // Without `final`, colortex0 holds floats (`new` refuses an integer one).
+         if !shown {
++            let scaler = if size[0] < window[0] {
++                &self.enlarge
++            } else {
++                &self.copy
++            };
+             let group = device.create_bind_group(&wgpu::BindGroupDescriptor {
+                 label: Some("Shader pack colortex0"),
+-                layout: &self.copy.1,
++                layout: &scaler.1,
+                 entries: &[
+                     wgpu::BindGroupEntry {
+                         binding: 0,
+@@ -5864,7 +5869,7 @@ impl PackPost {
+                 color_attachments: &[attach(screen, overwrite)],
+                 ..Default::default()
+             });
+-            rp.set_pipeline(&self.copy.0);
++            rp.set_pipeline(&scaler.0);
+             rp.set_bind_group(0, &group, &[]);
+             rp.draw(0..3, 0..1);
+         } else if let Some(picture) = &final_view {
+diff --git a/crates/horizon-client-render/src/gfx/pack_post/terrain_parts_tests.rs b/crates/horizon-client-render/src/gfx/pack_post/terrain_parts_tests.rs
+index 440a750..9d71cbe 100644
+--- a/crates/horizon-client-render/src/gfx/pack_post/terrain_parts_tests.rs
++++ b/crates/horizon-client-render/src/gfx/pack_post/terrain_parts_tests.rs
+@@ -307,7 +307,7 @@ fn cutout_terrain_keeps_alphas_above_0_5_and_solid_terrain_keeps_all() {
+         let Some(got) = strips(&[("gbuffers_terrain", RED, alpha)]) else {
+             return;
+         };
+-        let want = [cutout.then_some(RED); 3];
++        let want = [Some(RED), cutout.then_some(RED), Some(RED)];
+         assert_eq!(got, want, "gbuffers_terrain writing alpha {alpha}");
+         let programs = [
+             ("gbuffers_terrain_solid", GREEN, alpha),
+@@ -320,7 +320,7 @@ fn cutout_terrain_keeps_alphas_above_0_5_and_solid_terrain_keeps_all() {
+ }
+ 
+ /// `alphaTestRef` in the same probes: through the split programs 0 for solid terrain and 0.5 for
+-/// cutout terrain; through `gbuffers_terrain` alone one draw of all terrain, 0.5 throughout.
++/// cutout terrain; `gbuffers_terrain` alone is split in the same two parts.
+ #[test]
+ fn alpha_test_ref_is_0_for_solid_terrain_and_0_5_for_cutout() {
+     let program = |name: &str| {
+@@ -339,7 +339,10 @@ fn alpha_test_ref_is_0_for_solid_terrain_and_0_5_for_cutout() {
+     };
+     const YELLOW: [u8; 3] = [255, 255, 0];
+     for (names, want) in [
+-        (&["gbuffers_terrain"][..], [Some(YELLOW); 3]),
++        (
++            &["gbuffers_terrain"][..],
++            [Some(RED), Some(YELLOW), Some(RED)],
++        ),
+         (
+             &["gbuffers_terrain_solid", "gbuffers_terrain_cutout"][..],
+             [Some(RED), Some(YELLOW), Some(RED)],
+diff --git a/crates/horizon-client-render/src/mesher.rs b/crates/horizon-client-render/src/mesher.rs
+index 51b0689..0b70bd2 100644
+--- a/crates/horizon-client-render/src/mesher.rs
++++ b/crates/horizon-client-render/src/mesher.rs
+@@ -2089,7 +2089,10 @@ impl Mesher<'_> {
+         };
+         // Quads over opaque texels draw in the solid layer: no alpha cutout (a dirt path's side
+         // skips its clear top row). All four vertices share the layer.
+-        let layer = if opaque && !translucent || solid_leaves {
++        // A shader pack's programs take every quad on a lava sprite for solid terrain
++        // (`pack_atlas::terrain_parts`), so its draws must hold it there too.
++        let lava = layer == self.tables.lava_still || layer == self.tables.lava_flow;
++        let layer = if (opaque || lava) && !translucent || solid_leaves {
+             layer | OPAQUE_LAYER
+         } else {
+             layer

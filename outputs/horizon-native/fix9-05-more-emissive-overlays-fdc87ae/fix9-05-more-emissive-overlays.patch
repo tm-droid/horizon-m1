@@ -1,0 +1,103 @@
+diff --git a/crates/horizon-client-render/src/entity.wgsl b/crates/horizon-client-render/src/entity.wgsl
+index b0e8f83..c4ec660 100644
+--- a/crates/horizon-client-render/src/entity.wgsl
++++ b/crates/horizon-client-render/src/entity.wgsl
+@@ -24,7 +24,7 @@ struct Globals {
+     dynamic_lights: array<vec4<f32>, 16>,
+     colored_lights: array<vec4<f32>, 32>,
+     colored_count: vec4<u32>,
+-    emissive_layers: array<vec4<u32>, 128>,
++    emissive_layers: array<vec4<u32>, 256>,
+     emissive_count: vec4<u32>,
+     sunrise_fan: array<vec4<f32>, 32>,
+     filtering: vec4<f32>,
+diff --git a/crates/horizon-client-render/src/native_emissive.rs b/crates/horizon-client-render/src/native_emissive.rs
+index 82c661c..af680b2 100644
+--- a/crates/horizon-client-render/src/native_emissive.rs
++++ b/crates/horizon-client-render/src/native_emissive.rs
+@@ -5,7 +5,7 @@ use crate::sprites::Sprites;
+ use std::{collections::BTreeMap, path::Path};
+ 
+ /// Overlay pairs the terrain shader reads (`Globals.emissive_layers`, terrain.wgsl).
+-pub const MAX: usize = 128;
++pub const MAX: usize = 256;
+ /// Native mods' own `emissive/` textures, as their API documents.
+ const NATIVE: usize = 32;
+ 
+@@ -347,7 +347,7 @@ mod emissive_lookup_tests {
+ 
+     /// terrain.wgsl's old per-vertex scan.
+     fn linear(table: &[[u32; 4]], n: usize, layer: u32) -> u32 {
+-        for pair in &table[..n.min(128)] {
++        for pair in &table[..n.min(MAX)] {
+             if pair[0] == layer {
+                 return pair[1];
+             }
+@@ -358,12 +358,12 @@ mod emissive_lookup_tests {
+         u32::MAX
+     }
+ 
+-    /// terrain.wgsl's lower-bound search, step for step (8 bounded halvings).
++    /// terrain.wgsl's lower-bound search, step for step (9 bounded halvings).
+     fn bsearch(table: &[[u32; 4]], n: usize, layer: u32) -> u32 {
+-        let n = n.min(128);
++        let n = n.min(MAX);
+         let (mut lo, mut hi) = (0, n);
+         let mut s = 0;
+-        while s < 8 && lo < hi {
++        while s < 9 && lo < hi {
+             let mid = (lo + hi) / 2;
+             if table[mid][0] < layer {
+                 lo = mid + 1;
+@@ -403,16 +403,17 @@ mod emissive_lookup_tests {
+     }
+ 
+     #[test]
+-    fn eight_halvings_cover_the_largest_table() {
+-        assert!(MAX <= 128, "terrain.wgsl and entity.wgsl size the table at 128");
+-        assert!((MAX + 1).next_power_of_two().trailing_zeros() <= 8);
++    fn nine_halvings_cover_the_largest_table() {
++        assert!(MAX <= 256, "terrain.wgsl and entity.wgsl size the table at 256");
++        assert!((MAX + 1).next_power_of_two().trailing_zeros() <= 9);
+     }
+ 
+     #[test]
+     fn the_wgsl_uses_the_search_and_the_same_table_size() {
+         let wgsl = include_str!("terrain.wgsl");
+-        assert!(wgsl.contains("array<vec4<u32>, 128>"));
+-        assert!(wgsl.contains("emi_s < 8u"));
++        assert!(wgsl.contains("array<vec4<u32>, 256>"));
++        assert!(include_str!("entity.wgsl").contains("emissive_layers: array<vec4<u32>, 256>"));
++        assert!(wgsl.contains("emi_s < 9u"));
+         assert!(!wgsl.contains("i < min(globals.emissive_count.x, 128u)"));
+     }
+ 
+diff --git a/crates/horizon-client-render/src/terrain.wgsl b/crates/horizon-client-render/src/terrain.wgsl
+index 0e2e64f..d8b8afc 100644
+--- a/crates/horizon-client-render/src/terrain.wgsl
++++ b/crates/horizon-client-render/src/terrain.wgsl
+@@ -26,7 +26,7 @@ struct Globals {
+     dynamic_lights: array<vec4<f32>, 16>,
+     colored_lights: array<vec4<f32>, 32>,
+     colored_count: vec4<u32>,
+-    emissive_layers: array<vec4<u32>, 128>,
++    emissive_layers: array<vec4<u32>, 256>,
+     emissive_count: vec4<u32>,
+     // The sunrise fan's 16 triangles (gfx/sunrise_fan.rs): xyz the apex weight's normal, w the
+     // triangle's volume with the camera; then each rim vertex's normal against the apex.
+@@ -616,12 +616,12 @@ fn terrain_vertex(position: vec3<f32>, uv: vec2<f32>, layer: u32, color: vec4<f3
+     out.layer = layer;
+     out.emissive_layer = 0xffffffffu;
+     // The pairs are sorted by base layer and unique (`native_emissive::table`): a lower-bound
+-    // search finds the same first match the linear scan did. At most 128 pairs: 8 halvings.
++    // search finds the same first match the linear scan did. At most 256 pairs: 9 halvings.
+     let sprite_layer = layer & 0x7fffu;
+-    let emi_n = min(globals.emissive_count.x, 128u);
++    let emi_n = min(globals.emissive_count.x, 256u);
+     var emi_lo = 0u;
+     var emi_hi = emi_n;
+-    for (var emi_s = 0u; emi_s < 8u && emi_lo < emi_hi; emi_s++) {
++    for (var emi_s = 0u; emi_s < 9u && emi_lo < emi_hi; emi_s++) {
+         let emi_mid = (emi_lo + emi_hi) / 2u;
+         if globals.emissive_layers[emi_mid].x < sprite_layer {
+             emi_lo = emi_mid + 1u;

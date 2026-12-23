@@ -1,0 +1,631 @@
+diff --git a/crates/horizon-client-render/src/gfx.rs b/crates/horizon-client-render/src/gfx.rs
+index 2b2651a..d998486 100644
+--- a/crates/horizon-client-render/src/gfx.rs
++++ b/crates/horizon-client-render/src/gfx.rs
+@@ -503,6 +503,37 @@ pub(crate) fn collect_animated_layers(
+         .collect()
+ }
+ 
++/// Whether a discard costs hidden-surface removal, so solid terrain draws apart from cutout.
++fn tiled_solid_gpu(info: &wgpu::AdapterInfo) -> bool {
++    info.backend == wgpu::Backend::Metal && info.name.starts_with("Apple")
++}
++
++/// The parts of a mesh's solid quads that its draws hold, each with its group: group 0's draws
++/// come first, then group 1's. Metal's own two passes put a fading mesh whole in the cutout pass,
++/// whose shader fades it. A pack's two programs (`pack`) pick a quad's part by its layer alone,
++/// fading or not; a distant tile's lava only the program knows, so both get all of a tile.
++fn solid_parts(split: bool, pack: bool, fading: bool, tile: bool) -> &'static [(u8, Quads)] {
++    match (split, pack, fading, tile) {
++        (false, ..) => &[(0, Quads::All)],
++        (true, true, _, true) => &[(0, Quads::All), (1, Quads::All)],
++        (true, true, _, false) | (true, false, false, _) => {
++            &[(0, Quads::Opaque), (1, Quads::Cutout)]
++        }
++        (true, false, true, _) => &[(1, Quads::All)],
++    }
++}
++
++/// Where Metal's opaque pass ends and its cutout pass starts in phase 1's draws, for the game's
++/// own passes. A split pack's lists hold fading sections' opaque quads in the first group, which
++/// the opaque pass clips: both passes then take all of phase 1.
++fn metal_solid_bounds(pack: bool, opaque_end: usize, cutout_start: usize, end: u32) -> (u32, u32) {
++    if pack {
++        (end, 0)
++    } else {
++        (opaque_end as u32, cutout_start as u32)
++    }
++}
++
+ impl SectionGpu {
+     /// Its fade code this frame: 0, drawn whole, or `lod::HELD` (whole, in
+     /// front of far terrain) while it leaves (`leaving`) or its column has left
+@@ -6985,6 +7016,7 @@ impl Renderer {
+                 }
+             });
+         horizon_shaders::GameInputs {
++            split_terrain_parts: tiled_solid_gpu(&self.info),
+             terrain_parts: terrain
+                 .as_ref()
+                 .map(|t| pack_atlas::terrain_parts(t, &self.pack_lava_layers)),
+@@ -8336,13 +8368,20 @@ impl Renderer {
+         // then the rest; phase 2 likewise. A fading list's quads all draw in the
+         // cutout pass.
+         let split_solid = self.info.backend == wgpu::Backend::Metal;
+-        let parts = |fading: bool| -> &'static [(u8, Quads)] {
+-            match (split_solid, fading) {
+-                (false, _) => &[(0, Quads::All)],
+-                (true, false) => &[(0, Quads::Opaque), (1, Quads::Cutout)],
+-                (true, true) => &[(1, Quads::All)],
+-            }
+-        };
++        // A pack with a program for each part of solid terrain gets the same two groups, on the
++        // frames it draws terrain itself.
++        let pack_split = pack_terrain
++            && (self.flat.is_some() && self.flat_on) == self.pack_terrain_flat
++            && self
++                .pack_post
++                .as_ref()
++                .and_then(|p| p.1.as_ref())
++                .is_some_and(|p| p.split_terrain());
++        let parts_split = split_solid || pack_split;
++        debug_assert!(
++            !(pack_split && cull.is_some()),
++            "a pack's terrain has no phase 2"
++        );
+         let (mut opaque_draws, mut phase2_opaque) = (0, 0);
+         debug_assert!(
+             !(split_solid && gpu_frame),
+@@ -8375,7 +8414,7 @@ impl Renderer {
+             };
+             let instances = u32::from(first_phase);
+             let mut indices = 0;
+-            let parts = parts(fade_code(s, &v.key) != 0);
++            let parts = solid_parts(parts_split, pack_split, fade_code(s, &v.key) != 0, false);
+             // Each part's (group, first draw, draws).
+             let mut runs = [(0, 0, 0); 2];
+             for (run, &(group, part)) in runs.iter_mut().zip(parts) {
+@@ -8442,7 +8481,7 @@ impl Renderer {
+             };
+             let instances = u32::from(first_phase);
+             let mut indices = 0;
+-            let parts = parts(v.fade != 0);
++            let parts = solid_parts(parts_split, pack_split, v.fade != 0, true);
+             let mut runs = [(0, 0, 0); 2];
+             for (run, &(group, part)) in runs.iter_mut().zip(parts) {
+                 let start = draws.len();
+@@ -8501,7 +8540,7 @@ impl Renderer {
+             .regroup(&mut self.draws, &mut self.draw_pages, 0);
+         let phase1_draws = self.draws.len() as u32;
+         // Draws `[..opaque_end]` hold opaque quads, `[cutout_start..phase1_draws]` cutout ones.
+-        let (opaque_end, cutout_start) = if split_solid {
++        let (opaque_end, cutout_start) = if parts_split {
+             (opaque_draws, opaque_draws)
+         } else {
+             (phase1_draws as usize, 0)
+@@ -10129,7 +10168,10 @@ impl Renderer {
+                     // Without a native material, on Metal, the opaque pass, then the
+                     // cutout one (terrain.wgsl's `opaque_quad`), each over phase 1's
+                     // and phase 2's lists with quads for it.
+-                    let (opaque, cutout) = (opaque_end as u32, cutout_start as u32);
++                    // Lists laid out for a split pack reach here when its flat tables found no
++                    // room: both passes then go over all of phase 1 (`metal_solid_bounds`).
++                    let (opaque, cutout) =
++                        metal_solid_bounds(pack_split, opaque_end, cutout_start, phase1_draws);
+                     type Draws = std::ops::Range<u32>;
+                     let passes: &[(&wgpu::RenderPipeline, Draws, Draws)] = match material {
+                         None if split_solid => &[
+@@ -10946,6 +10988,10 @@ impl Renderer {
+                             let [shadow, shadow_translucent] = flat.shadow_calls;
+                             let calls = match list {
+                                 L::Solid => &flat.calls[..flat.solid_calls],
++                                L::SolidOpaque => &flat.calls[..flat.pass_calls[0]],
++                                L::SolidCutout => {
++                                    &flat.calls[flat.pass_calls[1]..flat.phase1_calls]
++                                }
+                                 L::Translucent => flat.translucent_calls(),
+                                 L::ShadowSolid => &flat.calls[shadow..shadow_translucent],
+                                 L::ShadowTranslucent => &flat.calls[shadow_translucent..],
+@@ -10981,6 +11027,10 @@ impl Renderer {
+                             rp.set_vertex_buffer(1, self.instances.slice(..));
+                             let (first, count) = match list {
+                                 L::Solid => (0, solid_draws),
++                                L::SolidOpaque => (0, opaque_end as u32),
++                                L::SolidCutout => {
++                                    (cutout_start as u32, phase1_draws - cutout_start as u32)
++                                }
+                                 L::Translucent => (solid_draws, translucent_draws),
+                                 L::ShadowSolid => (shadow_first, shadow_solid),
+                                 L::ShadowTranslucent => {
+diff --git a/crates/horizon-client-render/src/gfx/pack_post.rs b/crates/horizon-client-render/src/gfx/pack_post.rs
+index 6661310..39780f1 100644
+--- a/crates/horizon-client-render/src/gfx/pack_post.rs
++++ b/crates/horizon-client-render/src/gfx/pack_post.rs
+@@ -472,6 +472,14 @@ struct RunShape<'a> {
+     written: u16,
+ }
+ 
++/// Whether solid and cutout terrain can draw inside one render pass: the same buffers written,
++/// and nothing the cutout part's binding records or reads depends on what the solid part drew.
++fn can_share_terrain_pass(solid: &Pass, cutout: &Pass) -> bool {
++    solid.merges() && cutout.merges()
++        && solid.writes == cutout.writes
++        && cutout.reads & solid.written == 0
++}
++
+ /// Splits consecutive programs into runs one render pass can draw, in order. A program joins
+ /// the run before it only if both `merge`, write exactly the same (location, buffer) outputs
+ /// (so identical attachments), and none samples a buffer another in the run writes. Everything
+@@ -1234,7 +1242,12 @@ fn attach(
+ /// camera's.
+ #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+ pub(super) enum TerrainList {
++    /// All of the camera's solid draws, for a pack that draws solid terrain in one part.
+     Solid,
++    /// The solid draws holding quads over opaque texels, then those holding cutout quads, for
++    /// a pack with a program for each (`PackPost::split_terrain`).
++    SolidOpaque,
++    SolidCutout,
+     Translucent,
+     ShadowSolid,
+     ShadowTranslucent,
+@@ -3924,8 +3937,8 @@ impl PackPost {
+     }
+ 
+     /// Terrain (or, `translucent`, translucent terrain) with the pack's program; `draw` issues
+-    /// the game's draws. Solid terrain in two parts has its cutout part drawn second, from the
+-    /// same draws.
++    /// the game's draws. Solid terrain in two parts draws each part's own draws, the opaque part
++    /// first.
+     fn draw_terrain(
+         &mut self,
+         device: &wgpu::Device,
+@@ -3935,24 +3948,52 @@ impl PackPost {
+         list: TerrainList,
+         draw: &mut TerrainDraw<'_>,
+     ) {
+-        self.draw_terrain_part(device, queue, encoder, size, list, false, draw);
+-        if list == TerrainList::Solid {
+-            self.draw_terrain_part(device, queue, encoder, size, list, true, draw);
++        if list == TerrainList::Solid && self.split_terrain() {
++            // Both parts in one render pass when they can share it, so a tiled GPU keeps the
++            // buffers on the chip between them (upstream Horizon #25527).
++            if let (Some(solid), Some(cutout)) = (&self.terrain, &self.terrain_cutout)
++                && can_share_terrain_pass(solid, cutout)
++            {
++                let mut solid = self.terrain.take().expect("checked");
++                let mut cutout = self.terrain_cutout.take().expect("checked");
++                let groups = [
++                    self.bind(device, queue, encoder, &mut solid, size),
++                    self.bind(device, queue, encoder, &mut cutout, size),
++                ];
++                {
++                    let mut rp = self.begin(encoder, &solid);
++                    self.encode_terrain(&mut rp, &solid, &groups[0], TerrainList::SolidOpaque, draw);
++                    self.encode_terrain(&mut rp, &cutout, &groups[1], TerrainList::SolidCutout, draw);
++                }
++                self.mips_valid &= !(solid.written | cutout.written);
++                self.terrain = Some(solid);
++                self.terrain_cutout = Some(cutout);
++                return;
++            }
++            for part in [TerrainList::SolidOpaque, TerrainList::SolidCutout] {
++                self.draw_terrain_part(device, queue, encoder, size, part, draw);
++            }
++        } else {
++            self.draw_terrain_part(device, queue, encoder, size, list, draw);
+         }
+     }
+ 
+-    /// The pass that draws `list`, or the cutout part of the solid list.
+-    fn terrain_slot(&mut self, list: TerrainList, cutout: bool) -> &mut Option<Pass> {
++    /// Whether solid terrain draws in two parts, each with its own program and draws.
++    pub fn split_terrain(&self) -> bool {
++        self.terrain_cutout.is_some()
++    }
++
++    /// The pass that draws `list`.
++    fn terrain_slot(&mut self, list: TerrainList) -> &mut Option<Pass> {
+         match list {
+-            TerrainList::Solid if cutout => &mut self.terrain_cutout,
+-            TerrainList::Solid => &mut self.terrain,
++            TerrainList::Solid | TerrainList::SolidOpaque => &mut self.terrain,
++            TerrainList::SolidCutout => &mut self.terrain_cutout,
+             TerrainList::Translucent => &mut self.water,
+             TerrainList::ShadowSolid => &mut self.shadow_terrain,
+             TerrainList::ShadowTranslucent => &mut self.shadow_water,
+         }
+     }
+ 
+-    #[allow(clippy::too_many_arguments)]
+     fn draw_terrain_part(
+         &mut self,
+         device: &wgpu::Device,
+@@ -3960,48 +4001,58 @@ impl PackPost {
+         encoder: &mut wgpu::CommandEncoder,
+         size: [u32; 2],
+         list: TerrainList,
+-        cutout: bool,
+         draw: &mut TerrainDraw<'_>,
+     ) {
+-        let Some(mut pass) = self.terrain_slot(list, cutout).take() else {
++        let Some(mut pass) = self.terrain_slot(list).take() else {
+             return;
+         };
+-        let translucent = list.translucent();
+         let group = self.bind(device, queue, encoder, &mut pass, size);
+         {
+             let mut rp = self.begin(encoder, &pass);
+-            rp.set_pipeline(pass.render());
+-            rp.set_bind_group(0, &group, &[]);
+-            if pass.buffers
+-                && let Some(g) = &self.buffers.group
+-            {
+-                rp.set_bind_group(4, g, &[]);
+-            }
+-            if pass.draw {
+-                let stage = if translucent {
+-                    "TERRAIN_TRANSLUCENT"
+-                } else {
+-                    "TERRAIN_SOLID"
+-                };
+-                self.draws.bind(&mut rp, stage);
+-            }
+-            let (groups, ids) = (&self.page_groups, pass.ids);
+-            let page = |rp: &mut wgpu::RenderPass<'_>, page: u32| {
+-                if let Some((_, group)) = groups.get(&page).filter(|_| ids) {
+-                    rp.set_bind_group(3, group, &[]);
+-                }
+-            };
+-            let geometry = self
+-                .indices
+-                .as_ref()
+-                .filter(|_| pass.geometry > 0)
+-                .map(|indices| (pass.geometry, indices));
+-            draw(&mut rp, list, &page, geometry);
++            self.encode_terrain(&mut rp, &pass, &group, list, draw);
+         }
+         if !pass.group.shadow() {
+             self.mips_valid &= !pass.written;
+         }
+-        *self.terrain_slot(list, cutout) = Some(pass);
++        *self.terrain_slot(list) = Some(pass);
++    }
++
++    /// Binds terrain's program `pass` in an open render pass and issues `list`'s draws.
++    fn encode_terrain(
++        &self,
++        rp: &mut wgpu::RenderPass<'_>,
++        pass: &Pass,
++        group: &wgpu::BindGroup,
++        list: TerrainList,
++        draw: &mut TerrainDraw<'_>,
++    ) {
++        rp.set_pipeline(pass.render());
++        rp.set_bind_group(0, group, &[]);
++        if pass.buffers
++            && let Some(g) = &self.buffers.group
++        {
++            rp.set_bind_group(4, g, &[]);
++        }
++        if pass.draw {
++            let stage = if list.translucent() {
++                "TERRAIN_TRANSLUCENT"
++            } else {
++                "TERRAIN_SOLID"
++            };
++            self.draws.bind(rp, stage);
++        }
++        let (groups, ids) = (&self.page_groups, pass.ids);
++        let page = |rp: &mut wgpu::RenderPass<'_>, page: u32| {
++            if let Some((_, group)) = groups.get(&page).filter(|_| ids) {
++                rp.set_bind_group(3, group, &[]);
++            }
++        };
++        let geometry = self
++            .indices
++            .as_ref()
++            .filter(|_| pass.geometry > 0)
++            .map(|indices| (pass.geometry, indices));
++        draw(rp, list, &page, geometry);
+     }
+ 
+     /// The sky's parts in vanilla's order, each with the program that draws it; one render pass
+diff --git a/crates/horizon-client-render/src/gfx/pack_post/terrain_parts_tests.rs b/crates/horizon-client-render/src/gfx/pack_post/terrain_parts_tests.rs
+index bb8210e..440a750 100644
+--- a/crates/horizon-client-render/src/gfx/pack_post/terrain_parts_tests.rs
++++ b/crates/horizon-client-render/src/gfx/pack_post/terrain_parts_tests.rs
+@@ -95,6 +95,7 @@ fn strips_of(
+             &[LAVA, LAVA + 1],
+         )),
+         terrain: Some(terrain),
++        split_terrain_parts: true,
+         ..Default::default()
+     };
+     const ATTRS: [wgpu::VertexAttribute; 3] =
+@@ -156,7 +157,7 @@ fn strips_of(
+     let hud = HudBatch::new(SIZE);
+     let frame = fixture_frame(&hud);
+     let pixels = gpu.render(&mut post, &color, &depth, &frame, &mut |rp, list, _, _| {
+-        if list == TerrainList::Solid {
++        if let TerrainList::Solid | TerrainList::SolidOpaque | TerrainList::SolidCutout = list {
+             rp.set_vertex_buffer(0, buffer.slice(..));
+             rp.draw(0..18, 0..1);
+         }
+@@ -351,3 +352,13 @@ fn alpha_test_ref_is_0_for_solid_terrain_and_0_5_for_cutout() {
+         assert_eq!(got, want, "{names:?}");
+     }
+ }
++
++/// A pack with one terrain program, split for a tiled GPU: solid terrain (lava too) keeps a
++/// fragment written with alpha 0.05, cutout terrain loses it, and nothing goes undrawn.
++#[test]
++fn one_program_split_in_parts_keeps_solid_and_cuts_cutout() {
++    let Some(got) = strips(&[("gbuffers_terrain", RED, 0.05)]) else {
++        return;
++    };
++    assert_eq!(got, [Some(RED), None, Some(RED)]);
++}
+diff --git a/crates/horizon-client-render/src/mesher/fluid.rs b/crates/horizon-client-render/src/mesher/fluid.rs
+index 94e3e5a..7ec9429 100644
+--- a/crates/horizon-client-render/src/mesher/fluid.rs
++++ b/crates/horizon-client-render/src/mesher/fluid.rs
+@@ -360,6 +360,13 @@ pub(super) fn tesselate(
+         } else {
+             fluid_face(color, face)
+         };
++        // Lava is solid terrain, as in vanilla: with the flag it goes in the opaque draws, where
++        // a shader pack's solid program looks for it (`pack_atlas::terrain_parts`).
++        let layer = if water {
++            layer
++        } else {
++            layer | crate::mesher::OPAQUE_LAYER
++        };
+         let vertex = |(pos, uv)| TerrainVertex::new(pos, uv, layer, color, light);
+         target.extend([vertex(v[0]), vertex(v[1]), vertex(v[2]), vertex(v[3])]);
+         if back {
+diff --git a/crates/horizon-shaders/src/post.rs b/crates/horizon-shaders/src/post.rs
+index b15ba34..28d74b2 100644
+--- a/crates/horizon-shaders/src/post.rs
++++ b/crates/horizon-shaders/src/post.rs
+@@ -662,6 +662,9 @@ pub struct GameInputs {
+     /// `terrain`, drawing only its solid quads, then only its cutout ones: given, every pack
+     /// draws terrain in these two parts.
+     pub terrain_parts: Option<[GbuffersInputs; 2]>,
++    /// Split a pack's single terrain program into `terrain_parts` too, so solid terrain's
++    /// fragment shader has no cutout `discard` (Apple's tiled GPUs).
++    pub split_terrain_parts: bool,
+     /// Terrain read vertex by vertex, for a shadow program with a geometry stage.
+     pub terrain_geometry: Option<crate::GeometryInputs>,
+     /// Entities and block entities read vertex by vertex, for the same.
+@@ -799,20 +802,6 @@ pub fn load_post(
+     // Whether the pack has a program for each part, loaded or not.
+     let [has_solid, has_cutout] =
+         [&TERRAIN_SOLID, &TERRAIN_CUTOUT].map(|chain| chain.iter().any(|n| loader.has(n)));
+-    let mut gbuffers = |names: &[&str], group, inputs: &GbuffersInputs| {
+-        names.iter().find_map(|name| {
+-            // `alphaTest.<program>` replaces the geometry's default test (OQ-23).
+-            let key = properties.get(&format!("alphaTest.{name}"));
+-            let test = key.and_then(|v| crate::AlphaTest::parse(v.trim()));
+-            let mut inputs = inputs.clone();
+-            if let Some(test) = test {
+-                inputs.alpha_test = test;
+-            }
+-            loader.load(name.to_string(), group, |v, f| {
+-                translate_gbuffers(v, f, Target::Buffers, &inputs)
+-            })
+-        })
+-    };
+     // The sky's parts blend as vanilla draws them (the sunset fan translucent, the stars
+     // [`STARS_BLEND`], the disc and the void not at all), unless `blend.*` says otherwise. Iris 1.11.7 left exactly what
+     // `gbuffers_skybasic` wrote on the sky disc, alpha 0.25 included, with a probe pack of ours
+@@ -820,7 +809,7 @@ pub fn load_post(
+     let sky = inputs
+         .sky
+         .as_ref()
+-        .and_then(|i| gbuffers(&SKY, Group::Gbuffers, i));
++        .and_then(|i| loader.load_gbuffers(&SKY, Group::Gbuffers, i));
+     let sky = sky.map(|mut p| {
+         let own = blend(properties, &p.name);
+         p.vanilla_sky_blends = own.is_none();
+@@ -828,7 +817,7 @@ pub fn load_post(
+         p
+     });
+     let celestial = inputs.celestial.as_ref();
+-    let sky_textured = celestial.and_then(|i| gbuffers(&SKY_TEXTURED, Group::Gbuffers, i));
++    let sky_textured = celestial.and_then(|i| loader.load_gbuffers(&SKY_TEXTURED, Group::Gbuffers, i));
+     let sky_textured = sky_textured.map(|mut p| {
+         p.blend = blend(properties, &p.name).unwrap_or(Some(CELESTIAL_BLEND));
+         p
+@@ -843,15 +832,15 @@ pub fn load_post(
+     };
+     let (entities, block) = match &inputs.entities {
+         Some(i) => (
+-            entity_blend(gbuffers(&ENTITIES, Group::Gbuffers, i)),
+-            entity_blend(gbuffers(&BLOCK, Group::Gbuffers, i)),
++            entity_blend(loader.load_gbuffers(&ENTITIES, Group::Gbuffers, i)),
++            entity_blend(loader.load_gbuffers(&BLOCK, Group::Gbuffers, i)),
+         ),
+         None => (None, None),
+     };
+     let damaged_block = inputs
+         .entities
+         .as_ref()
+-        .and_then(|i| gbuffers(&["gbuffers_damagedblock"], Group::Gbuffers, i))
++        .and_then(|i| loader.load_gbuffers(&["gbuffers_damagedblock"], Group::Gbuffers, i))
+         .map(|mut p| {
+             p.blend = blend(properties, &p.name).unwrap_or(Some([
+                 Factor::DstColor,
+@@ -878,7 +867,7 @@ pub fn load_post(
+                 p
+             })
+         };
+-    let mut gbuffers_dyn = |names: &[&str], i: &GbuffersInputs| gbuffers(names, Group::Gbuffers, i);
++    let mut gbuffers_dyn = |names: &[&str], i: &GbuffersInputs| loader.load_gbuffers(names, Group::Gbuffers, i);
+     let entities_translucent = translucent(&ENTITIES_TRANSLUCENT, 0.0, &mut gbuffers_dyn);
+     let particles = translucent(&PARTICLES, 0.1, &mut gbuffers_dyn);
+     let beacon_beam = translucent(&BEACON_BEAM, 0.0, &mut gbuffers_dyn);
+@@ -904,7 +893,7 @@ pub fn load_post(
+     let weather = inputs
+         .weather
+         .as_ref()
+-        .and_then(|i| gbuffers(&WEATHER, Group::Translucent, i));
++        .and_then(|i| loader.load_gbuffers(&WEATHER, Group::Translucent, i));
+     let weather = weather.map(|mut p| {
+         p.blend = blend(properties, &p.name).unwrap_or(Some(TRANSLUCENT_BLEND));
+         p
+@@ -913,7 +902,7 @@ pub fn load_post(
+     let hand = inputs
+         .hand
+         .as_ref()
+-        .and_then(|i| gbuffers(&HAND, Group::Gbuffers, i))
++        .and_then(|i| loader.load_gbuffers(&HAND, Group::Gbuffers, i))
+         .map(|mut p| {
+             p.blend = blend(properties, &p.name).flatten();
+             p
+@@ -922,7 +911,7 @@ pub fn load_post(
+     let hand_water = inputs
+         .hand
+         .as_ref()
+-        .and_then(|i| gbuffers(&HAND_WATER, Group::Translucent, i))
++        .and_then(|i| loader.load_gbuffers(&HAND_WATER, Group::Translucent, i))
+         .map(|mut p| {
+             p.blend = blend(properties, &p.name).unwrap_or(Some(TRANSLUCENT_BLEND));
+             p
+@@ -948,12 +937,56 @@ pub fn load_post(
+         // terrain gets no default alpha test, and alphaTestRef 0: in those probes Iris kept
+         // solid fragments written with alpha 0.05, through either program, and also 0.0
+         // through gbuffers_terrain alone or gbuffers_terrain_solid (#9307).
+-        let parts = inputs.terrain_parts.as_ref().filter(|_| split_terrain);
++        let parts = inputs
++            .terrain_parts
++            .as_ref()
++            .filter(|_| split_terrain || inputs.split_terrain_parts);
+         let mut lone = None;
+         let (solid, terrain_cutout) = match parts {
++            // One program for all terrain, on a tiled GPU (upstream Horizon #25527): load it once
++            // without the cutout test for solid terrain, so its fragments carry no `discard` and
++            // hidden ones are never shaded, and once with it. The renderer draws both in one pass.
++            Some([solid_in, cut_in]) if !split_terrain => {
++                let notes_before = loader.post.notes.len();
++                let config_before = loader.post.config.clone();
++                match loader.load_gbuffers(&TERRAIN, Group::Gbuffers, solid_in) {
++                    Some(s) if can_synthetically_split(&s, properties) => {
++                        let notes_after = loader.post.notes.len();
++                        let config_after = loader.post.config.clone();
++                        let cut = loader.load_gbuffers(
++                            &[s.name.as_str()],
++                            Group::Gbuffers,
++                            &cutout(cut_in),
++                        );
++                        // The same files again: keep the first load's notes only.
++                        loader.post.config = config_after;
++                        match cut {
++                            Some(c) => {
++                                loader.post.notes.truncate(notes_after);
++                                (Some(s), Some(c))
++                            }
++                            None => {
++                                lone = Some(format!(
++                                    "{}: cutout terrain's program didn't load; the game draws all terrain",
++                                    s.name
++                                ));
++                                (None, None)
++                            }
++                        }
++                    }
++                    Some(_) => {
++                        loader.post.notes.truncate(notes_before);
++                        loader.post.config = config_before;
++                        let whole =
++                            loader.load_gbuffers(&TERRAIN, Group::Gbuffers, &cutout(terrain));
++                        (whole, None)
++                    }
++                    None => (None, None),
++                }
++            }
+             Some([solid, cut]) => {
+-                let solid = gbuffers(&TERRAIN_SOLID, Group::Gbuffers, solid);
+-                let cut = gbuffers(&TERRAIN_CUTOUT, Group::Gbuffers, &cutout(cut));
++                let solid = loader.load_gbuffers(&TERRAIN_SOLID, Group::Gbuffers, solid);
++                let cut = loader.load_gbuffers(&TERRAIN_CUTOUT, Group::Gbuffers, &cutout(cut));
+                 // One part loaded: its name, the other part, and whether the pack has a
+                 // program for that one.
+                 let one = match (&solid, &cut) {
+@@ -986,10 +1019,10 @@ pub fn load_post(
+             // No split program: one draw of all terrain with the cutout test. Two parts would be
+             // two render passes over the same buffers (a load and store of every colortex each),
+             // which costs a lot on a tile GPU, for a pack that can't tell the parts apart.
+-            None => (gbuffers(&TERRAIN, Group::Gbuffers, &cutout(terrain)), None),
++            None => (loader.load_gbuffers(&TERRAIN, Group::Gbuffers, &cutout(terrain)), None),
+         };
+         // gbuffers_water falls back to gbuffers_terrain's chain (2.3).
+-        let water = gbuffers(&WATER, Group::Translucent, terrain);
++        let water = loader.load_gbuffers(&WATER, Group::Translucent, terrain);
+         loader.post.notes.extend(lone);
+         loader.post.terrain_undrawn = !has_solid && !has_cutout;
+         loader.post.water_undrawn = !WATER.iter().any(|n| loader.has(n));
+@@ -1204,7 +1237,63 @@ struct Loader<'a> {
+     post: &'a mut Post,
+ }
+ 
++/// Whether a fragment stage writes `gl_FragDepth`.
++fn writes_frag_depth(module: &naga::Module) -> bool {
++    let is_depth = |b: Option<&naga::Binding>| {
++        matches!(b, Some(naga::Binding::BuiltIn(naga::BuiltIn::FragDepth)))
++    };
++    module.entry_points.iter().any(|ep| {
++        ep.function.result.as_ref().is_some_and(|r| {
++            is_depth(r.binding.as_ref())
++                || matches!(&module.types[r.ty].inner,
++                    naga::TypeInner::Struct { members, .. }
++                        if members.iter().any(|m| is_depth(m.binding.as_ref())))
++        })
++    })
++}
++
++/// Whether one terrain program can draw solid and cutout terrain apart without a visible change:
++/// no `alphaTest` of its own (both parts then share it), no blending (order matters), no written
++/// depth, and no storage images or buffers. From upstream Horizon #25527.
++fn can_synthetically_split(program: &PostProgram, properties: &Properties) -> bool {
++    let own_test = properties
++        .get(&format!("alphaTest.{}", program.name))
++        .and_then(|v| crate::AlphaTest::parse(v.trim()))
++        .is_some();
++    if own_test
++        || blend(properties, &program.name).flatten().is_some()
++        || program.buffer_blends.iter().any(|(_, b)| b.is_some())
++    {
++        return false;
++    }
++    program.program.as_ref().is_some_and(|c| {
++        c.interface.images.is_empty()
++            && c.interface.buffers.is_empty()
++            && !writes_frag_depth(&c.fragment)
++    })
++}
++
+ impl Loader<'_> {
++    fn load_gbuffers(
++        &mut self,
++        names: &[&str],
++        group: Group,
++        inputs: &GbuffersInputs,
++    ) -> Option<PostProgram> {
++        names.iter().find_map(|name| {
++            // `alphaTest.<program>` replaces the geometry's default test (OQ-23).
++            let key = self.properties.get(&format!("alphaTest.{name}"));
++            let test = key.and_then(|v| crate::AlphaTest::parse(v.trim()));
++            let mut inputs = inputs.clone();
++            if let Some(test) = test {
++                inputs.alpha_test = test;
++            }
++            self.load(name.to_string(), group, |v, f| {
++                translate_gbuffers(v, f, Target::Buffers, &inputs)
++            })
++        })
++    }
++
+     /// The pack has both stages of the program `name` in this folder, and doesn't turn it off
+     /// (`program.<name>.enabled`), as `load` reads them.
+     fn has(&self, name: &str) -> bool {

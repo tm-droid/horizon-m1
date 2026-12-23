@@ -1,0 +1,41 @@
+diff --git a/crates/horizon-shaders/src/core_functions.rs b/crates/horizon-shaders/src/core_functions.rs
+index b89ddd0..299a9a2 100644
+--- a/crates/horizon-shaders/src/core_functions.rs
++++ b/crates/horizon-shaders/src/core_functions.rs
+@@ -52,6 +52,15 @@ pub(super) fn rewrite(text: &str) -> String {
+                     i = close + 1;
+                     continue;
+                 }
++                // `[count]` of a `const int count = 3;`: naga sizes no array by a local's name.
++                if let Some(name) = after(&tokens, i).filter(|&j| is_name(tokens[j]))
++                    && let Some(close) = after(&tokens, name).filter(|&j| tokens[j] == "]")
++                    && let Some(value) = constant(&tokens, name)
++                {
++                    out.push_str(&format!("[{value}]"));
++                    i = close + 1;
++                    continue;
++                }
+             }
+             // A parameter: `sampler2D s` in a definition or prototype.
+             "sampler2D" if depth == 0 && calls.len() == 1 => {
+@@ -155,6 +164,20 @@ fn array_length(tokens: &[&str], close: usize) -> Option<usize> {
+     None
+ }
+ 
++/// The number the name at `at` stands for, when the nearest `int` declared under it before is a
++/// `const int` set to a plain number.
++fn constant<'a>(tokens: &[&'a str], at: usize) -> Option<&'a str> {
++    let declared = (0..at).rev().find(|&j| {
++        tokens[j] == tokens[at] && before(tokens, j).is_some_and(|k| tokens[k] == "int")
++    })?;
++    let kind = before(tokens, declared)?;
++    before(tokens, kind).filter(|&j| tokens[j] == "const")?;
++    let equals = after(tokens, declared).filter(|&j| tokens[j] == "=")?;
++    let value = after(tokens, equals)?;
++    after(tokens, value).filter(|&j| tokens[j] == ";")?;
++    Some(tokens[value]).filter(|v| v.chars().all(|c| c.is_ascii_digit()))
++}
++
+ fn is_space(t: &str) -> bool {
+     t.chars().all(char::is_whitespace)
+ }

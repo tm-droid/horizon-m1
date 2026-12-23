@@ -1,0 +1,14 @@
+diff --git a/crates/horizon-client-render/src/gfx/pack_post/terrain_parts_tests.rs b/crates/horizon-client-render/src/gfx/pack_post/terrain_parts_tests.rs
+index 9d71cbe..b3af2f5 100644
+--- a/crates/horizon-client-render/src/gfx/pack_post/terrain_parts_tests.rs
++++ b/crates/horizon-client-render/src/gfx/pack_post/terrain_parts_tests.rs
+@@ -299,8 +299,7 @@ fn a_part_that_fails_to_build_takes_the_other_with_it() {
+ /// `gbuffers_terrain_solid` and `gbuffers_terrain_cutout`), each writing one alpha per screen
+ /// strip (#9307): solid terrain kept every fragment, alpha 0.0 included, and cutout terrain
+ /// kept those above 0.5 (0.51 kept; 0.5, 0.49 and lower discarded), whichever program drew it.
+-/// Horizon deliberately differs for a pack with `gbuffers_terrain` alone (`terrain-single-draw`):
+-/// one draw of all terrain with the cutout test, so solid terrain loses those fragments too.
++/// A pack with `gbuffers_terrain` alone is split in the same two parts, so it does the same.
+ #[test]
+ fn cutout_terrain_keeps_alphas_above_0_5_and_solid_terrain_keeps_all() {
+     for (alpha, cutout) in [(0.0, false), (0.49, false), (0.5, false), (0.51, true)] {

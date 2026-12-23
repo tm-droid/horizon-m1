@@ -1,0 +1,132 @@
+diff --git a/crates/horizon-client-render/src/gfx.rs b/crates/horizon-client-render/src/gfx.rs
+index d998486..cedda08 100644
+--- a/crates/horizon-client-render/src/gfx.rs
++++ b/crates/horizon-client-render/src/gfx.rs
+@@ -9920,7 +9920,34 @@ impl Renderer {
+             let depth = world_depth.texture();
+             vis.fit(&self.device, [depth.width(), depth.height()], flat);
+         }
+-        {
++        // A shader pack that draws the whole world itself and never reads this pass's colour needs
++        // only the depth of what is left to it, so a frame with nothing left skips the pass.
++        // (Names seen through walls write no depth.)
++        let world_drawn = !(pack_draws_terrain
++            && pack_draws_water
++            && !frame.title
++            && scaled.is_some()
++            && self
++                .pack_post
++                .as_ref()
++                .and_then(|p| p.1.as_ref())
++                .is_some_and(|p| !p.reads_world())
++            && world_quads + additive_quads + static_entity_quads == 0
++            && debug_depth + debug_top == 0
++            && (outline_edges == 0 || pack_draws_outline)
++            && (cloud_quads == 0 || pack_draws_clouds)
++            && pack_draws_weather
++            && (!world_primitives || pack_primitives)
++            && frame.lightning.bolts.is_empty()
++            && frame.border.is_none()
++            && cull.is_none()
++            && !gpu_occluding
++            && material.is_none()
++            && surface.is_none()
++            && !native_sky_pass
++            && !vis_frame
++            && !native_render::render_needs().world_depth);
++        if world_drawn {
+             let attachments = [Some(wgpu::RenderPassColorAttachment {
+                 view: world_view,
+                 resolve_target: None,
+@@ -10954,6 +10981,7 @@ impl Renderer {
+                 _ => None,
+             };
+             post.set_weather(weather);
++            post.set_world_drawn(world_drawn);
+             post.set_primitives(
+                 world_primitives
+                     .then(|| post.primitives_format(&self.device))
+diff --git a/crates/horizon-client-render/src/gfx/pack_post.rs b/crates/horizon-client-render/src/gfx/pack_post.rs
+index 73db3b4..6964500 100644
+--- a/crates/horizon-client-render/src/gfx/pack_post.rs
++++ b/crates/horizon-client-render/src/gfx/pack_post.rs
+@@ -801,6 +801,10 @@ pub struct PackPost {
+     blit: Option<(wgpu::RenderPipeline, wgpu::BindGroupLayout)>,
+     /// The blit also writes depthtex0 (some program reads it) and clears these buffers.
+     blit_depth: bool,
++    /// Some program uses colortex0, or it is what the window shows: the world's colour goes there.
++    world_read: bool,
++    /// Whether Horizon's own world pass ran this frame (`set_world_drawn`).
++    world_drawn: bool,
+     blit_clears: Vec<usize>,
+     /// Buffers cleared in passes of their own (more than the blit's eight attachments).
+     other_clears: Vec<usize>,
+@@ -3250,8 +3254,14 @@ impl PackPost {
+         let float = wgpu::TextureSampleType::Float { filterable: true };
+         // The world's colour is floats: an integer colortex0 (`RGBA32UI`...) gets only what the
+         // pack writes, and is cleared in a pass of its own.
+-        let world_color = holds_floats(formats[0]);
+-        if !world_color {
++        // MakeUp M1 leaves colortex0 alone: it then takes neither the world nor a clear.
++        let world_read = !passes.iter().any(|p| p.group == Group::Final)
++            || every_pass().flat_map(|p| std::iter::once(p).chain(&p.compute)).any(|p| {
++                !p.group.shadow()
++                    && (p.reads | p.written | p.flip | image_buffers(&p.images) | p.copies) & 1 != 0
++            });
++        let world_color = holds_floats(formats[0]) && world_read;
++        if !world_color && world_read {
+             other_clears.push(0);
+         }
+         let mut world_target = world_color.then(|| target(formats[0])).flatten();
+@@ -3440,6 +3450,8 @@ impl PackPost {
+             copied,
+             sizes,
+             blit_depth,
++            world_read,
++            world_drawn: true,
+             blit_clears: cleared,
+             other_clears,
+             blit_group: None,
+@@ -4626,6 +4638,17 @@ impl PackPost {
+         self.line_draw = lines.filter(|l| l.count > 0);
+     }
+ 
++    /// Whether the pack uses the colour of the world Horizon draws itself.
++    pub fn reads_world(&self) -> bool {
++        self.world_read
++    }
++
++    /// Whether Horizon's own world pass drew anything this frame. It may only be left out for a
++    /// pack that does not read the world (`reads_world`).
++    pub fn set_world_drawn(&mut self, drawn: bool) {
++        self.world_drawn = drawn;
++    }
++
+     /// The buffer the pack's picture is in while it draws the world: the one its terrain
+     /// program writes first (MakeUp's is colortex1), colortex0 for a pack without one.
+     fn scene_buffer(&self) -> usize {
+@@ -5625,7 +5648,7 @@ impl PackPost {
+             } else {
+                 overwrite
+             };
+-            let mut attachments = vec![if holds_floats(self.formats[0]) {
++            let mut attachments = vec![if self.world_read && holds_floats(self.formats[0]) {
+                 attach(view(self.main, 0, false).expect("colortex0"), world_ops)
+             } else {
+                 None
+@@ -5652,9 +5675,12 @@ impl PackPost {
+                 ),
+                 ..Default::default()
+             });
+-            pass.set_pipeline(&blit.0);
+-            pass.set_bind_group(0, self.blit_group.as_ref().map(|g| &g.1), &[]);
+-            pass.draw(0..3, 0..1);
++            // An empty world is what the pass's clears leave: far depth, and no colour to copy.
++            if self.world_drawn || self.world_read {
++                pass.set_pipeline(&blit.0);
++                pass.set_bind_group(0, self.blit_group.as_ref().map(|g| &g.1), &[]);
++                pass.draw(0..3, 0..1);
++            }
+         }
+ 
+         // The world and the clears just rewrote the buffers' first levels.

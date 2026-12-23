@@ -1,0 +1,319 @@
+diff --git a/crates/horizon-shaders/src/core_functions.rs b/crates/horizon-shaders/src/core_functions.rs
+new file mode 100644
+index 0000000..b89ddd0
+--- /dev/null
++++ b/crates/horizon-shaders/src/core_functions.rs
+@@ -0,0 +1,172 @@
++//! PURPOSE: write a resource pack's functions with `sampler2D` parameters, and its unsized arrays,
++//! the way naga's GLSL frontend takes them.
++//! WHY: GLSL passes a sampler to a function as one value; Vulkan GLSL, which naga reads, passes
++//! its texture and its sampler object. `vec2[] a = vec2[](p, q)` gives naga no element count.
++//! REFS: GLSL 4.60 sections 4.1.7 (opaque types as parameters) and 4.1.9 (arrays).
++//! READS-BY: `translate_core`, before `core_shader::rewrite` splits the global samplers under the
++//! same names (`hz_tex_`, `hz_smp_`).
++//! ENDS-WHEN: naga's GLSL frontend takes combined samplers as parameters.
++use std::collections::HashMap;
++
++use crate::macros::{is_ident, is_ident_start, lex};
++
++pub(super) fn rewrite(text: &str) -> String {
++    let tokens = lex(text);
++    let functions = functions(&tokens);
++    let mut out = String::with_capacity(text.len() + 256);
++    let mut depth = 0usize;
++    // The sampler parameters of the function being written.
++    let mut samplers: Vec<&str> = Vec::new();
++    // Per open parenthesis: the sampler places of the function it calls, the argument reached.
++    let mut calls: Vec<(Option<&Vec<usize>>, usize)> = Vec::new();
++    let mut i = 0;
++    while i < tokens.len() {
++        let t = tokens[i];
++        match t {
++            "{" => depth += 1,
++            "}" => depth = depth.saturating_sub(1),
++            "(" => {
++                let callee = before(&tokens, i).map(|j| tokens[j]);
++                let places = callee.and_then(|name| {
++                    let (count, _) = arguments(&tokens, i)?;
++                    functions.get(&(name, count))
++                });
++                if depth == 0 && calls.is_empty() {
++                    samplers.clear();
++                }
++                calls.push((places, 0));
++            }
++            ")" => {
++                calls.pop();
++            }
++            "," => {
++                if let Some(call) = calls.last_mut() {
++                    call.1 += 1;
++                }
++            }
++            "[" => {
++                if let Some(close) = after(&tokens, i).filter(|&j| tokens[j] == "]")
++                    && let Some(count) = array_length(&tokens, close)
++                {
++                    out.push_str(&format!("[{count}]"));
++                    i = close + 1;
++                    continue;
++                }
++            }
++            // A parameter: `sampler2D s` in a definition or prototype.
++            "sampler2D" if depth == 0 && calls.len() == 1 => {
++                if let Some(at) = after(&tokens, i).filter(|&j| is_name(tokens[j])) {
++                    let name = tokens[at];
++                    samplers.push(name);
++                    out.push_str(&format!("texture2D hz_tex_{name}, sampler hz_smp_{name}"));
++                    i = at + 1;
++                    continue;
++                }
++            }
++            _ if is_name(t) && before(&tokens, i).is_none_or(|j| tokens[j] != ".") => {
++                let whole = before(&tokens, i).is_some_and(|j| matches!(tokens[j], "(" | ","))
++                    && after(&tokens, i).is_some_and(|j| matches!(tokens[j], ")" | ","));
++                let passed = calls
++                    .last()
++                    .is_some_and(|(places, at)| places.is_some_and(|p| p.contains(at)));
++                if depth > 0 && whole && passed {
++                    out.push_str(&format!("hz_tex_{t}, hz_smp_{t}"));
++                    i += 1;
++                    continue;
++                }
++                if depth > 0 && samplers.contains(&t) {
++                    out.push_str(&format!("sampler2D(hz_tex_{t}, hz_smp_{t})"));
++                    i += 1;
++                    continue;
++                }
++            }
++            _ => {}
++        }
++        out.push_str(t);
++        i += 1;
++    }
++    out
++}
++
++/// Each function with `sampler2D` parameters, by name and parameter count: their places.
++fn functions<'a>(tokens: &[&'a str]) -> HashMap<(&'a str, usize), Vec<usize>> {
++    let mut out = HashMap::new();
++    let mut depth = 0usize;
++    let mut i = 0;
++    while i < tokens.len() {
++        match tokens[i] {
++            "{" => depth += 1,
++            "}" => depth = depth.saturating_sub(1),
++            "(" if depth == 0 => {
++                let name = before(tokens, i).map(|j| tokens[j]);
++                if let Some((count, close)) = arguments(tokens, i) {
++                    let mut place = 0;
++                    let mut places = Vec::new();
++                    for &t in &tokens[i + 1..close] {
++                        match t {
++                            "," => place += 1,
++                            "sampler2D" => places.push(place),
++                            _ => {}
++                        }
++                    }
++                    if let Some(name) = name.filter(|n| is_name(n))
++                        && !places.is_empty()
++                    {
++                        out.insert((name, count), places);
++                    }
++                    i = close;
++                }
++            }
++            _ => {}
++        }
++        i += 1;
++    }
++    out
++}
++
++/// How many arguments the parenthesis at `open` holds, and where it closes.
++fn arguments(tokens: &[&str], open: usize) -> Option<(usize, usize)> {
++    let (mut depth, mut commas, mut any) = (0usize, 0, false);
++    for (j, &t) in tokens.iter().enumerate().skip(open + 1) {
++        match t {
++            ")" if depth == 0 => return Some((if any { commas + 1 } else { 0 }, j)),
++            "(" | "[" | "{" => {
++                depth += 1;
++                any = true;
++            }
++            ")" | "]" | "}" => depth = depth.checked_sub(1)?,
++            "," if depth == 0 => commas += 1,
++            _ => any |= !is_space(t),
++        }
++    }
++    None
++}
++
++/// The element count of the unsized array whose `[]` ends at `close`: the arguments of the
++/// constructor that follows (its own, or its declaration's initializer).
++fn array_length(tokens: &[&str], close: usize) -> Option<usize> {
++    for (j, &t) in tokens.iter().enumerate().skip(close + 1) {
++        match t {
++            "(" => return arguments(tokens, j).map(|(count, _)| count).filter(|c| *c > 0),
++            ";" | "," | ")" | "{" | "}" => return None,
++            _ => {}
++        }
++    }
++    None
++}
++
++fn is_space(t: &str) -> bool {
++    t.chars().all(char::is_whitespace)
++}
++
++fn is_name(t: &str) -> bool {
++    t.starts_with(is_ident_start) && t.chars().all(is_ident)
++}
++
++fn before(tokens: &[&str], i: usize) -> Option<usize> {
++    (0..i).rev().find(|&j| !is_space(tokens[j]))
++}
++
++fn after(tokens: &[&str], i: usize) -> Option<usize> {
++    (i + 1..tokens.len()).find(|&j| !is_space(tokens[j]))
++}
+diff --git a/crates/horizon-shaders/src/core_shader.rs b/crates/horizon-shaders/src/core_shader.rs
+index 01d5e4d..5f0b332 100644
+--- a/crates/horizon-shaders/src/core_shader.rs
++++ b/crates/horizon-shaders/src/core_shader.rs
+@@ -9,7 +9,8 @@
+ //!   into a texture and a sampler object, combined again where the sampler is named;
+ //! - the vertex inputs become globals the caller's [`Glue`] fills before the pack's `main`
+ //!   (renamed `hz_main`) runs, and `gl_VertexID` reads the glue's expression;
+-//! - varyings get locations by name across the stages, the fragment output location 0.
++//! - varyings get locations by name across the stages, the fragment output location 0;
++//! - functions that take a `sampler2D` take its two parts (`core_functions`).
+ 
+ use std::collections::HashSet;
+ use std::fmt::Write;
+@@ -18,6 +19,8 @@ use naga::ShaderStage;
+ use naga::front::glsl::{Frontend, Options};
+ use naga::valid::{Capabilities, ValidationFlags, Validator};
+ 
++use crate::core_functions;
++
+ /// Vanilla's uniform blocks (`shaders/include/*.glsl`) and their bindings in set 0.
+ pub const BLOCKS: [(&str, u32); 4] = [
+     ("Globals", 0),
+@@ -64,8 +67,9 @@ pub fn translate_core(
+     glue: &Glue,
+ ) -> Result<CoreProgram, String> {
+     const CORE: &str = "minecraft:shaders/core/";
+-    let vertex_text = strip_comments(&expand(vertex, CORE, include)?);
+-    let fragment_text = strip_comments(&expand(fragment, CORE, include)?);
++    let vertex_text = core_functions::rewrite(&strip_comments(&expand(vertex, CORE, include)?));
++    let fragment_text =
++        core_functions::rewrite(&strip_comments(&expand(fragment, CORE, include)?));
+     let mut names = Names::default();
+     let vertex_code = rewrite(&vertex_text, ShaderStage::Vertex, glue, &mut names)
+         .map_err(|e| format!("vertex shader: {e}"))?;
+@@ -655,6 +659,30 @@ mod tests {
+         translate_core(vsh, fsh, &["IS_GUI"], &include, &GLUE).unwrap();
+     }
+ 
++    /// A container pack's animated sprites: helpers that take the atlas, one passing it on, under
++    /// the global's own name and before it is declared, and arrays sized by their constructors.
++    #[test]
++    fn functions_that_take_a_sampler_translate() {
++        let vsh = "#version 330\n#include <minecraft:projection.glsl>\n#include <minecraft:globals.glsl>\n\
++            struct Moved { vec3 at; vec2 uv; };\n\
++            vec2[] corners = vec2[](vec2(0, 0), vec2(0, 1), vec2(1, 1), vec2(1, 0));\n\
++            vec2 corner(sampler2D Sampler0, vec2 uv) {\n    vec4 c = round(texture(Sampler0, uv) * 255.0);\n\
++                if (c.a == 2.0) return corners[int(c.r) % 4];\n    return corners[gl_VertexID % 4];\n}\n\
++            float corner(float x) { return x; }\n\
++            void step(inout float time, sampler2D atlas, inout vec2 uv, out float mixed) {\n\
++                const int count = 3;\n    const int lasts[count] = int[]\n    (100, 60, 60);\n    float sum = 0.0;\n\
++                for (int i = 0; i < count; i++) {\n        sum += float(lasts[i]);\n        if (time < sum) break;\n    }\n\
++                uv += corner(atlas, uv) * sum / vec2(textureSize(atlas, 0));\n    mixed = fract(sum);\n}\n\
++            Moved moved(float GameTime, sampler2D Sampler0, vec3 at, vec2 uv) {\n    float mixed;\n\
++                step(GameTime, Sampler0, uv, mixed);\n    return Moved(at + corner(mixed), uv);\n}\n\
++            in vec3 Position;\nin vec2 UV0;\nuniform sampler2D Sampler0;\nout vec2 texCoord0;\n\
++            void main() {\n    Moved m = moved(GameTime, Sampler0, Position, UV0);\n\
++                texCoord0 = m.uv + texture(Sampler0, UV0).xy;\n    gl_Position = ProjMat * vec4(m.at, 1.0);\n}\n";
++        let fsh = "#version 330\nuniform sampler2D Sampler0;\nin vec2 texCoord0;\nout vec4 fragColor;\n\
++            void main() { fragColor = texture(Sampler0, texCoord0); }\n";
++        translate_core(vsh, fsh, &["IS_GUI"], &include, &GLUE).unwrap();
++    }
++
+     #[test]
+     fn varyings_meet_at_the_same_locations() {
+         let vsh = "#version 330\nin vec3 Position;\nout float b;\nout vec2 m;\nout vec4 a;\n\
+diff --git a/crates/horizon-shaders/src/lib.rs b/crates/horizon-shaders/src/lib.rs
+index 91fb621..d6a6dbc 100644
+--- a/crates/horizon-shaders/src/lib.rs
++++ b/crates/horizon-shaders/src/lib.rs
+@@ -20,6 +20,7 @@ mod biomes;
+ mod block_ids;
+ mod condition;
+ mod config;
++mod core_functions;
+ mod core_shader;
+ mod custom;
+ mod discover;
+diff --git a/crates/horizon-shaders/src/post.rs b/crates/horizon-shaders/src/post.rs
+index 28d74b2..b8eebd5 100644
+--- a/crates/horizon-shaders/src/post.rs
++++ b/crates/horizon-shaders/src/post.rs
+@@ -3231,6 +3231,7 @@ blend.composite1.colortex3 = ONE ONE ONE ONE
+             lines: Some(inputs.clone()),
+             hand: Some(inputs),
+             terrain_parts: None,
++            split_terrain_parts: false,
+             terrain_geometry: None,
+             entity_geometry: None,
+         };
+diff --git a/crates/horizon-shaders/tests/real_core_shader.rs b/crates/horizon-shaders/tests/real_core_shader.rs
+new file mode 100644
+index 0000000..a64494f
+--- /dev/null
++++ b/crates/horizon-shaders/tests/real_core_shader.rs
+@@ -0,0 +1,33 @@
++//! A real resource pack's `core/text` shader: `HORIZON_TEST_CORE_PACK` is the pack unpacked, its
++//! overlays for this version copied over it, `HORIZON_TEST_CORE_DEFAULTS` the game's resources.
++use std::path::PathBuf;
++
++#[test]
++#[ignore = "needs a resource pack and the game's resources"]
++fn a_real_pack_text_shader_translates() {
++    let folder = |key: &str| PathBuf::from(std::env::var_os(key).expect(key));
++    let roots = [
++        folder("HORIZON_TEST_CORE_PACK"),
++        folder("HORIZON_TEST_CORE_DEFAULTS"),
++    ];
++    let read = |path: &str| {
++        roots
++            .iter()
++            .find_map(|root| std::fs::read_to_string(root.join(path)).ok())
++    };
++    let stage = |end: &str| read(&format!("assets/minecraft/shaders/core/text.{end}")).unwrap();
++    let include = |id: &str| {
++        let (namespace, path) = id.split_once(':')?;
++        read(&format!("assets/{namespace}/{path}"))
++    };
++    let glue = horizon_shaders::Glue {
++        inputs: &[("Position", "vec3"), ("Color", "vec4"), ("UV0", "vec2")],
++        prelude: "layout(location = 0) in vec2 hz_pos;\nlayout(location = 1) in vec2 hz_uv;\n\
++                  layout(location = 2) in vec4 hz_color;",
++        setup: "Position = vec3(hz_pos, 0.0); Color = hz_color; UV0 = hz_uv;",
++        finish: "",
++        vertex_id: "int(gl_VertexIndex)",
++    };
++    horizon_shaders::translate_core(&stage("vsh"), &stage("fsh"), &["IS_GUI"], &include, &glue)
++        .unwrap();
++}
+diff --git a/crates/horizon-shaders/tests/real_packs.rs b/crates/horizon-shaders/tests/real_packs.rs
+index 3520120..2708ee9 100644
+--- a/crates/horizon-shaders/tests/real_packs.rs
++++ b/crates/horizon-shaders/tests/real_packs.rs
+@@ -188,6 +188,7 @@ fn real_packs_read() {
+                 }),
+                 // As the game's (`pack_atlas::terrain_parts`): solid, then cutout terrain.
+                 terrain_parts: Some([terrain.clone(), terrain.clone()]),
++                split_terrain_parts: true,
+                 terrain_geometry: Some(horizon_shaders::GeometryInputs {
+                     inputs: horizon_shaders::GbuffersInputs {
+                         declarations: format!(
