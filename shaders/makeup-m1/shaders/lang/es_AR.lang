@@ -13,9 +13,9 @@ profile.comment=Los perfiles "sin sombras" están pensados para máquinas de baj
 
 # Acerca de
 #############################
-option.ACERCADE=MakeUp
+option.ACERCADE=MakeUp M1
 option.ACERCADE.comment=¡Gracias por usar este shader! :). Configurá los controles de calidad nativos de Optifine en valores normales o predeterminados para mejor calidad.
-value.ACERCADE.0=v.9.6a
+value.ACERCADE.0=1.0 (MakeUp 9.6a)
 
 # Opciones
 #############################

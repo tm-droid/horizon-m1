@@ -13,9 +13,9 @@ profile.comment=De "skugglösa" profilerna är designade för datorer med låg p
 
 #About
 #############################
-option.ACERCADE=MakeUp
+option.ACERCADE=MakeUp M1
 option.ACERCADE.comment=Tack för att du använder denna shader! :). Ändra Optifines inbyggda kvalitetsalternativ till normala värden eller dess standardvärden för bättre kvalitet.
-value.ACERCADE.0=v.9.6a
+value.ACERCADE.0=1.0 (MakeUp 9.6a)
 
 #Options
 #############################

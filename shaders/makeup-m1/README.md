@@ -1,34 +1,25 @@
-# MakeUp Ultra Fast
-High performance Minecraft shader (Java).
+# MakeUp M1
 
-## Version: 9.6a
+MakeUp Ultra Fast 9.6a by Javier Garduño, changed to run faster on Apple Silicon Macs in
+[Horizon M1](https://github.com/tm-droid/horizon-m1). The look is meant to stay the same.
 
-### This version works in Optifine and Iris 1.5.1 or higher.
+This is an unofficial version. Please report problems with it to Horizon M1, not to MakeUp's author.
 
-## Main features
-* Optional shadows
-* Optional volumetric clouds
-* Antialiasing (TAA)
-* Depth of field
-* Enhanced ambient occlusion
-* Water reflection and refraction
-* Motion blur
-* Optional bloom
-* Optional chromatic aberration
-* Auto-exposure
-* Shader for all native dimensions
-* And more...
-* FAST!
+- Original: https://github.com/javiergcim/MakeUpUltraFast and https://modrinth.com/shader/makeup-ultra-fast-shaders
+- Licence: GNU LGPL 3.0, as the original (`LICENSE`). The shader files are the source.
+- The original's own notes are in `README-MakeUp.md`, its credits in `Credits`.
 
-## Tested on:
-* Minecraft 1.12.+ - 26.x
-* Nvidia, AMD, Intel
-* Windows and Linux
+## What was changed (December 2026)
 
-## You can:
-* You can use the shader without restrictions.
-* You can fork the shader from: [https://github.com/javiergcim/MakeUpUltraFast](https://github.com/javiergcim/MakeUpUltraFast)
-* You can modify this shader for any purpose.
-* If you modify or use the shader please add a credit, and the official URLs if possible: [https://modrinth.com/shader/makeup-ultra-fast-shaders](https://modrinth.com/shader/makeup-ultra-fast-shaders), [https://www.planetminecraft.com/mod/makeup-ultra-fast-shader/](https://www.planetminecraft.com/mod/makeup-ultra-fast-shader/), [https://www.curseforge.com/minecraft/customization/makeup-ultra-fast-shader](https://www.curseforge.com/minecraft/customization/makeup-ultra-fast-shader) and/or [https://github.com/javiergcim/MakeUpUltraFast](https://github.com/javiergcim/MakeUpUltraFast)
+- **Terrain:** shadow and ambient occlusion lookups are skipped where they cannot change the pixel.
+- **Rain and snow:** lit per corner instead of per pixel, and never in shadow.
+- **Fog colour:** kept in a buffer of a quarter of the size, in a pass of its own (`prepare1`).
+- **After the world is drawn:** exposure is measured once per frame into a single pixel. Bloom starts
+  from a picture an eighth of the size. Water fog, light shafts and bloom are added in one pass
+  instead of three.
+- **Removed:** depth of field, with its options.
 
-Notification is not required, but would be appreciated.
+Every change can be read in the history of `shaders/makeup-m1` in the Horizon M1 repository. The first
+commit there is the original, without two of its documentation files.
+
+It is written for Horizon. Iris and OptiFine have not been tested.
