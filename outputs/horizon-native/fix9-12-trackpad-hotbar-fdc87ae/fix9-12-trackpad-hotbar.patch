@@ -1,0 +1,178 @@
+diff --git a/crates/horizon-client-input/src/mouse.rs b/crates/horizon-client-input/src/mouse.rs
+index 7e60b81..89f57b0 100644
+--- a/crates/horizon-client-input/src/mouse.rs
++++ b/crates/horizon-client-input/src/mouse.rs
+@@ -152,6 +152,7 @@ pub struct MouseLook {
+     accumulated_dx: f64,
+     accumulated_dy: f64,
+     pub scroll: ScrollWheelHandler,
++    pub trackpad: TrackpadNotches,
+     last_handle_movement_time: f64,
+ }
+ 
+@@ -166,6 +167,7 @@ impl Default for MouseLook {
+             accumulated_dx: 0.0,
+             accumulated_dy: 0.0,
+             scroll: ScrollWheelHandler::default(),
++            trackpad: TrackpadNotches::default(),
+             // Double.MIN_VALUE
+             last_handle_movement_time: 4.9e-324,
+         }
+@@ -285,6 +287,69 @@ impl MouseLook {
+     }
+ }
+ 
++/// A trackpad's fingers as wheel notches for the hotbar. The system sends a swipe as many small
++/// moves, then more of them after the fingers lift (coasting): read as a wheel, one flick runs
++/// past several slots. Here a swipe steps once as it begins, then once per `NEXT` pixels, and its
++/// coasting steps nothing.
++#[derive(Clone, Debug, Default)]
++pub struct TrackpadNotches {
++    travel: (f64, f64),
++    stepped: bool,
++    coasting: bool,
++    /// When the fingers last lifted, in seconds.
++    lifted: Option<f64>,
++}
++
++/// What a scroll event says about the gesture.
++#[derive(Clone, Copy, Debug, PartialEq, Eq)]
++pub enum Swipe {
++    Began,
++    Moved,
++    Ended,
++}
++
++impl TrackpadNotches {
++    /// Pixels to the first step of a swipe, and to each one after it.
++    const FIRST: f64 = 24.0;
++    const NEXT: f64 = 90.0;
++    /// A swipe that begins this soon after one ended is that one coasting, in seconds.
++    const COASTS_WITHIN: f64 = 0.05;
++
++    /// The notch `(x, y)`, each -1, 0 or 1, that `x`, `y` more pixels at `now` seconds make.
++    pub fn moved(&mut self, x: f64, y: f64, swipe: Swipe, now: f64) -> Option<(f64, f64)> {
++        if swipe == Swipe::Began {
++            let coasting = self.lifted.is_some_and(|t| now - t < Self::COASTS_WITHIN);
++            *self = Self { coasting, ..Self::default() };
++        }
++        let notch = if self.coasting { None } else { self.travelled(x, y) };
++        if swipe == Swipe::Ended {
++            // The end of the coasting is not another lift.
++            let lifted = (!self.coasting).then_some(now);
++            *self = Self { lifted, ..Self::default() };
++        }
++        notch
++    }
++
++    fn travelled(&mut self, x: f64, y: f64) -> Option<(f64, f64)> {
++        // Turning back counts from where it turned.
++        for (sum, d) in [(&mut self.travel.0, x), (&mut self.travel.1, y)] {
++            if *sum * d < 0.0 {
++                *sum = 0.0;
++            }
++            *sum += d;
++        }
++        let (x, y) = self.travel;
++        let need = if self.stepped { Self::NEXT } else { Self::FIRST };
++        if x.abs().max(y.abs()) < need {
++            return None;
++        }
++        self.travel = (0.0, 0.0);
++        self.stepped = true;
++        // One axis at a time: a swipe is never quite straight.
++        Some(if y.abs() >= x.abs() { (0.0, y.signum()) } else { (x.signum(), 0.0) })
++    }
++}
++
+ /// `MouseHandler.turnPlayer`'s scales: `sensitivityMod = (s*0.6F+0.2F)^3`
+ /// and `sens = sensitivityMod * 8`.
+ fn sensitivity_scales(sensitivity: f64) -> (f64, f64) {
+@@ -368,6 +433,42 @@ impl RightClickEmulation {
+ mod tests {
+     use super::*;
+ 
++    /// The notches of a swipe of `moves`, 8 ms apart from `at`, with what follows the lift.
++    fn swipe(pad: &mut TrackpadNotches, at: f64, moves: &[f64]) -> Vec<f64> {
++        let last = moves.len() - 1;
++        let phase = |i| match i {
++            0 => Swipe::Began,
++            i if i == last => Swipe::Ended,
++            _ => Swipe::Moved,
++        };
++        let notch = |(i, y): (usize, &f64)| pad.moved(0.0, *y, phase(i), at + i as f64 * 0.008);
++        moves.iter().enumerate().filter_map(notch).map(|n| n.1).collect()
++    }
++
++    #[test]
++    fn a_flick_is_one_slot_and_its_coasting_none() {
++        let mut pad = TrackpadNotches::default();
++        assert_eq!(swipe(&mut pad, 0.0, &[4.0, 20.0, 40.0, 30.0, 0.0]), [1.0]);
++        assert!(swipe(&mut pad, 0.04, &[60.0, 90.0, 80.0, 60.0, 0.0]).is_empty());
++        // The next flick counts, however soon after the coasting.
++        assert_eq!(swipe(&mut pad, 0.09, &[-10.0, -30.0, -20.0, 0.0]), [-1.0]);
++    }
++
++    #[test]
++    fn a_long_swipe_steps_on_and_turning_back_steps_back() {
++        let mut pad = TrackpadNotches::default();
++        assert_eq!(swipe(&mut pad, 0.0, &[30.0; 8]), [1.0, 1.0, 1.0]);
++        let mut pad = TrackpadNotches::default();
++        let moves = [30.0, 60.0, -50.0, -50.0, 0.0];
++        assert_eq!(swipe(&mut pad, 9.0, &moves), [1.0, -1.0]);
++    }
++
++    #[test]
++    fn a_sideways_swipe_steps_sideways() {
++        let mut pad = TrackpadNotches::default();
++        assert_eq!(pad.moved(30.0, 6.0, Swipe::Began, 0.0), Some((1.0, 0.0)));
++    }
++
+     const PLAIN: LookOptions = LookOptions {
+         sensitivity: 0.5,
+         smooth_camera: false,
+diff --git a/crates/horizon-client/src/game.rs b/crates/horizon-client/src/game.rs
+index 4f18d07..478bd49 100644
+--- a/crates/horizon-client/src/game.rs
++++ b/crates/horizon-client/src/game.rs
+@@ -17728,7 +17728,7 @@ impl Game<'_> {
+                         }
+                     }
+                 }
+-                WindowEvent::MouseWheel { delta, .. } => {
++                WindowEvent::MouseWheel { delta, phase, .. } => {
+                     let (raw_x, raw_y) = match delta {
+                         MouseScrollDelta::LineDelta(x, y) => (f64::from(x), f64::from(y)),
+                         MouseScrollDelta::PixelDelta(p) => (p.x / 30.0, p.y / 30.0),
+@@ -17800,11 +17800,30 @@ impl Game<'_> {
+                     // MouseHandler.onScroll: the hotbar (or the spectator
+                     // menu) takes the wheel only when no screen is open; a
+                     // book, lectern, sign or prompt drawn over gameplay is one.
++                    // A trackpad's swipe steps the hotbar as fingers mean it (`TrackpadNotches`);
++                    // it is told of every swipe, so that one begun in a screen coasts out too.
++                    let notch = match delta {
++                        MouseScrollDelta::LineDelta(..) => Some((raw_x, raw_y)),
++                        MouseScrollDelta::PixelDelta(p) => {
++                            use horizon_client::mouse::Swipe;
++                            use winit::event::TouchPhase;
++                            let swipe = match phase {
++                                TouchPhase::Started => Swipe::Began,
++                                TouchPhase::Moved => Swipe::Moved,
++                                TouchPhase::Ended | TouchPhase::Cancelled => Swipe::Ended,
++                            };
++                            static START: std::sync::LazyLock<std::time::Instant> =
++                                std::sync::LazyLock::new(std::time::Instant::now);
++                            let now = START.elapsed().as_secs_f64();
++                            self.mouse.trackpad.moved(p.x, p.y, swipe, now)
++                        }
++                    };
+                     if self.hotbar_takes_wheel()
+                         && !self.native_wheel_event(d)
++                        && let Some((notch_x, notch_y)) = notch
+                         && let Some((wheel, (horizontal_steps, vertical_steps))) = self
+                             .mouse
+-                            .on_scroll(raw_x, raw_y, discrete, wheel_sensitivity)
++                            .on_scroll(notch_x, notch_y, discrete, wheel_sensitivity)
+                     {
+                         if !self.pad_synthetic_input()
+                             && self.hotbar_scroll_canceled(
