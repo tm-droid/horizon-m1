@@ -1,0 +1,138 @@
+diff --git a/crates/horizon-client/src/game/item_use.rs b/crates/horizon-client/src/game/item_use.rs
+index dc9a221..1772122 100644
+--- a/crates/horizon-client/src/game/item_use.rs
++++ b/crates/horizon-client/src/game/item_use.rs
+@@ -59,17 +59,22 @@ impl Game<'_> {
+     }
+     /// `ItemStack.getUseDuration`: a consumable's time, 72000 for what is
+     /// held until let go, the fixed times of brushes, bundles, spyglasses and
+-    /// goat horns, 0 for the rest, then a mod's answer.
++    /// goat horns, 0 for the rest, then a mod's answer. A `consumable` or
++    /// `blocks_attacks` the server's patch adds counts as the item's own
++    /// (`Item.getUseDuration` reads the stack's components).
+     pub(super) fn use_duration(&self, stack: &ItemStack) -> i32 {
+         let info = self.items().get(&stack.item);
++        let (patched_ticks, patched_blocks) = horizon_client::item_sync::patched_use(stack);
+         let mut duration = match &*stack.item {
+             "minecraft:bow" | "minecraft:crossbow" | "minecraft:trident" => 72_000,
+             "minecraft:spyglass" => 1200,
+             "minecraft:brush" => 200,
+             _ if info.is_some_and(|i| i.bundle) => 200,
+             _ if let Some(i) = self.res.items().instrument(stack) => i.use_ticks(),
++            _ if let Some(ticks) = patched_ticks => ticks,
+             _ => match info {
+                 Some(i) if let Some(c) = &i.consumable => c.ticks(),
++                _ if patched_blocks => 72_000,
+                 Some(i) if i.blocks_attacks.is_some() => 72_000,
+                 _ if Kinetic::of(&stack.item).is_some() => 72_000,
+                 _ => 0,
+diff --git a/crates/horizon-client/src/game/remote.rs b/crates/horizon-client/src/game/remote.rs
+index 28730a4..2832db8 100644
+--- a/crates/horizon-client/src/game/remote.rs
++++ b/crates/horizon-client/src/game/remote.rs
+@@ -9117,8 +9117,9 @@ impl Game<'_> {
+         if gliding && &*held.item == "minecraft:firework_rocket" {
+             self.with_hand(hand, Game::swing_arm);
+         }
+-        // A stack's own `blocks_attacks` raises it as a shield's does.
+-        let blocks = self.blocks_attacks(&held).is_some();
++        // A stack's own `blocks_attacks` raises it as a shield's does; a
++        // use the server's patch gives it is CONSUME too (no swing).
++        let blocks = self.blocks_attacks(&held).is_some() || self.patched_held_use(&held);
+         let ends = use_ends_click(&info, gliding) || blocks;
+         // MultiPlayerGameMode.useItem: `ItemStack.use`'s SUCCESS swings
+         // (SwingSource.CLIENT); CONSUME does not — a bow, crossbow, trident
+@@ -9233,8 +9234,12 @@ impl Game<'_> {
+             // Item.use: a kinetic weapon starts being used.
+             id if horizon_client::spear::Kinetic::of(id).is_some() => true,
+             // ShieldItem.use: anything that blocks attacks, off cooldown.
++            // Item.use: a consumable or `blocks_attacks` the server's patch
++            // adds starts the use (Consumable.startConsuming, startUsingItem).
+             _ => {
+-                self.raise_shield(self.held_slot());
++                if !self.raise_shield(self.held_slot()) && self.patched_held_use(held) {
++                    self.start_using_item();
++                }
+                 return true;
+             }
+         };
+@@ -9276,6 +9281,21 @@ impl Game<'_> {
+                 | "minecraft:ender_eye"
+         ) || horizon_client::spear::Kinetic::of(&stack.item).is_some()
+             || self.blocks_attacks(stack).is_some()
++            || self.patched_held_use(stack)
++    }
++    /// Whether the server's patch gives `stack`, an item with no consumable
++    /// of its own, a `consumable` with a use time or `blocks_attacks` (a
++    /// sword made to block): `Item.use` starts a use of it
++    /// (`Consumable.startConsuming`, `startUsingItem`) that lasts until the
++    /// button lets go or the server stops it, as the client's
++    /// `LivingEntity.updateUsingItem` never completes one.
++    fn patched_held_use(&self, stack: &ItemStack) -> bool {
++        let (ticks, blocks) = horizon_client::item_sync::patched_use(stack);
++        ticks.map_or(blocks, |ticks| ticks > 0)
++            && self
++                .items()
++                .get(&stack.item)
++                .is_none_or(|i| i.consumable.is_none())
+     }
+ 
+     /// The rest of Minecraft.startUseItem once the main hand's target passed:
+diff --git a/crates/horizon-client/src/item_sync.rs b/crates/horizon-client/src/item_sync.rs
+index c5e9563..6d22c8a 100644
+--- a/crates/horizon-client/src/item_sync.rs
++++ b/crates/horizon-client/src/item_sync.rs
+@@ -109,6 +109,35 @@ fn glider_and_slot(
+     (glider, slot)
+ }
+ 
++/// The `consumable` and `blocks_attacks` the server's patch adds to `stack`,
++/// components this client otherwise reads past (a server's sword made to
++/// block, `diamond_sword[blocks_attacks={},consumable={...}]`): the added
++/// consumable's `Consumable.consumeTicks` (`consumeSeconds * 20`), and
++/// whether `blocks_attacks` is added.
++pub fn patched_use(stack: &ItemStack) -> (Option<i32>, bool) {
++    let Some((added, _)) = stack
++        .data()
++        .and_then(|d| d.wire.patch())
++        .and_then(|p| horizon_protocol::item::WirePatch::decode(p).ok())
++    else {
++        return (None, false);
++    };
++    let mut out = (None, false);
++    for (kind, c) in &added {
++        match (*kind, c) {
++            (component::CONSUMABLE, Component::Raw(bytes)) => {
++                out.0 = Reader::new(bytes)
++                    .f32()
++                    .ok()
++                    .map(|seconds| (seconds * 20.0) as i32);
++            }
++            (component::BLOCKS_ATTACKS, _) => out.1 = true,
++            _ => {}
++        }
++    }
++    out
++}
++
+ /// `EquipmentSlot.byId`'s serialized names.
+ fn equipment_slot_name(id: i32) -> Option<&'static str> {
+     Some(match id {
+diff --git a/crates/horizon-protocol/src/item.rs b/crates/horizon-protocol/src/item.rs
+index a04c30c..3bc5268 100644
+--- a/crates/horizon-protocol/src/item.rs
++++ b/crates/horizon-protocol/src/item.rs
+@@ -71,10 +71,13 @@ pub mod component {
+     pub const REPAIR_COST: i32 = 19;
+     pub const CREATIVE_SLOT_LOCK: i32 = 20;
+     pub const ENCHANTMENT_GLINT_OVERRIDE: i32 = 21;
++    /// `Consumable.STREAM_CODEC`: consumeSeconds first.
++    pub const CONSUMABLE: i32 = 24;
+     /// `AttackRange`: six floats, in the record's field order.
+     pub const ATTACK_RANGE: i32 = 30;
+     pub const EQUIPPABLE: i32 = 32;
+     pub const GLIDER: i32 = 34;
++    pub const BLOCKS_ATTACKS: i32 = 37;
+     pub const STORED_ENCHANTMENTS: i32 = 45;
+     pub const PROFILE: i32 = 72;
+     pub const BANNER_PATTERNS: i32 = 74;

@@ -54,6 +54,15 @@ SHOW = [f"fill {X-12} {Y-1} {Q-4} {X+12} {Y-1} {Q+12} grass_block", f"fill {X-12
 MOBS = ["bossbar add look:test \"Boss bar\"", "bossbar set look:test players @a", "bossbar set look:test value 60"] + \
        [f"summon {m} {X-8+4*i} {Y} {Q+7} {{NoAI:1b,Silent:1b,PersistenceRequired:1b,Rotation:[180f,0f]}}" for i, m in enumerate(("warden", "warden", "phantom", "skeleton", "villager"))]
 
+# A second stand, 40 blocks further: beds, paintings, small plants, saplings, and a pool deep enough for light on its floor.
+R = Q + 40
+PLANTS = ("dandelion", "poppy", "blue_orchid", "allium", "azure_bluet", "red_tulip", "oxeye_daisy", "cornflower", "lily_of_the_valley", "fern", "oak_sapling", "birch_sapling")
+ROOM = [f"fill {X-12} {Y-5} {R-4} {X+12} {Y-1} {R+12} grass_block", f"fill {X-12} {Y} {R+12} {X+12} {Y+6} {R+12} birch_planks",
+        f"fill {X+3} {Y-4} {R} {X+11} {Y-1} {R+7} water", f"fill {X+3} {Y-5} {R} {X+11} {Y-5} {R+7} sand", f"setblock {X+5} {Y-4} {R+4} stone", f"setblock {X+8} {Y-4} {R+5} brain_coral_block"] + \
+       [f"setblock {X-11+i} {Y} {R+4} {p}" for i, p in enumerate(PLANTS)] + \
+       [c for i, b in enumerate(("red", "blue", "white", "green")) for c in (f"setblock {X-10+3*i} {Y} {R+8} {b}_bed[facing=south,part=foot]", f"setblock {X-10+3*i} {Y} {R+9} {b}_bed[facing=south,part=head]")] + \
+       [f'summon painting {X-9+5*i} {Y+3} {R+11} {{facing:2b,variant:"minecraft:{v}"}}' for i, v in enumerate(("kebab", "wanderer", "sea", "skeleton"))]
+
 
 def main():
     out = bench.OUT / f"look-{A.out}"; out.mkdir(parents=True, exist_ok=True)
@@ -135,6 +144,10 @@ def main():
                 for c in MOBS: cmd(c)
                 go(f"{X}.5 {Y+1} {Q-1}.5", 0, 5); shot("show-mobs", 5)
                 cmd("bossbar remove look:test")
+                go(f"{X-3}.5 {Y+2} {R-2}.5", 0, 18)
+                for c in ROOM: cmd(c)
+                shot("show-room", 5)
+                go(f"{X+7}.5 {Y-3} {R+1}.5", 0, 15); shot("show-water", 4)
             go("0 80 0", 0, 10, "the_nether"); shot("nether", 6)
             go("100 60 0", 90, 5, "the_end"); shot("end", 6)
             rec["ok"] = not rec["errors"]

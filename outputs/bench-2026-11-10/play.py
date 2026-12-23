@@ -1,0 +1,179 @@
+#!/usr/bin/env python3
+"""Play-test of our own mods: uses each feature as a player would, in a disposable copy of the real setup.
+
+  play.py VERSION_DIR_NAME OUT_NAME [--only guards,items,...] [--env K=V ...]
+
+Each check either asserts on the game's own state (PASS/FAIL) or leaves a picture to look at (LOOK).
+Output: play-<OUT_NAME>/*.png, console.log, play.json. Sound cannot be heard here; subtitles stand in for it.
+"""
+import argparse, json, re, sys, time
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import bench, verify3  # noqa: E402
+
+ap = argparse.ArgumentParser()
+ap.add_argument("version"); ap.add_argument("out"); ap.add_argument("--only"); ap.add_argument("--env", action="append", default=[])
+A = ap.parse_args()
+X, Y, Z = -527, 200, 57
+only = set(A.only.split(",")) if A.only else None
+out = Path(__file__).resolve().parent / f"play-{A.out}"; out.mkdir(exist_ok=True)
+rec = {"version": A.version, "checks": []}
+G = None
+
+
+def ctl(*a, **k): return G.ctl(*a, **k)
+def cmd(c): return ctl("command", c)
+def shot(name, wait=0.0):
+    time.sleep(wait); G.screenshot(out / f"{name}.png")
+def note(name, result, detail=""):
+    rec["checks"].append([name, result, str(detail)[:500]]); print(f"{result:5} {name}  {str(detail)[:200]}", flush=True)
+def expect(name, ok, detail=""): note(name, "PASS" if ok else "FAIL", detail)
+def block(x, y, z): return json.dumps(ctl("block", x, y, z))
+def tap(key): ctl("key", key, "tap")
+def hover(slot):
+    """Moves the mouse onto a slot of the open screen, the way a wheel turn does."""
+    w = next(w for w in ctl("ui")["widgets"] if w["id"] == f"slot-{slot}")
+    b = w["bounds"]; b = b if isinstance(b, list) else [b.get(k) for k in ("x", "y", "width", "height")]
+    ctl("scroll-at", b[0] + b[2] / 2, b[1] + b[3] / 2, 0)
+def stand(x, y, z, yaw=0, pitch=0):
+    cmd(f"tp @s {x} {y} {z} {yaw} {pitch}"); time.sleep(0.6)
+
+
+def guards():
+    cmd("gamemode survival"); cmd("effect give @s resistance infinite 4 true"); cmd("clear @s")
+    cmd(f"setblock {X} {Y+1} {Z+3} oak_log"); cmd(f"setblock {X+1} {Y+1} {Z+3} budding_amethyst"); cmd(f"setblock {X+2} {Y+1} {Z+3} ender_chest")
+    cmd("item replace entity @s hotbar.0 with diamond_axe"); cmd("item replace entity @s hotbar.1 with diamond_pickaxe")
+    cmd('item replace entity @s hotbar.2 with diamond_pickaxe[enchantments={"minecraft:silk_touch":1}]')
+    stand(f"{X}.5", Y, f"{Z}.5"); ctl("select", 1)
+    ctl("look-at-block", X, Y + 1, Z + 3); ctl("use-item"); shot("guard-strip", 0.3)
+    expect("axe does not strip a log", '"minecraft:oak_log' in block(X, Y + 1, Z + 3), block(X, Y + 1, Z + 3))
+    ctl("key", "shift", "down"); time.sleep(0.3); ctl("use-item"); time.sleep(0.4); ctl("key", "shift", "up")
+    expect("sneaking strips it", "stripped_oak_log" in block(X, Y + 1, Z + 3), block(X, Y + 1, Z + 3))
+    ctl("select", 2)
+    for name, bx in (("budding amethyst", X + 1), ("ender chest without Silk Touch", X + 2)):
+        try: ctl("break", bx, Y + 1, Z + 3, "--timeout", 5, timeout=20)
+        except Exception as e: note(f"break {name}", "INFO", e)
+        b = block(bx, Y + 1, Z + 3); expect(f"{name} is not broken", "air" not in b, b)
+        shot("guard-" + name.split()[0], 0.1); ctl("stop")
+    ctl("select", 3)
+    try: ctl("break", X + 2, Y + 1, Z + 3, "--timeout", 12, timeout=30)
+    except Exception as e: note("break with Silk Touch", "INFO", e)
+    b = block(X + 2, Y + 1, Z + 3); expect("Silk Touch breaks the ender chest", "air" in b, b)
+    cmd("gamemode creative")
+
+
+def items():
+    cmd("clear @s"); kinds = ["stone", "diamond", "apple", "oak_log", "torch", "bread", "arrow", "bone", "coal", "stick", "string", "egg", "brick", "paper", "sugar", "wheat"]
+    box = ",".join(f'{{slot:{i},item:{{id:"minecraft:{k}",count:{i+1}}}}}' for i, k in enumerate(kinds))
+    cmd(f"item replace entity @s hotbar.0 with blue_shulker_box[container=[{box}]]")
+    many = ",".join(f'{{id:"minecraft:{k}",count:2}}' for k in kinds)
+    cmd(f"item replace entity @s hotbar.1 with bundle[bundle_contents=[{many}]]")
+    cmd("item replace entity @s hotbar.2 with bundle"); cmd("item replace entity @s hotbar.3 with golden_apple 12")
+    ctl("open-inventory"); time.sleep(0.4)
+    for slot, name in ((0, "shulker"), (1, "bundle"), (2, "bundle-empty")):
+        hover(slot); shot(f"tooltip-{name}", 0.5)
+    ctl("close")
+    cmd(f"setblock {X-3} {Y} {Z+2} chest"); stand(f"{X-3}.5", Y, f"{Z}.5"); ctl("interact", X - 3, Y, Z + 2); time.sleep(0.5)
+    before = ctl("inventory"); ctl("click-slot", 3, "shift"); shot("chest-after-shift", 0.0); time.sleep(0.5); shot("chest-settled")
+    s = json.dumps(ctl("screen")); expect("shift-click moved 12 golden apples to the chest", "golden_apple" in s, "")
+    ctl("click-slot", 300, "shift"); time.sleep(0.4)
+    count = lambda v: json.dumps(v.get("counts", v)).count("golden_apple")
+    expect("and back, none lost", count(ctl("inventory")) == count(before), "")
+    ctl("close")
+
+
+def shader():
+    stand(f"{X}.5", Y, f"{Z}.5", 0, 8); shot("shader-on", 1.5); tap("k"); shot("shader-off", 2.5); tap("k"); shot("shader-on-again", 4)
+    note("K turns the shader off and on", "LOOK", "shader-*.png")
+
+
+def pets():
+    cmd("kill @e[type=!player,distance=..40]"); cmd(f"summon cat {X}.5 {Y} {Z+2}.5 {{NoAI:1b,Rotation:[180f,0f]}}"); stand(f"{X}.5", Y, f"{Z}.5")
+    time.sleep(0.5); e = ctl("entities", 8, "cat"); i = re.search(r'"id": ?(\d+)', json.dumps(e))
+    ctl("look-at-entity", i.group(1)); time.sleep(0.2); tap("y"); shot("pet", 0.35); cmd("kill @e[type=cat]")
+    note("Y pets the cat", "LOOK", "pet.png")
+
+
+def storm():
+    ctl("options-set", "showSubtitles", "true"); stand(f"{X}.5", Y, f"{Z}.5", 0, 0)
+    for d in (5, 170):
+        time.sleep(4); cmd(f"summon lightning_bolt {X} {Y} {Z+d}"); shot(f"thunder-{d}-early", 0.05); shot(f"thunder-{d}-late", 0.7)
+    note("thunder comes later from far away", "LOOK", "subtitle in thunder-170-late only")
+    time.sleep(3); cmd("gamerule mob_griefing false"); cmd(f"summon tnt {X}.5 {Y} {Z+5}.5 {{fuse:0}}"); shot("blast", 0.12); time.sleep(3); shot("blast-after")
+    ctl("options-set", "showSubtitles", "false")
+
+
+def glide():
+    cmd("item replace entity @s armor.chest with elytra"); cmd("gamemode survival"); stand(f"{X}.5", 300, f"{Z}.5", 0, 0)
+    time.sleep(0.8); tap("space"); time.sleep(0.8); shot("glide-straight")
+    for k in range(8): ctl("mouse-move", 60, 0); time.sleep(0.05)
+    shot("glide-right")
+    for k in range(16): ctl("mouse-move", -60, 0); time.sleep(0.05)
+    shot("glide-left"); shot("glide-level", 1.5)
+    cmd("gamemode creative"); cmd("item replace entity @s armor.chest with air"); note("the view banks into turns", "LOOK", "glide-*.png")
+
+
+def places():
+    for biome in ("desert", "snowy_plains"):
+        r = json.dumps(cmd(f"execute as @s at @s run locate biome minecraft:{biome}")) + json.dumps(ctl("messages"))
+        m = re.findall(r"\[(-?\d+), (-?\d+|~), (-?\d+)\]", r)
+        if not m: note(f"find {biome}", "INFO", r[-300:]); continue
+        x, _, z = m[-1]; cmd("gamemode spectator"); cmd(f"tp @s {x} 120 {z}"); ctl("wait-ready", "120", timeout=125)
+        cmd("gamemode creative"); cmd(f"execute positioned {x} 0 {z} positioned over motion_blocking run tp @s ~ ~ ~ 0 10"); shot(f"place-{biome}", 1.6)
+        if biome == "snowy_plains":
+            ctl("options-set", "showSubtitles", "false"); tap("f5"); shot("cold-breath", 2.5); tap("f5"); tap("f5")
+    note("biome name on entering", "LOOK", "place-*.png, cold-breath.png")
+
+
+def steps():
+    cmd("gamemode survival")
+    for i in range(6): cmd(f"fill {X-2} {Y+i} {Z+4+i} {X-2} {Y+i} {Z+4+i} stone_stairs[facing=south]")
+    stand(f"{X-2}+0.5".replace(f"{X-2}+0.5", f"{X-2}.5"), Y, f"{Z+1}.5", 0, 0)
+    ctl("hold", "w", 2.4, timeout=20); s = ctl("state"); expect("walks up six stairs", json.dumps(s).find(f"{Y+6}") > 0, json.dumps(s)[:260]); shot("stairs-top"); cmd("gamemode creative")
+
+
+def screens():
+    for page in ("controls", "keybinds", "key binds"):
+        try: ctl("options", page); break
+        except Exception as e: note(f"options {page}", "INFO", e)
+    shot("keys", 0.6); ids = [(w["id"], w.get("kind"), w.get("label")) for w in ctl("ui")["widgets"]]; note("widgets on the key page", "INFO", ids[:14])
+    fields = [i for i in ids if i[1] == "field"]
+    if fields: ctl("click", fields[0][0]); ctl("type", "zoom"); shot("keys-search", 0.6)
+    for _ in range(3):
+        try: ctl("close")
+        except Exception: tap("esc")
+        time.sleep(0.2)
+
+
+ALL = [guards, items, shader, pets, steps, storm, glide, screens, places]
+with bench.heavy_lock():
+    rec["gate"] = str(bench.gate()); bench.BUILDS["T"] = A.version; bench.NAMES["T"] = "TEST"
+    profile = bench.PROFILES / f"play-{A.out}-{int(time.time())}"; verify3.stage_user(profile)
+    idle = profile / "config/dynamic-fps-for-rust.json"
+    if idle.exists(): idle.write_text(json.dumps({**json.loads(idle.read_text()), "enabled": False}, indent=2))
+    bench.CUR_ENV.clear(); bench.CUR_ENV.update(dict(e.split("=", 1) for e in A.env))
+    was = bench.get_mute(); bench.mute(True); G = bench.Game("T", profile, "play")
+    try:
+        G.wait_socket(); ctl("wait-ready", "240", timeout=245); G.settle(); G.front()
+        for c in ("gamerule send_command_feedback false", "gamerule spawn_mobs false", "gamerule advance_time false", "gamerule advance_weather false", "weather clear", "time set 3000",
+                  "gamemode spectator", f"tp @s {X}.5 {Y} {Z}.5"): cmd(c)
+        ctl("wait-ready", "240", timeout=245); cmd(f"fill {X-14} {Y-1} {Z-6} {X+14} {Y-1} {Z+16} smooth_stone"); cmd("gamemode creative")
+        for f in ALL:
+            if only and f.__name__ not in only: continue
+            t = time.time()
+            try: f()
+            except Exception as e:
+                note(f.__name__, "ERROR", repr(e))
+                if G.p.poll() is not None: note("game", "FAIL", "it stopped running"); break
+                try: ctl("release"); ctl("close")
+                except Exception: pass
+            print(f"      {f.__name__} took {time.time()-t:.0f} s", flush=True)
+    except Exception as e: note("start", "ERROR", repr(e))
+    finally:
+        G.quit(); bench.mute(was)
+    for f in ("console.log", "logs/latest.log"):
+        if (profile / f).exists(): (out / Path(f).name).write_bytes((profile / f).read_bytes())
+    bench.trash(profile)
+log = (out / "console.log").read_text(errors="replace")
+rec["log"] = sorted({l[:220] for l in log.splitlines() if re.search(r"panick|error|warn", l, re.I)})[:30]
+(out / "play.json").write_text(json.dumps(rec, indent=1)); print(json.dumps(rec["log"], indent=1))
