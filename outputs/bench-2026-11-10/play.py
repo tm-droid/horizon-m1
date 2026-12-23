@@ -82,6 +82,23 @@ def items():
     ctl("close")
 
 
+def pockets():
+    cmd("clear @s"); cmd("gamemode survival")
+    for x, n in ((X - 3, 40), (X + 3, 12)):
+        cmd(f"setblock {x} {Y} {Z+4} barrel[facing=up]"); cmd(f"item replace block {x} {Y} {Z+4} container.4 with iron_ingot {n}")
+        stand(f"{x}.5", Y, f"{Z+2}.5"); ctl("interact", x, Y, Z + 4); time.sleep(0.6); ctl("close"); time.sleep(0.3)
+    cmd("item replace entity @s hotbar.0 with iron_ingot 1"); cmd("item replace entity @s hotbar.1 with diamond 5"); ctl("select", 1)
+    stand(f"{X}.5", Y, f"{Z-4}.5", 0, 12); tap("h"); shot("find-marks", 0.6); shot("find-pulse", 0.5)
+    cmd(f"fill {X-5} {Y} {Z+1} {X+5} {Y+2} {Z+1} stone"); shot("find-through-wall", 0.8); cmd(f"fill {X-5} {Y} {Z+1} {X+5} {Y+2} {Z+1} air")
+    has = lambda: json.dumps(ctl("inventory")).count("minecraft:diamond")
+    stand(f"{X-3}.5", Y, f"{Z+2}.5"); ctl("interact", X - 3, Y, Z + 4); time.sleep(0.5); shot("find-glow")
+    n = has(); hover(1); tap("j"); time.sleep(0.2); ctl("click-slot", 1, "shift"); shot("lock-refused", 0.1); time.sleep(0.4)
+    expect("a locked slot refuses shift-click", has() == n and "diamond" not in json.dumps([w for w in ctl("ui")["widgets"] if str(w["id"]).startswith("slot-3")]), "")
+    hover(1); tap("q"); time.sleep(0.4); expect("a locked slot refuses the drop key", has() == n, "")
+    hover(1); tap("j"); time.sleep(0.2); ctl("click-slot", 1, "shift"); time.sleep(0.5); shot("unlocked-moved"); expect("unlocked, it moves", has() < n, f"{n} -> {has()}"); ctl("close")
+    cmd("gamemode creative"); note("found chests are marked", "LOOK", "find-*.png, lock-refused.png")
+
+
 def shader():
     stand(f"{X}.5", Y, f"{Z}.5", 0, 8); shot("shader-on", 1.5); tap("k"); shot("shader-off", 2.5); tap("k"); shot("shader-on-again", 4)
     note("K turns the shader off and on", "LOOK", "shader-*.png")
@@ -179,7 +196,7 @@ def screens():
         time.sleep(0.2)
 
 
-ALL = [guards, items, shader, pets, steps, storm, glide, screens, places, alive]
+ALL = [guards, items, pockets, shader, pets, steps, storm, glide, screens, places, alive]
 with bench.heavy_lock():
     rec["gate"] = str(bench.gate()); bench.BUILDS["T"] = A.version; bench.NAMES["T"] = "TEST"
     profile = bench.PROFILES / f"play-{A.out}-{int(time.time())}"; verify3.stage_user(profile)
