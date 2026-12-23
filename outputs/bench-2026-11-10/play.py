@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Play-test of our own mods: uses each feature as a player would, in a disposable copy of the real setup.
 
-  play.py VERSION_DIR_NAME OUT_NAME [--only guards,items,...] [--env K=V ...]
+  play.py VERSION_DIR_NAME OUT_NAME [--only guards,items,...] [--env K=V ...] [--shader PACK.zip]
 
 Each check either asserts on the game's own state (PASS/FAIL) or leaves a picture to look at (LOOK).
 Output: play-<OUT_NAME>/*.png, console.log, play.json. Sound cannot be heard here; subtitles stand in for it.
@@ -13,6 +13,7 @@ import bench, verify3  # noqa: E402
 
 ap = argparse.ArgumentParser()
 ap.add_argument("version"); ap.add_argument("out"); ap.add_argument("--only"); ap.add_argument("--env", action="append", default=[])
+ap.add_argument("--shader", help="a pack in the real shaderpacks folder, in place of the player's own")
 A = ap.parse_args()
 X, Y, Z = -527, 200, 57
 only = set(A.only.split(",")) if A.only else None
@@ -200,6 +201,12 @@ ALL = [guards, items, pockets, shader, pets, steps, storm, glide, screens, place
 with bench.heavy_lock():
     rec["gate"] = str(bench.gate()); bench.BUILDS["T"] = A.version; bench.NAMES["T"] = "TEST"
     profile = bench.PROFILES / f"play-{A.out}-{int(time.time())}"; verify3.stage_user(profile)
+    if A.shader:
+        for f in (A.shader, A.shader + ".txt"):
+            src = verify3.GAME / "shaderpacks" / f
+            if src.exists(): (profile / "shaderpacks" / f).write_bytes(src.read_bytes())
+        assert (profile / "shaderpacks" / A.shader).exists(), "no such shader pack"
+        bench.override(profile / "horizon-graphics.txt", {"pickedShaderPack": A.shader})
     idle = profile / "config/dynamic-fps-for-rust.json"
     if idle.exists(): idle.write_text(json.dumps({**json.loads(idle.read_text()), "enabled": False}, indent=2))
     bench.CUR_ENV.clear(); bench.CUR_ENV.update(dict(e.split("=", 1) for e in A.env))

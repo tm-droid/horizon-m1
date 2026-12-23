@@ -13,6 +13,8 @@ This is an unofficial version. Please report problems with it to Horizon M1, not
 
 - **Terrain:** shadow and ambient occlusion lookups are skipped where they cannot change the pixel.
 - **Rain and snow:** lit per corner instead of per pixel, and never in shadow.
+- **Particles:** lit the same from all sides. The original shades them by angle, which turns them nearly
+  black when you look towards the sun.
 - **Fog colour:** kept in a buffer of a quarter of the size, in a pass of its own (`prepare1`).
 - **After the world is drawn:** exposure is measured once per frame into a single pixel. Bloom starts
   from a picture an eighth of the size. Water fog, light shafts and bloom are added in one pass

@@ -51,6 +51,12 @@ if (dot(normal, normal) > 0.0001) { // Workaround for undefined normals
     directLightStrength = mix(-astroLightStrength, astroLightStrength, dayNightMix);
 #endif
 
+#ifdef GBUFFER_TEXTURED
+    // MakeUp M1: a particle always faces the viewer, so shading it by angle turns every one of
+    // them nearly black against the sun. They are lit the same from all sides, as in vanilla.
+    directLightStrength = 0.7;
+#endif
+
 // Direct light color
 #ifdef UNKNOWN_DIM
     directLightColor = texture2D(lightmap, vec2(0.0, lmcoord.y)).rgb;
