@@ -1,7 +1,7 @@
 #version 120
 #extension GL_ARB_shader_texture_lod : enable
-/* MakeUp - composite.fsh
-Render: Bloom and volumetric light
+/* MakeUp M1 - composite.vsh
+Render: Exposure
 
 Javier Garduño - GNU Lesser General Public License v3.0
 */
@@ -13,4 +13,4 @@ Javier Garduño - GNU Lesser General Public License v3.0
 #endif
 #define COMPOSITE_SHADER
 
-#include "/common/composite_vertex.glsl"
+#include "/common/screen_vertex.glsl"

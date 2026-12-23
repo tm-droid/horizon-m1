@@ -29,11 +29,7 @@ uniform ivec2 eyeBrightnessSmooth;
     uniform mat4 gbufferProjectionInverse;
 #endif
 
-uniform sampler2D colortex1;
 uniform sampler2D gaux3;
-uniform float viewWidth;
-uniform float viewHeight;
-uniform float frameTime;
 
 /* Ins / Outs */
 
@@ -70,21 +66,8 @@ void main() {
     directLightColor = dayBlend(LIGHT_SUNSET_COLOR, LIGHT_DAY_COLOR, LIGHT_NIGHT_COLOR);
     directLightColor = mix(directLightColor, ZENITH_SKY_RAIN_COLOR * luma(directLightColor), rainStrength);
 
-    // Exposure
-    float mipmap_level = log2(min(viewWidth, viewHeight)) - 1.0;
-
-    vec3 exposure_col = texture2DLod(colortex1, vec2(0.5), mipmap_level).rgb;
-    exposure_col += texture2DLod(colortex1, vec2(0.25), mipmap_level).rgb;
-    exposure_col += texture2DLod(colortex1, vec2(0.75), mipmap_level).rgb;
-    exposure_col += texture2DLod(colortex1, vec2(0.25, 0.75), mipmap_level).rgb;
-    exposure_col += texture2DLod(colortex1, vec2(0.75, 0.25), mipmap_level).rgb;
-
-    exposure = clamp(luma(exposure_col), 0.0005, 100.0);
-
-    float prev_exposure = texture2D(gaux3, vec2(0.5)).r;
-
-    exposure = (exp(-exposure) * 3.03) + 0.6;
-    exposure = mix(exposure, prev_exposure, exp(-frameTime * 1.25));
+    // MakeUp M1: exposure_fragment.glsl works it out
+    exposure = texture2DLod(gaux3, vec2(0.5), 0.0).r;
 
     #if (VOL_LIGHT == 1 && !defined NETHER) || (VOL_LIGHT == 2 && defined SHADOW_CASTING && !defined NETHER)
         float vol_attenuation;

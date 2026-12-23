@@ -1,13 +1,14 @@
 #version 120
 #extension GL_ARB_shader_texture_lod : enable
-/* MakeUp - composite1.fsh
-Render: Bloom and DoF
+/* MakeUp M1 - composite1.vsh
+Render: Bloom source
 
 Javier Garduño - GNU Lesser General Public License v3.0
 */
 
 #define NETHER
 #define COMPOSITE1_SHADER
+#define BLOOM_SOURCE_PASS
 #define NO_SHADOWS
 
-#include "/common/composite1_vertex.glsl"
+#include "/common/air_vertex.glsl"

@@ -4,44 +4,33 @@
 /*
 
 noisetex - Water normals
-colortex0 - Bloom auxiliar
+colortex8 - Bloom source, an eighth of the size
 colortex1 - Antialiasing auxiliar
 colortex2 - Selective TAA Mask (current frame)
 colortex3 - TAA Averages history
 gaux1 - Screen-Space-Reflection
 gaux2 - Clouds texture
-gaux3 - Exposure auxiliar
+gaux3 - Exposure, one pixel
 gaux4 - Fog auxiliar
 
 const int noisetexFormat = RG8;
 const int colortex0Format = R11F_G11F_B10F;
 */
-#ifdef DOF
-/*
-const int colortex1Format = RGBA16F;
-*/
-#else
 /*
 const int colortex1Format = R11F_G11F_B10F;
 */
-#endif
 /*
 const int colortex2Format = R8;
 */
-#ifdef DOF
-/*
-const int colortex3Format = RGBA16F;
-*/
-#else
 /*
 const int colortex3Format = R11F_G11F_B10F;
 */
-#endif
 /*
 const int gaux1Format = R11F_G11F_B10F;
 const int gaux2Format = R8;
 const int gaux3Format = R16F;
 const int gaux4Format = R11F_G11F_B10F;
+const int colortex8Format = R11F_G11F_B10F;
 
 const int shadowcolor0Format = RGBA8;
 */
@@ -55,17 +44,17 @@ const bool gaux1Clear = false;
 const bool gaux2Clear = false;
 const bool gaux3Clear = false;
 const bool gaux4Clear = false;
+const bool colortex8Clear = false;
 
 /* Uniforms */
 
 #ifdef DEBUG_MODE
     uniform sampler2D shadowtex1;
     uniform sampler2D shadowcolor0;
-    uniform sampler2D colortex3;
 #endif
 
 uniform sampler2D gaux3;
-uniform sampler2D colortex1;
+uniform sampler2D SCENE_TEX;
 #ifdef SELECTIVE_TAA_V2
 uniform sampler2D colortex2;
 #endif
@@ -86,6 +75,7 @@ varying float exposure;
 #if AA_TYPE == 3
     // #include "/lib/post.glsl"
     #include "/lib/luma.glsl"
+    #define FXAA_TEX SCENE_TEX
     #include "/lib/fxaa.glsl"
 #endif
 
@@ -116,10 +106,10 @@ void main() {
         #ifdef IMAGE_SHARPENING
             blockColor = CAS(texcoord);
         #else
-            blockColor = texture2D(colortex1, texcoord).rgb;
+            blockColor = texture2D(SCENE_TEX, texcoord).rgb;
         #endif
 
-        #if AA_TYPE == 3 && !defined DOF
+        #if AA_TYPE == 3
             #ifdef SELECTIVE_TAA_V2
                 if(texture2DLod(colortex2, texcoord,0.0).r<=0.5) {
                     blockColor = fxaa311(blockColor, 5);
@@ -153,7 +143,7 @@ void main() {
         } else if(texcoord.x >= 0.5 && texcoord.y >= 0.5) {
             blockColor = vec3(texture2D(gaux3, vec2(0.5)).r * 0.25);
         } else if(texcoord.x < 0.5 && texcoord.y >= 0.5) {
-            blockColor = texture2D(colortex1, ((texcoord - vec2(0.0, 0.5)) * 2.0)).rgb;
+            blockColor = texture2D(SCENE_TEX, ((texcoord - vec2(0.0, 0.5)) * 2.0)).rgb;
         } else if(texcoord.x >= 0.5 && texcoord.y < 0.5) {
             blockColor = texture2D(shadowcolor0, ((texcoord - vec2(0.5, 0.0)) * 2.0)).rgb;
         } else {

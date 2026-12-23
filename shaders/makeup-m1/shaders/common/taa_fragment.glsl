@@ -57,6 +57,7 @@ varying vec2 texcoord;
     #include "/lib/fast_taa.glsl"
 
     #ifdef SELECTIVE_TAA_V2
+        #define FXAA_TEX colortex1
         #include "/lib/fxaa.glsl"
     #endif
 
@@ -125,11 +126,7 @@ void main() {
             } else {
         #endif
 
-        #ifdef DOF
-            blockColor = fastTaaDepth(blockColor, texcoordPast);
-        #else
-            blockColor.rgb = fastTaa(blockColor.rgb, texcoordPast);
-        #endif
+        blockColor.rgb = fastTaa(blockColor.rgb, texcoordPast);
 
         #ifdef SELECTIVE_TAA_V2
             }
@@ -138,14 +135,13 @@ void main() {
         blockColor=clamp(blockColor, vec4(0.0), vec4(vec3(50.0), 1.0));
 
         #ifdef SELECTIVE_TAA_V2
-            /* DRAWBUFFERS:135 */
+            // MakeUp M1: `final` reads the history buffer, so the picture is not stored twice
+            /* DRAWBUFFERS:35 */
             gl_FragData[0] = blockColor;
-            gl_FragData[1] = blockColor;
-            gl_FragData[2] = vec4(nextPreviousMask);  // Current mask to next frame's previous mask
+            gl_FragData[1] = vec4(nextPreviousMask);  // Current mask to next frame's previous mask
         #else
-            /* DRAWBUFFERS:13 */
+            /* DRAWBUFFERS:3 */
             gl_FragData[0] = blockColor;
-            gl_FragData[1] = blockColor;
         #endif
         
     #else

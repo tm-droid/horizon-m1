@@ -1,6 +1,8 @@
 /* MakeUp - bloom.glsl
 Bloom functions.
 
+Changed in MakeUp M1: `image` is already small, so there is no mipmap level to pick.
+
 Javier Garduño - GNU Lesser General Public License v3.0
 */
 
@@ -22,10 +24,10 @@ vec3 mipmap_bloom(sampler2D image, vec2 coords, float dither) {
         offset = vec2(cos(n), sin(n)) * ditherShifted * blurRadiusFactor;
         offset2 = vec2(-offset.y * 1.25, offset.x * 1.25);
 
-        blurSample += texture2DLod(image, coords + offset, softLod).rgb;
-        blurSample += texture2DLod(image, coords - offset, softLod).rgb;
-        blurSample += texture2DLod(image, coords + offset2, softLod).rgb;
-        blurSample += texture2DLod(image, coords - offset2, softLod).rgb;
+        blurSample += texture2DLod(image, coords + offset, 0.0).rgb;
+        blurSample += texture2DLod(image, coords - offset, 0.0).rgb;
+        blurSample += texture2DLod(image, coords + offset2, 0.0).rgb;
+        blurSample += texture2DLod(image, coords - offset2, 0.0).rgb;
     }
 
     blurSample /= (BLOOM_SAMPLES * 4.0);

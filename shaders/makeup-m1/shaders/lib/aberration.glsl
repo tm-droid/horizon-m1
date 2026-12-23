@@ -9,9 +9,9 @@ vec3 color_aberration() {
 
     vec3 aberratedColor = vec3(0.0);
 
-    aberratedColor.r = texture2DLod(colortex1, texcoord - offset, 0.0).r;
-    aberratedColor.g = texture2DLod(colortex1, texcoord - (offset * 0.5), 0.0).g;
-    aberratedColor.b = texture2DLod(colortex1, texcoord, 0.0).b;
+    aberratedColor.r = texture2DLod(SCENE_TEX, texcoord - offset, 0.0).r;
+    aberratedColor.g = texture2DLod(SCENE_TEX, texcoord - (offset * 0.5), 0.0).g;
+    aberratedColor.b = texture2DLod(SCENE_TEX, texcoord, 0.0).b;
 
     return aberratedColor;
 }
