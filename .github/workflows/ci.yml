@@ -62,7 +62,7 @@ jobs:
 
       - name: No home folder paths (they carry the account name)
         run: |
-          bad=$(git grep -I -l -E '/Users/[a-z]+[a-z0-9._-]*/' -- ':!.github/workflows/ci.yml' || true)
+          bad=$(git grep -I -l -E '/Users/[A-Za-z][A-Za-z0-9._-]*' -- ':!.github/workflows/ci.yml' || true)
           [ -z "$bad" ] || { echo "Home folder path in (use ~ or \$HOME):"; echo "$bad"; exit 1; }
 
       - name: No tokens or play-offline output tracked

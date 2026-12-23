@@ -69,13 +69,14 @@ else
   [[ "$LOC" == */horizon-m1.json ]] || RELBASE=
   [[ -z "${HM1_RELEASE_BASE:-}" || -n "$RELBASE" ]] || RELBASE=$LATEST
   MAN=; [[ -z "$RELBASE" ]] || MAN=$("$CURL[@]" "$RELBASE/horizon-m1.json" 2>/dev/null) || MAN=
-  F=("${(@f)$(parse_manifest "$MAN" 2>/dev/null)}")
+  # `|| F=()`: under set -e a parser given nothing would end the script here, silently, before the fallback below.
+  F=("${(@f)$(parse_manifest "$MAN" 2>/dev/null)}") || F=()
   REL=${F[1]:-}; DIG=${F[2]:-}; SIZE=${F[3]:-0}; URL="$RELBASE/Horizon-M1.zip"
   if [[ -z "$REL" ]]; then
     # No manifest: fall back to the GitHub API (60 requests per hour per IP).
     JSON=$("$CURL[@]" "https://api.github.com/repos/$REPO/releases/latest") \
       || die "Could not reach GitHub (no network, or GitHub's rate limit for your network). Check your internet connection, wait a few minutes, then run this again."
-    A=("${(@f)$(parse_api "$JSON" 2>/dev/null)}")
+    A=("${(@f)$(parse_api "$JSON" 2>/dev/null)}") || A=()
     URL=${A[1]:-}; DIG=${A[2]:-}; REL=${A[3]:-}; SIZE=0; RELBASE=${URL%/*}
     [[ -n "$URL" ]] || die "The latest release has no zip. Download it by hand: https://github.com/$REPO/releases/latest"
   fi

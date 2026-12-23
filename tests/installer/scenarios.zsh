@@ -97,6 +97,11 @@ sc_b() {
   mkclean b3; run_sh HM1_RELEASE_BASE="file://$rel"; rc=$?
   [[ $rc -eq 0 ]] || tail -8 "$ROOT/last-sh.log"
   check "b3 control, right checksum: 'Checksum OK' and the install completes" all 'test $rc -eq 0' 'logged '\''Checksum OK'\'' "$ROOT/last-sh.log"' 'test -f "$L/versions/$TAG1/.installed"'
+  # A failed manifest download once ended install.sh silently, before its GitHub API fallback and its message.
+  mkshim curl 'exit 7'; mkclean b4; EXTRA_PATH="$SHIMDIR/curl.d"; run_sh; rc=$?; EXTRA_PATH=
+  check "b4 no network: says it could not reach GitHub, nothing written" all 'test $rc -ne 0' 'logged '\''Could not reach GitHub'\'' "$ROOT/last-sh.log"' 'untouched'
+  mkshim curl 'case "$*" in *api.github.com*) print "not json"; exit 0;; esac; exit 7'; mkclean b5; EXTRA_PATH="$SHIMDIR/curl.d"; run_sh; rc=$?; EXTRA_PATH=
+  check "b5 unreadable API answer: says how to download by hand, nothing written" all 'test $rc -ne 0' 'logged '\''Download it by hand'\'' "$ROOT/last-sh.log"' 'untouched'
 }
 
 # ----- c) low disk refuses before writing
