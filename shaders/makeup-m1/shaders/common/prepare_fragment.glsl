@@ -19,6 +19,9 @@ uniform float rainStrength;
 
 /* Ins / Outs */
 
+#ifdef FOG_COLOR_PASS
+    varying vec2 texcoord;
+#endif
 varying vec3 upVector;
 varying vec3 zenithSkyColor;
 varying vec3 horizonSkyColor;
@@ -42,9 +45,17 @@ void main() {
 
         dither = (dither - .5) * 0.0625;
 
+        // MakeUp M1: the fog colour is a quarter of the size, where noise would show as blocks
+        #ifdef FOG_COLOR_PASS
+            dither = 0.0;
+            vec2 screenPos = texcoord;
+        #else
+            vec2 screenPos = gl_FragCoord.xy * vec2(pixelSizeX, pixelSizeY);
+        #endif
+
         vec4 fragpos =
             gbufferProjectionInverse *
-            (vec4(gl_FragCoord.xy * vec2(pixelSizeX, pixelSizeY), gl_FragCoord.z, 1.0) * 2.0 - 1.0);
+            (vec4(screenPos, gl_FragCoord.z, 1.0) * 2.0 - 1.0);
         vec3 nfragpos = normalize(fragpos.xyz);
         float n_u = clamp(dot(nfragpos, upVector) + dither, 0.0, 1.0);
         vec3 blockColor =

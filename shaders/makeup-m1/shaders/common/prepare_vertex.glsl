@@ -17,6 +17,9 @@ uniform float rainStrength;
 
 /* Ins / Outs */
 
+#ifdef FOG_COLOR_PASS
+    varying vec2 texcoord;
+#endif
 varying vec3 upVector;
 varying vec3 zenithSkyColor;
 varying vec3 horizonSkyColor;
@@ -29,6 +32,9 @@ varying vec3 horizonSkyColor;
 
 void main() {
     gl_Position = gl_ModelViewProjectionMatrix * gl_Vertex;
+    #ifdef FOG_COLOR_PASS
+        texcoord = gl_MultiTexCoord0.xy;
+    #endif
 
     #include "/src/hi_sky.glsl"
     #include "/src/low_sky.glsl"

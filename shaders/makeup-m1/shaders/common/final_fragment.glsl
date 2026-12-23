@@ -11,7 +11,7 @@ colortex3 - TAA Averages history
 gaux1 - Screen-Space-Reflection
 gaux2 - Clouds texture
 gaux3 - Exposure, one pixel
-gaux4 - Fog auxiliar
+gaux4 - Fog colour, a quarter of the size
 
 const int noisetexFormat = RG8;
 const int colortex0Format = R11F_G11F_B10F;
@@ -29,7 +29,7 @@ const int colortex3Format = R11F_G11F_B10F;
 const int gaux1Format = R11F_G11F_B10F;
 const int gaux2Format = R8;
 const int gaux3Format = R16F;
-const int gaux4Format = R11F_G11F_B10F;
+const int gaux4Format = RGBA16F;
 const int colortex8Format = R11F_G11F_B10F;
 
 const int shadowcolor0Format = RGBA8;
