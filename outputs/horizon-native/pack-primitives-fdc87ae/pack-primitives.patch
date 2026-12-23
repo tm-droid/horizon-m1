@@ -20,15 +20,24 @@ index d81a043..f197ddc 100644
              lines,
              line_draw: None,
              hides_clouds,
-@@ -4549,6 +4553,62 @@ impl PackPost {
+@@ -4549,6 +4553,72 @@ impl PackPost {
          self.line_draw = lines.filter(|l| l.count > 0);
      }
  
-+    /// The format of colortex0 when native mod world primitives are drawn into it, over the
-+    /// depth the world's blit writes (`None`: they stay in the world's own pass, which this
-+    /// pack's passes then read).
++    /// The buffer the pack's picture is in while it draws the world: the one its terrain
++    /// program writes first (MakeUp's is colortex1), colortex0 for a pack without one.
++    fn scene_buffer(&self) -> usize {
++        self.terrain
++            .as_ref()
++            .and_then(|p| p.writes.iter().min_by_key(|w| w.0))
++            .map_or(0, |w| w.1)
++    }
++
++    /// The format of the scene's buffer when native mod world primitives are drawn into it,
++    /// over the depth the world's blit writes (`None`: they stay in the world's own pass,
++    /// which this pack's passes then read).
 +    pub fn primitives_format(&self, device: &wgpu::Device) -> Option<wgpu::TextureFormat> {
-+        let format = self.formats[0];
++        let format = self.formats[self.scene_buffer()];
 +        (self.blit.is_some()
 +            && self.blit_depth
 +            && holds_floats(format)
@@ -44,7 +53,7 @@ index d81a043..f197ddc 100644
 +        self.primitives = primitives;
 +    }
 +
-+    /// The frame's world primitives into colortex0 over the pack's depth, depth tested, after
++    /// The frame's world primitives into the scene's buffer over the pack's depth, depth tested, after
 +    /// the opaque and translucent geometry: Horizon's own geometry the pack knows nothing of.
 +    fn draw_primitives(&mut self, encoder: &mut wgpu::CommandEncoder) {
 +        let Some(primitives) = self.primitives.take() else {
@@ -53,10 +62,11 @@ index d81a043..f197ddc 100644
 +        let Some(targets) = self.targets.as_ref() else {
 +            return;
 +        };
-+        let Some(color) = targets.color[0]
++        let buffer = self.scene_buffer();
++        let Some(color) = targets.color[buffer]
 +            .as_ref()
-+            .map(|t| &t[usize::from(self.main & 1 != 0)])
-+            .filter(|_| targets.sizes[0] == targets.size)
++            .map(|t| &t[usize::from(self.main & 1 << buffer != 0)])
++            .filter(|_| targets.sizes[buffer] == targets.size)
 +        else {
 +            return;
 +        };
@@ -77,13 +87,13 @@ index d81a043..f197ddc 100644
 +            });
 +            primitives.draw(&mut pass);
 +        }
-+        self.mips_valid &= !1;
++        self.mips_valid &= !(1 << buffer);
 +    }
 +
      /// Whether the pack draws the clouds itself (or hides them).
      pub fn has_clouds(&self) -> bool {
          self.hides_clouds
-@@ -5536,6 +5596,7 @@ impl PackPost {
+@@ -5536,6 +5606,7 @@ impl PackPost {
                  .any(|(p, late)| p.is_some() && late)
          });
          let mut water_drawn = self.water.is_none() && self.weather.is_none() && !late_entities;
@@ -91,7 +101,7 @@ index d81a043..f197ddc 100644
          let mut shadow_drawn = false;
          for pass in &mut passes {
              if pass.group == Group::Setup && !self.setup_pending {
-@@ -5558,6 +5619,10 @@ impl PackPost {
+@@ -5558,6 +5629,10 @@ impl PackPost {
                  water_drawn = true;
                  self.draw_translucent(device, queue, encoder, size, terrain);
              }
@@ -102,7 +112,7 @@ index d81a043..f197ddc 100644
              if pass.group == Group::Deferred && !seen.0 {
                  seen.0 = true;
                  self.main ^= self.deferred_pre;
-@@ -5654,6 +5719,9 @@ impl PackPost {
+@@ -5654,6 +5729,9 @@ impl PackPost {
          if !water_drawn {
              self.draw_translucent(device, queue, encoder, size, terrain);
          }
