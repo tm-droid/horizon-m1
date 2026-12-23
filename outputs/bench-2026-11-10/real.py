@@ -235,6 +235,9 @@ def _run_once(idx, scen, b, tag, stage1=False):
         g.ctl("wait-ready", "240", timeout=245)
         rec["startup_s"] = round(time.time() - t0, 1)
         g.ctl("time", "1000"); g.ctl("look", "0", "15")
+        if ARGS.rain:
+            g.ctl("command", "weather rain 1d")  # the warm-up is longer than the fade
+        rec["rain"] = ARGS.rain
         rec["settle_s"] = g.settle()
         g.front()
         g.ctl("bench", 15, timeout=30)  # warmup
@@ -369,6 +372,7 @@ if __name__ == "__main__":
     ap.add_argument("--start", type=int, default=1)
     ap.add_argument("--variant", action="append", default=[])
     ap.add_argument("--windowed", action="store_true")
+    ap.add_argument("--rain", action="store_true", help="measure in rain")
     ap.add_argument("--drop", action="append", default=[], help="NAME:sub1|sub2 drops packs containing a substring")
     ap.add_argument("--sub", action="append", default=[], help="NAME:oldsubstr=>/path/new.zip")
     ap.add_argument("--uncapped", action="store_true", help="maxFps 260 instead of the player's cap")

@@ -121,6 +121,17 @@ def storm():
     ctl("options-set", "showSubtitles", "false")
 
 
+def cart():
+    """A cart held at full speed by powered rails: sparks at its wheels."""
+    cmd(f"fill {X-14} {Y-1} {Z+5} {X+14} {Y-1} {Z+5} redstone_block"); cmd(f"fill {X-14} {Y} {Z+5} {X+14} {Y} {Z+5} powered_rail[shape=east_west,powered=true]")
+    stand(f"{X}.5", Y, f"{Z}.5", 0, 25)
+    for k in range(3):
+        cmd(f"summon minecart {X-13}.5 {Y} {Z+5}.5 {{Motion:[1.0,0.0,0.0]}}")
+        for i in range(4): shot(f"cart-{k}-{i}", 0.12)
+        cmd("kill @e[type=minecart]")
+    note("minecart sparks", "LOOK", "cart-*.png")
+
+
 def glide():
     cmd("item replace entity @s armor.chest with elytra"); cmd("gamemode survival"); stand(f"{X}.5", 300, f"{Z}.5", 0, 0)
     time.sleep(0.8); tap("space"); time.sleep(0.8); shot("glide-straight")
@@ -197,7 +208,7 @@ def screens():
         time.sleep(0.2)
 
 
-ALL = [guards, items, pockets, shader, pets, steps, storm, glide, screens, places, alive]
+ALL = [guards, items, pockets, shader, pets, steps, storm, cart, glide, screens, places, alive]
 with bench.heavy_lock():
     rec["gate"] = str(bench.gate()); bench.BUILDS["T"] = A.version; bench.NAMES["T"] = "TEST"
     profile = bench.PROFILES / f"play-{A.out}-{int(time.time())}"; verify3.stage_user(profile)
