@@ -43,6 +43,20 @@ pub fn buttons(on: [bool; FEATURES.len()]) -> impl Iterator<Item = String> {
 pub const SLOT: f32 = 18.0;
 /// The slots of a vanilla shulker box.
 pub const BOX_SLOTS: usize = 27;
+/// The most rows a preview shows.
+pub const MAX_ROWS: usize = 9;
+
+/// The slots of the other vanilla blocks that keep items.
+pub fn vanilla_slots(name: &str) -> usize {
+    match name {
+        "hopper" => 5,
+        "dispenser" | "dropper" | "crafter" => 9,
+        "barrel" | "chest" | "trapped_chest" => BOX_SLOTS,
+        name if name.ends_with("copper_chest") => BOX_SLOTS,
+        // The grid grows to its last item.
+        _ => 1,
+    }
+}
 
 /// A box's slots as its own screen shows them: rows of nine.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -54,7 +68,8 @@ pub struct Grid {
 impl Grid {
     /// The grid of a box with `slots` slots, whose last item is in slot `last`.
     pub fn of(slots: usize, last: usize) -> Self {
-        let slots = slots.max(last + 1);
+        // A box of a mod or a custom item can hold more than fits on the screen.
+        let slots = slots.max(last + 1).min(9 * MAX_ROWS);
         Self { columns: slots.min(9), rows: slots.div_ceil(9) }
     }
     pub fn size(self) -> [f32; 2] {

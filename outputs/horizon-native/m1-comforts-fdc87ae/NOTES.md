@@ -22,7 +22,7 @@ The key is `toggle_shader`, default `key.keyboard.k`. It is listed on the mod's 
 
 ## How each works
 
-**Preview.** Boxes with items only. Slots come from the `gui/container/shulker_box` texture, so packs restyle them; `gui/sprites/container/slot` is the fallback. A box outside `minecraft:` uses the slot count its mod gives through `native_block_entity_container`, else 27. The grid grows if an item sits in a higher slot. Hidden contents (`tooltip_display`) stay hidden. If another mod already set a tooltip component, ours is left out.
+**Preview.** Any container item with items in it (up to 9 rows). Slots come from the `gui/container/shulker_box` texture, so packs restyle them; `gui/sprites/container/slot` is the fallback. A box outside `minecraft:` uses the slot count its mod gives through `native_block_entity_container`, else 27. The grid grows if an item sits in a higher slot. Hidden contents (`tooltip_display`) stay hidden. If another mod already set a tooltip component, ours is left out.
 
 **Slides.** Each frame `draw_slot_item` reports a slot, its stack and its position. A slot that gained an item in the same frame that another lost it gets a slide. While it runs, the slot draws only the items that have landed and the icon draws the rest, so the counts always add up to one stack. Held slots are drawn at the front `draw_hovered_slot_highlight` call, after all slots and before the highlight, carried stack and tooltip. Positions are read again each frame, so a resize or a moved panel is followed. A new menu, a closed screen or a slot seen for the first time starts without slides. Quick-craft drags are left to the game. Not covered: creative item tabs and the beacon, which draw their slots another way.
 

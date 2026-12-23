@@ -40,6 +40,11 @@ impl Steps {
 
     /// The client tick that just ended; `None` without a player or with the feature off.
     pub fn tick(&mut self, now: Option<Tick>) {
+        // The player did not tick (paused, its chunk still loading) in the middle of a rise: the
+        // camera is still between the same two heights, so the step must not age either.
+        if now.is_some_and(|now| self.last == Some(now) && now.from != now.to) {
+            return;
+        }
         for step in &mut self.active {
             step.age += 1;
         }
@@ -212,8 +217,12 @@ mod tests {
     fn a_tick_the_player_missed_does_not_repeat_the_step() {
         let up = walk(0.2, 64.0, 65.0);
         let mut steps = after(&[walk(0.0, 64.0, 64.0), up]);
+        let before = shown(&steps, &up, 0.1);
         steps.tick(Some(up));
         steps.tick(Some(up));
+        assert_eq!(shown(&steps, &up, 0.1), before);
+        steps.tick(Some(walk(0.4, 65.0, 65.0)));
+        steps.tick(Some(walk(0.6, 65.0, 65.0)));
         assert!(steps.is_empty());
     }
 

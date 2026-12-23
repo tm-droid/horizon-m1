@@ -98,9 +98,9 @@ pub(super) fn settings_click(game: &Game<'_>, mod_id: &str, button: usize) {
 
 // Shulker box preview.
 
-/// What the preview of `stack` shows; `None` for anything but a box with items in it.
+/// What the preview of `stack` shows; `None` for anything but a container with items in it.
 fn preview<'a>(game: &Game<'_>, stack: &'a ItemStack) -> Option<(&'a [(u8, ItemStack)], Grid)> {
-    if !on(PREVIEW) || !storage::is_shulker_box(&stack.item) {
+    if !on(PREVIEW) {
         return None;
     }
     let contents = stack.data()?.container.as_slice();
@@ -108,8 +108,11 @@ fn preview<'a>(game: &Game<'_>, stack: &'a ItemStack) -> Option<(&'a [(u8, ItemS
     if !TooltipDisplay::for_stack(stack).shows("minecraft:container") {
         return None;
     }
-    let slots = if stack.item.starts_with("minecraft:") {
+    let slots = if storage::is_shulker_box(&stack.item) && stack.item.starts_with("minecraft:") {
         BOX_SLOTS
+    } else if let Some(name) = stack.item.strip_prefix("minecraft:") {
+        // A chest, barrel, hopper... picked with what is in it.
+        comforts::vanilla_slots(name)
     } else {
         // A mod's box says how many slots its block has.
         let mut container = None;
@@ -156,6 +159,9 @@ pub(super) fn preview_draw(
         }
     }
     for (slot, item) in contents {
+        if usize::from(*slot) >= grid.columns * grid.rows {
+            continue;
+        }
         let [dx, dy] = grid.at(usize::from(*slot));
         game.native_gui_draw_item(batch, item, [x + dx + 1.0, y + dy + 1.0]);
     }
@@ -329,8 +335,14 @@ pub(super) fn key(game: &mut Game<'_>, key: &str, pressed: bool) {
     let last = LAST.with_borrow_mut(|last| last.get_or_insert_with(|| read_last(game)).clone());
     let message = match comforts::toggle(&picked, &last) {
         Toggle::Off => {
+            // A pick whose file is gone draws nothing already: say that, not that it went off.
+            let there = shader_pack_list::resolve(&Game::shader_packs_dir(), &picked).1.exists();
             pick(game, String::new());
-            "Shader off".to_owned()
+            if there {
+                "Shader off".to_owned()
+            } else {
+                format!("Shader pack not found: {}", comforts::pack_name(&picked))
+            }
         }
         Toggle::Nothing => "No shader pack picked yet".to_owned(),
         Toggle::On(pack) => {
