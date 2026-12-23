@@ -284,6 +284,7 @@ def _run_once(idx, scen, b, tag, stage1=False):
     if lg.exists():
         errs = [l for l in lg.read_text(errors="replace").splitlines() if "/ERROR]" in l or "panic" in l]
         rec["log_errors"] = len(errs)
+        rec["gpu_queue_log"] = [l for l in lg.read_text(errors="replace").splitlines() if "gpu queue:" in l][-40:]
         (rd / f"{label}.json").write_text(json.dumps(rec | {"log_error_lines": errs[:20]}, indent=2) + "\n")
     B.trash(profile)
     return rec
