@@ -72,3 +72,6 @@ AGENTS.md
 **/CODEX-HANDOFF-*.md
 /outputs/horizon-runtime/checkpoints/codex-*/
 /dist/fixpack/out/
+
+# Scratch source trees and unpacked archives used while developing patches.
+/outputs/tmp/
