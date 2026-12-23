@@ -114,9 +114,10 @@ def glide():
 
 
 def places():
+    cmd("gamerule send_command_feedback true")
     for biome in ("desert", "snowy_plains"):
-        r = json.dumps(cmd(f"execute as @s at @s run locate biome minecraft:{biome}")) + json.dumps(ctl("messages"))
-        m = re.findall(r"\[(-?\d+), (-?\d+|~), (-?\d+)\]", r)
+        r = json.dumps(cmd(f"locate biome minecraft:{biome}")); time.sleep(1.5); r += json.dumps(ctl("messages"))
+        m = [h for h in re.findall(r"\[(-?\d+), (-?\d+|~), (-?\d+)\]", r)]
         if not m: note(f"find {biome}", "INFO", r[-300:]); continue
         x, _, z = m[-1]; cmd("gamemode spectator"); cmd(f"tp @s {x} 120 {z}"); ctl("wait-ready", "120", timeout=125)
         cmd("gamemode creative"); cmd(f"execute positioned {x} 0 {z} positioned over motion_blocking run tp @s ~ ~ ~ 0 10"); shot(f"place-{biome}", 1.6)
@@ -128,7 +129,7 @@ def places():
 def steps():
     cmd("gamemode survival")
     for i in range(6): cmd(f"fill {X-2} {Y+i} {Z+4+i} {X-2} {Y+i} {Z+4+i} stone_stairs[facing=south]")
-    stand(f"{X-2}+0.5".replace(f"{X-2}+0.5", f"{X-2}.5"), Y, f"{Z+1}.5", 0, 0)
+    stand(f"{X-1}.5", Y, f"{Z+1}.5", 0, 0)  # x = -528.5 is block -529: below zero, block n starts at n
     ctl("hold", "w", 2.4, timeout=20); s = ctl("state"); expect("walks up six stairs", json.dumps(s).find(f"{Y+6}") > 0, json.dumps(s)[:260]); shot("stairs-top"); cmd("gamemode creative")
 
 
@@ -136,6 +137,8 @@ def screens():
     for page in ("controls", "keybinds", "key binds"):
         try: ctl("options", page); break
         except Exception as e: note(f"options {page}", "INFO", e)
+    b = next((w["id"] for w in ctl("ui")["widgets"] if "Key Binds" in str(w.get("label"))), None)
+    if b: ctl("click", b)
     shot("keys", 0.6); ids = [(w["id"], w.get("kind"), w.get("label")) for w in ctl("ui")["widgets"]]; note("widgets on the key page", "INFO", ids[:14])
     fields = [i for i in ids if i[1] == "field"]
     if fields: ctl("click", fields[0][0]); ctl("type", "zoom"); shot("keys-search", 0.6)

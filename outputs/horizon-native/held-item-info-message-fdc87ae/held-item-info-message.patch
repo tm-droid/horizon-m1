@@ -1,0 +1,14 @@
+diff --git a/hook.rs b/hook.rs
+--- a/hook.rs
++++ b/hook.rs
+@@ -7,6 +7,10 @@
+     if layer != "minecraft:selected_item_name" || game.player.is_none() {
+         return;
+     }
++    // The line above the hotbar ("Shader off", a bed's answer) shows in the same place.
++    if game.titles.overlay.is_some() && game.titles.overlay_time > 0 {
++        return;
++    }
+     let Some(stack) = game.held().filter(|s| s.count > 0) else {
+         return;
+     };

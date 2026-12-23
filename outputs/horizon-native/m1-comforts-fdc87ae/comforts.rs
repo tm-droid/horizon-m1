@@ -110,6 +110,25 @@ pub fn pack_name(name: &str) -> &str {
     }
 }
 
+/// Which of a tooltip's lines list a box's contents, given how many items its first stacks hold
+/// (vanilla names five, then says how many more there are): the grid shows them all. The name on
+/// the first line is never one of them.
+pub fn listed(lines: &[String], counts: &[String]) -> Option<std::ops::Range<usize>> {
+    let shown = counts.len().min(5);
+    if shown == 0 {
+        return None;
+    }
+    let names = |at: usize| {
+        lines[at..at + shown]
+            .iter()
+            .zip(counts)
+            .all(|(line, count)| line.split(' ').next() == Some(count))
+    };
+    let start = (1..(lines.len() + 1).saturating_sub(shown)).find(|&at| names(at))?;
+    let more = usize::from(counts.len() > 5 && start + shown < lines.len());
+    Some(start..start + shown + more)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -150,6 +169,20 @@ mod tests {
         assert_eq!(toggle("a.zip", "b.zip"), Toggle::Off);
         assert_eq!(toggle("", "a.zip"), Toggle::On("a.zip"));
         assert_eq!(toggle("", ""), Toggle::Nothing);
+    }
+
+    #[test]
+    fn a_boxs_list_is_found_after_its_name() {
+        let own = |v: &[&str]| v.iter().map(|s| (*s).to_owned()).collect::<Vec<_>>();
+        let counts = own(&["1", "2", "3", "4", "5", "6"]);
+        let lines = own(&["3 Boxes", "1 x A", "2 x B", "3 x C", "4 x D", "5 x E", "and 1 more...", "Minecraft"]);
+        assert_eq!(listed(&lines, &counts), Some(1..7));
+        assert_eq!(listed(&own(&["1 x A", "Lore", "1 x A"]), &counts[..1]), Some(2..3));
+        assert_eq!(listed(&own(&["Box", "Lore"]), &counts), None);
+        assert_eq!(listed(&own(&["Box"]), &counts[..1]), None);
+        assert_eq!(listed(&own(&["Box", "1 x A"]), &[]), None);
+        // 12 is not 1.
+        assert_eq!(listed(&own(&["Box", "12 x A"]), &counts[..1]), None);
     }
 
     #[test]

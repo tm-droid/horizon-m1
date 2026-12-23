@@ -122,6 +122,20 @@ fn preview<'a>(game: &Game<'_>, stack: &'a ItemStack) -> Option<(&'a [(u8, ItemS
     Some((contents, Grid::of(slots, last)))
 }
 
+/// The grid shows what the box's lines would list.
+pub(super) fn preview_lines(game: &Game<'_>, stack: &ItemStack, lines: &mut Vec<(Text, u32)>) {
+    let Some((contents, _)) = preview(game, stack) else {
+        return;
+    };
+    let mut slots: Vec<&(u8, ItemStack)> = contents.iter().collect();
+    slots.sort_by_key(|(slot, _)| *slot);
+    let counts: Vec<String> = slots.iter().map(|(_, item)| item.count.to_string()).collect();
+    let texts: Vec<String> = lines.iter().map(|(text, _)| text.plain()).collect();
+    if let Some(range) = comforts::listed(&texts, &counts) {
+        lines.drain(range);
+    }
+}
+
 pub(super) fn preview_size(game: &Game<'_>, stack: &ItemStack, size: &mut Option<[f32; 2]>) {
     // One component per tooltip: another mod's stays.
     if size.is_none()
