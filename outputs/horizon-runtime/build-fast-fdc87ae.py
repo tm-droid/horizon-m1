@@ -50,6 +50,7 @@ MODS = [
     ("cem_alias", None, "local: outputs/horizon-native/cem-alias-fdc87ae"),
     ("m1_comforts", None, "local: outputs/horizon-native/m1-comforts-fdc87ae"),
     ("m1_moments", None, "local: outputs/horizon-native/m1-moments-fdc87ae"),
+    ("m1_handy", None, "local: outputs/horizon-native/m1-handy-fdc87ae"),
 ]
 
 
