@@ -64,3 +64,4 @@ fix9-21-block-sprites-make-the-mip-chains-on-several
 fix9-22-custom-entity-models-rot-x-is-lerped-within
 fix9-23-elder-guardian-and-phantom-culling-bounds-gr
 fix9-24-wait-for-the-gpu-before-reading-the-mouse-ho
+fix9-25-shader-packs-faces-whose-render-type-culls-b

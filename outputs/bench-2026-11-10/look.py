@@ -15,6 +15,7 @@ import bench, verify3  # noqa: E402
 ap = argparse.ArgumentParser()
 ap.add_argument("version"); ap.add_argument("out")
 ap.add_argument("--shader"); ap.add_argument("--env", action="append", default=[]); ap.add_argument("--only")
+ap.add_argument("--pack-opt", action="append", default=[], help="K=V of the running shader pack")
 ap.add_argument("--show", action="store_true", help="also shoot the resource pack showroom")
 ap.add_argument("--packs", default="", help="comma list of pack zips to add on top (last wins)")
 ap.add_argument("--under", default="", help="PACK.zip=NAME;...: add the pack just below the enabled pack whose name holds NAME")
@@ -63,7 +64,9 @@ def main():
         rec["gate"] = str(bench.gate())
         profile = bench.PROFILES / f"look-{A.out}-{int(time.time())}"
         rec["picked"] = verify3.stage_user(profile)
-        if A.shader:
+        if A.shader == "none":
+            bench.override(profile / "horizon-graphics.txt", {"pickedShaderPack": ""})
+        elif A.shader:
             for f in (A.shader, A.shader + ".txt"):
                 src = verify3.GAME / "shaderpacks" / f
                 if src.exists() and not (profile / "shaderpacks" / f).exists():
@@ -80,6 +83,14 @@ def main():
         if plan:
             bench.override(profile / "options.txt", {"resourcePacks": json.dumps(sel, ensure_ascii=False)})
         rec["packs"] = plan
+        if A.pack_opt:
+            f = profile / "shaderpacks" / ((A.shader or rec["picked"]) + ".txt")
+            kept = [l for l in f.read_text().splitlines() if l.split("=")[0] not in {o.split("=")[0] for o in A.pack_opt}]
+            f.write_text("\n".join(kept + A.pack_opt) + "\n")
+        # The idle limiter would hold every scene after the first minute at 20 fps.
+        idle = profile / "config/dynamic-fps-for-rust.json"
+        if idle.exists():
+            idle.write_text(json.dumps({**json.loads(idle.read_text()), "enabled": False}, indent=2))
         bench.CUR_ENV.clear(); bench.CUR_ENV.update(dict(e.split("=", 1) for e in A.env))
         was = bench.get_mute(); bench.mute(True)
         g = bench.Game("T", profile, "look")
@@ -96,16 +107,21 @@ def main():
             except Exception as e: rec["errors"].append(f"shot {name}: {str(e)[:160]}")
 
         def go(pos, yaw, pitch, dim="overworld"):
-            cmd(f"execute in minecraft:{dim} run tp @s {pos}")
+            # A spectator doesn't fall: the floor comes after the teleport.
+            cmd("gamemode spectator"); cmd(f"execute in minecraft:{dim} run tp @s {pos}")
             g.ctl("wait-ready", "240", timeout=245); g.ctl("look", yaw, pitch)
+
+        def land(pos): cmd("gamemode creative"); cmd(f"tp @s {pos}")
         try:
             g.wait_socket(); g.ctl("wait-ready", "240", timeout=245); g.settle(); g.front()
-            for c in ("gamerule advance_time false", "gamerule advance_weather false", "weather clear", "time set 3000"): cmd(c)
+            g.ctl("wait-ready", "240", timeout=245)
+            for c in ("gamerule send_command_feedback false", "gamerule spawn_mobs false", "gamerule advance_time false", "gamerule advance_weather false", "weather clear", "time set 3000"): cmd(c)
             g.ctl("look", 0, 15); shot("day-wide", 4)
             cmd("weather rain"); shot("rain-wide", 9); cmd("weather clear")
             cmd("time set 18000"); g.ctl("look", 0, -35); shot("stars", 9); cmd("time set 12500"); g.ctl("look", 90, 0); shot("sunset", 4)
             cmd("time set 3000"); go(f"{X}.5 {Y} {Z}.5", 0, 8)
             for c in SET: cmd(c)
+            land(f"{X}.5 {Y} {Z}.5")
             shot("set-day", 5)
             cmd("time set 18000"); shot("set-night", 5); cmd("time set 3000")
             cmd("weather rain"); shot("set-rain", 9); cmd("weather clear")

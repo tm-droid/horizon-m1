@@ -1,0 +1,139 @@
+diff --git a/crates/horizon-client-render/src/gfx/pack_entities.rs b/crates/horizon-client-render/src/gfx/pack_entities.rs
+index 0a28bca..b88f02a 100644
+--- a/crates/horizon-client-render/src/gfx/pack_entities.rs
++++ b/crates/horizon-client-render/src/gfx/pack_entities.rs
+@@ -28,6 +28,16 @@ pub fn buffers() -> [Option<wgpu::VertexBufferLayout<'static>>; 1] {
+     })]
+ }
+ 
++/// The faces whose render type culls back faces (`mesher::CULL_BACK`, `SHADED_CULL_W`) leave
++/// the screen when their back is to the eye, as `entity.wgsl` discards them: a model may lie
++/// inside a box turned inside out, its outline, which would otherwise cover it. A shadow
++/// camera's projection is not in perspective ([2][3] is 0) and sees both sides, as terrain's.
++const HIDE_BACKS: &str =
++    "    if (((hz_v_normal.w > 0.0 && hz_v_normal.w < 0.5) || (hz_v_normal.w < 0.0 && hz_v_normal.w > -0.996))\n        \
++         && hz_ProjectionMatrix[2][3] < 0.0\n        \
++         && dot(mat3(hz_ModelViewMatrix) * hz_n, (hz_ModelViewMatrix * vec4(hz_p0, 1.0)).xyz) > 0.0)\n        \
++         gl_Position = vec4(2.0, 2.0, 2.0, 1.0);\n";
++
+ /// What `gbuffers_entities` and `gbuffers_block` read from an entity vertex: camera-relative
+ /// position, the shared atlas's UV, colour, light (block, sky in 16ths) and the world-oriented
+ /// normal. The quad's corners, read from the same vertices at set 1, give the face normal where
+@@ -65,8 +75,9 @@ pub fn inputs() -> horizon_shaders::GbuffersInputs {
+     let body = format!(
+         "    hz_vi = uint(gl_VertexIndex);\n    \
+          uint hz_q = (uint(gl_VertexIndex) & ~3u) * {words}u;\n    \
+-         vec3 hz_e1 = {p1} - {p0};\n    \
+-         vec3 hz_e2 = {p2} - {p0};\n    \
++         vec3 hz_p0 = {p0};\n    \
++         vec3 hz_e1 = {p1} - hz_p0;\n    \
++         vec3 hz_e2 = {p2} - hz_p0;\n    \
+          vec2 hz_t0 = {t0};\n    \
+          vec2 hz_d1 = {t1} - hz_t0;\n    \
+          vec2 hz_d2 = {t2} - hz_t0;\n    \
+@@ -116,7 +127,7 @@ pub fn inputs() -> horizon_shaders::GbuffersInputs {
+             .iter()
+             .map(|&(n, v)| (n.to_owned(), v.to_owned()))
+             .collect(),
+-        after: String::new(),
++        after: HIDE_BACKS.to_owned(),
+         // Cutout, as vanilla's entity types mostly are (OQ-23): the loader's test at 0.1.
+         alpha_test: Some(horizon_shaders::AlphaTest {
+             op: ">",
+@@ -144,7 +155,12 @@ pub fn geometry_inputs() -> horizon_shaders::GeometryInputs {
+          hz_v_normal = unpackSnorm4x8(hz_entity_vertices[hz_pw + 8u]);\n"
+     );
+     horizon_shaders::GeometryInputs {
+-        inputs: inputs(),
++        // The geometry stage runs in the shadow pass alone, which hides no backs, and reads
++        // its vertices outside `main`.
++        inputs: horizon_shaders::GbuffersInputs {
++            after: String::new(),
++            ..inputs()
++        },
+         pull,
+         // Quad `c / 6`, corner 0, 1, 2, 0, 2, 3 of it.
+         index:
+diff --git a/crates/horizon-client-render/src/gfx/pack_post/depth_test.rs b/crates/horizon-client-render/src/gfx/pack_post/depth_test.rs
+index ea288d1..0456574 100644
+--- a/crates/horizon-client-render/src/gfx/pack_post/depth_test.rs
++++ b/crates/horizon-client-render/src/gfx/pack_post/depth_test.rs
+@@ -424,6 +424,78 @@ fn check(sampler: &str, stage: Stage, scene: Scene, expected: [u8; 4]) {
+     all_pixels(&actual, expected, &format!("{sampler} {stage:?} {scene:?}"));
+ }
+ 
++#[test]
++fn a_face_marked_to_cull_shows_from_the_front_only() {
++    let Some(gpu) = Gpu::new() else {
++        eprintln!("DEPTH_FIXTURE_NO_ADAPTER");
++        return;
++    };
++    let shown = |normal: [i8; 4], turned: bool| {
++        let color = gpu.texture(T::Rgba8Unorm);
++        let depth = gpu.texture(T::Depth32Float);
++        gpu.clear(&color, &depth, 0.3);
++        let files = [
++            ("shaders.properties", "blend.gbuffers_hand=off\n"),
++            ("final.vsh", VERTEX),
++            ("final.fsh", "#version 120\nuniform sampler2D colortex0;varying vec2 uv;void main(){gl_FragColor=texture2D(colortex0,uv);}"),
++            ("gbuffers_hand.vsh", "#version 120\nvoid main(){gl_Position=vec4(gl_Vertex.xy,-0.6,1.0);}"),
++            ("gbuffers_hand.fsh", "#version 120\n/* DRAWBUFFERS:0 */\nvoid main(){gl_FragData[0]=vec4(0.0,1.0,0.0,1.0);}"),
++        ];
++        let mut post = gpu.load(
++            files.map(|(n, c)| (n.to_owned(), c.to_owned())).to_vec(),
++            World {
++                atlas: None,
++                material_maps: None,
++                lightmap: color.clone(),
++                terrain: None,
++                block_ids: &[],
++                sprite_rects: &[],
++                celestial: None,
++                gui_size: SIZE,
++                clouds: None,
++                weather: false,
++                hand: true,
++            },
++            horizon_shaders::GameInputs {
++                hand: Some(crate::gfx::pack_hand::inputs()),
++                ..Default::default()
++            },
++        );
++        assert!(post.hand.is_some(), "{:?}", post.notes);
++        // One block ahead of the eye, counter-clockwise as seen from it unless `turned`.
++        let mut quad = [[-1., -1., -1.], [1., -1., -1.], [1., 1., -1.], [-1., 1., -1.]].map(|pos| {
++            crate::mesher::Vertex {
++                pos,
++                uv: [0.; 2],
++                layer: 0,
++                color: u32::MAX,
++                light: 0,
++                normal,
++                glint_uv: [0.; 2],
++            }
++        });
++        if turned {
++            quad.reverse();
++        }
++        let hud = HudBatch::new(SIZE);
++        let mut frame = fixture_frame(&hud);
++        frame.hand = &quad;
++        let pixels = gpu.render(&mut post, &color, &depth, &frame, &mut |_, _, _, _| {});
++        let green = pixels.iter().filter(|p| **p == [0, 255, 0, 255]).count();
++        assert!(green == 0 || green == pixels.len(), "{green} pixels");
++        green != 0
++    };
++    let shaded = [0, 0, 127, crate::mesher::SHADED_CULL_W];
++    for marked in [crate::mesher::CULL_BACK, shaded] {
++        assert!(shown(marked, false), "{marked:?} from the front");
++        assert!(!shown(marked, true), "{marked:?} from the back");
++    }
++    // Two-sided and unmarked faces keep both sides.
++    for both in [[0, 0, 127, -127], [0; 4], [0, 0, 127, 127]] {
++        assert!(shown(both, false) && shown(both, true), "{both:?}");
++    }
++}
++
+ #[test]
+ fn hand_is_in_depth1_and_excluded_from_depth2() {
+     check(
