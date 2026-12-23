@@ -1,0 +1,353 @@
+diff --git a/crates/horizon-client-render/src/connected.rs b/crates/horizon-client-render/src/connected.rs
+index ce59075..1bc5e04 100644
+--- a/crates/horizon-client-render/src/connected.rs
++++ b/crates/horizon-client-render/src/connected.rs
+@@ -56,6 +56,8 @@ pub struct Overlay {
+ struct LoadedRule {
+     rule: Rule,
+     tiles: Vec<TileLayer>,
++    /// By tile: the rules whose `matchTiles` name it (a range of `lists`), which chain on it.
++    chain: Vec<(u32, u32)>,
+     overlay: OverlayJoin,
+ }
+ 
+@@ -188,6 +190,7 @@ impl ConnectedTextures {
+                     Ok(tiles) => Some(LoadedRule {
+                         rule,
+                         tiles,
++                        chain: Vec::new(),
+                         overlay: OverlayJoin::default(),
+                     }),
+                     Err(e) => {
+@@ -292,10 +295,23 @@ impl ConnectedTextures {
+         let mut by_layer: Vec<Vec<u16>> = Vec::new();
+         // Block rules by the block each entry names, so a state tests only its own.
+         let mut by_block: HashMap<&str, Vec<u16>> = HashMap::new();
++        // Tile rules by the sprite or tile file each names, for chaining on a picked tile.
++        let mut by_name: HashMap<String, Vec<u16>> = HashMap::new();
+         for (i, r) in out.rules.iter().enumerate() {
+             let i = i as u16;
+             for tile in &r.rule.match_tiles {
+-                if let Some(l) = layer(&sprite_name(tile)) {
++                let name = sprite_name(tile);
++                let list = by_name.entry(name.clone()).or_default();
++                if list.last() != Some(&i) {
++                    list.push(i);
++                }
++                // A tile file (`./1.png`) is no model's sprite: only chaining reaches it, by
++                // name. By layer it would match every face whose sprite has the same pixels
++                // (identical stills share a layer: Conquest's blank placeholders, dozens).
++                if !name.contains(':') {
++                    continue;
++                }
++                if let Some(l) = layer(&name) {
+                     let l = l as usize;
+                     if by_layer.len() <= l {
+                         by_layer.resize(l + 1, Vec::new());
+@@ -316,6 +332,26 @@ impl ConnectedTextures {
+             let range = push_list(&mut out.lists, &list);
+             out.by_layer.push(range);
+         }
++        let by_name: HashMap<String, (u32, u32)> = by_name
++            .into_iter()
++            .map(|(name, list)| (name, push_list(&mut out.lists, &list)))
++            .collect();
++        // Set at the end: `by_block` borrows the rules' names.
++        let chains: Vec<Vec<(u32, u32)>> = out
++            .rules
++            .iter()
++            .map(|r| {
++                r.rule
++                    .tiles
++                    .iter()
++                    .map(|t| match t {
++                        Tile::Texture(path) => by_name.get(&sprite_name(path)).copied(),
++                        _ => None,
++                    })
++                    .map(Option::unwrap_or_default)
++                    .collect()
++            })
++            .collect();
+         let mut list = Vec::new();
+         for state in states {
+             let Some((name, props)) = state else {
+@@ -355,6 +391,9 @@ impl ConnectedTextures {
+             let range = push_list(&mut out.lists, &list);
+             out.by_state.push(range);
+         }
++        for (r, chain) in out.rules.iter_mut().zip(chains) {
++            r.chain = chain;
++        }
+         out
+     }
+ 
+@@ -392,9 +431,11 @@ impl ConnectedTextures {
+     }
+ 
+     fn list(&self, ranges: &[(u32, u32)], i: usize) -> &[u16] {
+-        ranges.get(i).map_or(&[], |&(start, len)| {
+-            &self.lists[start as usize..(start + len) as usize]
+-        })
++        ranges.get(i).map_or(&[], |&range| self.range(range))
++    }
++
++    fn range(&self, (start, len): (u32, u32)) -> &[u16] {
++        &self.lists[start as usize..(start + len) as usize]
+     }
+ 
+     /// What the `face` of the block `state` at `pos` draws, for a quad with sprite `layer`.
+@@ -441,7 +482,7 @@ impl ConnectedTextures {
+             let r = &self.rules[usize::from(i)];
+             if (block || r.rule.match_blocks.is_empty())
+                 && (tile || r.rule.match_tiles.is_empty())
+-                && let Some(pick) = self.apply(
++                && let Some((pick, index)) = self.apply(
+                     r,
+                     state,
+                     layer,
+@@ -454,7 +495,7 @@ impl ConnectedTextures {
+                 )
+             {
+                 // "Tiles output by CTM rules can also be matched by another rule": once, by the
+-                // tile rules naming the picked tile (and this block, if they name blocks).
++                // tile rules naming the picked tile by name (and this block, if they name blocks).
+                 // A tile on the face's own sprite (`tiles=stone`) is no new tile.
+                 let Pick::Tile(TileLayer::Layer { layer: picked, .. }) = pick else {
+                     return pick;
+@@ -467,7 +508,7 @@ impl ConnectedTextures {
+                 // again: an overlay would draw twice.
+                 let first = self.list(&self.by_layer, layer as usize);
+                 let again = self
+-                    .list(&self.by_layer, picked as usize)
++                    .range(r.chain.get(index).copied().unwrap_or_default())
+                     .iter()
+                     .map(|&j| (j, &self.rules[usize::from(j)]))
+                     .filter(|&(j, r)| {
+@@ -488,8 +529,8 @@ impl ConnectedTextures {
+                         &texture,
+                         &mut overlay,
+                     ) {
+-                        Some(Pick::Keep) => return pick,
+-                        Some(chained) => return chained,
++                        Some((Pick::Keep, _)) => return pick,
++                        Some((chained, _)) => return chained,
+                         None => {}
+                     }
+                 }
+@@ -512,7 +553,7 @@ impl ConnectedTextures {
+         biome: &impl Fn() -> Option<&'b str>,
+         texture: &impl Fn() -> Option<Axes>,
+         overlay: &mut impl FnMut(Overlay),
+-    ) -> Option<Pick> {
++    ) -> Option<(Pick, usize)> {
+         let rule = &r.rule;
+         // `Rule::applies_at`, with the biome looked up only for rules that test one. Rules with
+         // a custom name are not loaded.
+@@ -602,7 +643,7 @@ impl ConnectedTextures {
+                         return if quarters.contains(&TileLayer::Skip) {
+                             None
+                         } else {
+-                            Some(Pick::Quarters(quarters))
++                            Some((Pick::Quarters(quarters), 0))
+                         };
+                     }
+                 }
+@@ -617,7 +658,7 @@ impl ConnectedTextures {
+                     return None;
+                 }
+                 if !joins([0, 1, 0]) {
+-                    return Some(Pick::Keep);
++                    return Some((Pick::Keep, 0));
+                 }
+                 0
+             }
+@@ -644,8 +685,8 @@ impl ConnectedTextures {
+         }
+         match tile(index) {
+             TileLayer::Skip => None,
+-            TileLayer::Default => Some(Pick::Keep),
+-            t => Some(Pick::Tile(t)),
++            TileLayer::Default => Some((Pick::Keep, index)),
++            t => Some((Pick::Tile(t), index)),
+         }
+     }
+ }
+@@ -675,6 +716,7 @@ mod tests {
+             .enumerate()
+             .map(|(n, rule)| LoadedRule {
+                 overlay: OverlayJoin::default(),
++                chain: Vec::new(),
+                 tiles: rule
+                     .tiles
+                     .iter()
+@@ -722,6 +764,10 @@ mod tests {
+                 "assets/minecraft/optifine/ctm/b0.png" => Some(2000),
+                 // And `a0` of the first rule.
+                 "assets/minecraft/optifine/ctm/a0.png" => Some(1000),
++                // Two blank placeholders with the same pixels, so one layer: the tile `grass/1`
++                // of the third rule (`chaining_follows_the_tile_not_its_pixels`).
++                "assets/minecraft/optifine/ctm/grass/1.png"
++                | "assets/minecraft/optifine/ctm/aaa/1.png" => Some(3000),
+                 _ => None,
+             },
+         )
+@@ -1176,6 +1222,31 @@ mod tests {
+         assert_eq!(pick_in(&ctm, 1, 3, Face::Up, &[]), tile(2000));
+     }
+ 
++    #[test]
++    fn chaining_follows_the_tile_not_its_pixels() {
++        // Conquest's grass top: a placeholder tile that a rule beside it replaces. Another
++        // folder's placeholder has the same pixels, hence the same layer, and its rule sorts
++        // first; it must not draw on the grass.
++        let ctm = world(&[
++            (
++                "grass/top.properties",
++                "matchTiles=glass\nmethod=fixed\ntiles=1",
++            ),
++            (
++                "grass/random_1.properties",
++                "matchTiles=./1.png\nmethod=fixed\ntiles=17\nfaces=top",
++            ),
++            (
++                "aaa/random_1.properties",
++                "matchTiles=./1.png\nmethod=fixed\ntiles=5\nfaces=top",
++            ),
++        ]);
++        // Rules in path order: aaa/random_1 (1000), grass/random_1 (2000), grass/top (3000).
++        assert_eq!(pick_in(&ctm, 1, 3, Face::Up, &[]), tile(2000));
++        // A face whose own sprite has a placeholder's pixels is no placeholder.
++        assert_eq!(pick_in(&ctm, 2, 3000, Face::Up, &[]), Pick::Keep);
++    }
++
+     #[test]
+     fn orient_texture_follows_the_quads_uvs() {
+         let rule = |orient: &str| {
+diff --git a/crates/horizon-client-render/src/mesher.rs b/crates/horizon-client-render/src/mesher.rs
+index 0b70bd2..5d9a70d 100644
+--- a/crates/horizon-client-render/src/mesher.rs
++++ b/crates/horizon-client-render/src/mesher.rs
+@@ -1958,22 +1958,14 @@ impl Mesher<'_> {
+             translucent: face.translucent,
+             opaque: face.opaque,
+         };
+-        // A tile keeps the quad's forced translucency; `<skip>` and `<default>` are its own.
+-        let tile = |t: TileLayer| match t {
+-            TileLayer::Layer {
+-                layer,
+-                translucent,
+-                opaque,
+-            } => TileLayer::Layer {
+-                layer,
+-                translucent: translucent || q.render_type.is_none() && q.material.force_translucent,
+-                opaque,
+-            },
+-            TileLayer::Skip | TileLayer::Default => own,
+-        };
++        let own_translucent = self.translucent(own);
++        let tile = |t: TileLayer| in_face_pass(t, own, own_translucent);
+         match pick {
+             Pick::Keep => self.quad(out, solid_leaves, own, corners.map(|c| c.0), tint),
+-            Pick::Tile(t) => self.quad(out, solid_leaves, tile(t), corners.map(|c| c.0), tint),
++            Pick::Tile(t) => {
++                let v = corners.map(|c| c.0);
++                self.quad_as(out, solid_leaves, tile(t), v, false, tint);
++            }
+             Pick::Quarters(tiles) => {
+                 let cuts = cuts(&corners);
+                 for s in cuts.windows(2) {
+@@ -1982,7 +1974,7 @@ impl Mesher<'_> {
+                             .map(|(s, t)| bilinear(&corners, s, t));
+                         let quarter = quarter_of(&piece);
+                         let piece = piece.map(|c| c.0);
+-                        self.quad(out, solid_leaves, tile(tiles[quarter]), piece, tint);
++                        self.quad_as(out, solid_leaves, tile(tiles[quarter]), piece, false, tint);
+                     }
+                 }
+             }
+@@ -1995,12 +1987,7 @@ impl Mesher<'_> {
+         if count == 0 {
+             return;
+         }
+-        let face_translucent = match pick {
+-            Pick::Keep => self.translucent(own),
+-            Pick::Tile(t) => self.translucent(tile(t)),
+-            Pick::Quarters(tiles) => tiles.into_iter().any(|t| self.translucent(tile(t))),
+-            Pick::Nothing => false,
+-        };
++        let face_translucent = !matches!(pick, Pick::Nothing) && own_translucent;
+         // Overlay tiles face the standard way too (Continuity: "overlay textures always have the
+         // standard orientation"), whatever turns the model's own UVs (dirt's and sand's random
+         // rotations).
+@@ -2150,6 +2137,24 @@ fn cuts(c: &[(TerrainVertex, [f32; 2]); 4]) -> Cuts {
+     }
+     out
+ }
++/// Tile `t` as drawn over a face whose own sprite is `own`, in the face's pass
++/// (`own_translucent`): CTM picks a texture, not a render layer (OptiFine draws a tile in the
++/// block's). `opaque` stays the tile's own, so one with see-through texels keeps its alpha test
++/// (no `OPAQUE_LAYER`) over a solid face. `<skip>` and `<default>` are the face's own sprite.
++fn in_face_pass(t: TileLayer, own: TileLayer, own_translucent: bool) -> TileLayer {
++    let t = match t {
++        TileLayer::Skip | TileLayer::Default => own,
++        t => t,
++    };
++    match t {
++        TileLayer::Layer { layer, opaque, .. } => TileLayer::Layer {
++            layer,
++            translucent: own_translucent,
++            opaque,
++        },
++        t => t,
++    }
++}
+ /// The UV a vanilla cube's face gives the block-local point `p` (`BlockElement`'s default UVs),
+ /// in sprite units: up is north on the top face, south on the bottom one, and up on the sides.
+ fn standard_uv(facing: horizon_assets::model::Direction, [x, y, z]: [f32; 3]) -> [f32; 2] {
+@@ -2274,6 +2279,46 @@ mod quarter_tests {
+         );
+     }
+ 
++    #[test]
++    fn a_tile_draws_in_its_faces_pass() {
++        // Conquest's grass blade tile: a few partly clear texels, over an opaque face.
++        let blade = TileLayer::Layer {
++            layer: 5,
++            translucent: true,
++            opaque: false,
++        };
++        let face = |translucent| TileLayer::Layer {
++            layer: 1,
++            translucent,
++            opaque: !translucent,
++        };
++        let cut = TileLayer::Layer {
++            layer: 5,
++            translucent: false,
++            opaque: false,
++        };
++        assert_eq!(in_face_pass(blade, face(false), false), cut);
++        // Over stained glass the tile blends, as the face does.
++        let blend = TileLayer::Layer {
++            layer: 5,
++            translucent: true,
++            opaque: false,
++        };
++        assert_eq!(in_face_pass(blade, face(true), true), blend);
++        assert_eq!(
++            in_face_pass(TileLayer::Default, face(false), false),
++            face(false)
++        );
++        // `<default>` over a sprite that blends by its pixels alone (`translucent_layers`)
++        // blends with the tiles beside it.
++        let blended = TileLayer::Layer {
++            layer: 1,
++            translucent: true,
++            opaque: true,
++        };
++        assert_eq!(in_face_pass(TileLayer::Default, face(false), true), blended);
++    }
++
+     #[test]
+     fn overlays_take_the_cubes_own_uvs() {
+         use horizon_assets::model::Direction as D;

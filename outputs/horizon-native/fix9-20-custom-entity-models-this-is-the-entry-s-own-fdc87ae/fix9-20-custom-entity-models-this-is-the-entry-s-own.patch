@@ -1,0 +1,66 @@
+diff --git a/crates/horizon-client/src/mobs/cem.rs b/crates/horizon-client/src/mobs/cem.rs
+index fa0e5bd..83b1b83 100644
+--- a/crates/horizon-client/src/mobs/cem.rs
++++ b/crates/horizon-client/src/mobs/cem.rs
+@@ -652,13 +652,10 @@ impl CemLayer {
+                 // beside the pack's own.
+                 hide_unnamed(node, &named);
+             }
+-            // A replacing entry stands in for the vanilla part; an attached one is its own.
+-            let this = if p.attach {
+-                bone.name.clone()
+-            } else {
+-                target.clone()
+-            };
+-            entries.push((this, target, p.animations.as_slice()));
++            // `this` is the entry's own bone, replacing or attached ("current custom model",
++            // `cem_animation.txt`); `part` the vanilla part it hangs on. Conquest's pig writes
++            // `this.tx` = its `translate`: on the vanilla head that flung the head 7 px off.
++            entries.push((bone.name.clone(), target, p.animations.as_slice()));
+             node.children.push(bone);
+         }
+         // A submodel's own id beats a vanilla alias of the same name: Fresh Animations' ravager
+@@ -1121,6 +1118,24 @@ mod tests {
+         assert_eq!(attached(&models, "zombie_baby#main", "body"), Some(true));
+     }
+ 
++    #[test]
++    fn this_is_a_replacing_entrys_own_bone() {
++        // Conquest's pig: the head replaced, posed through `this`.
++        let pig = r#"{"models": [{"part": "head", "translate": [5, 9.7, -11],
++            "boxes": [{"coordinates": [-11, -14, 3, 8, 8, 8], "uvNorth": [8, 8, 16, 16]}],
++            "animations": [{"this.tx": "7"}]}]}"#;
++        let tree = plane("root", vec![plane("head", vec![])]);
++        let files = [("optifine/cem/pig.jem", pig)];
++        let models = models("this-bone", &files, &["pig#main"], &tree);
++        let layer = models.layer("pig#main").unwrap();
++        let mut poses = super::super::anim::Poses::new(&layer.model);
++        let animation = layer.animation.as_ref().unwrap();
++        animation.run_with(1, 1, |_| {}, &mut poses);
++        // `this.tx` writes the pack's bone; the vanilla head it replaces stays put.
++        assert_eq!(poses.get("cem#0")[0], 7.0);
++        assert_eq!(poses.get("head")[0], 0.0);
++    }
++
+     #[test]
+     fn an_unknown_part_is_skipped_and_the_rest_applies() {
+         let file =
+diff --git a/crates/horizon-client/src/mobs/cem_anim.rs b/crates/horizon-client/src/mobs/cem_anim.rs
+index ab3ba6e..d7c68cc 100644
+--- a/crates/horizon-client/src/mobs/cem_anim.rs
++++ b/crates/horizon-client/src/mobs/cem_anim.rs
+@@ -445,7 +445,13 @@ impl Animation {
+     }
+ 
+     /// `run` for the entity `id` in the frame `counter`, whose parameters `fill` writes.
+-    fn run_with(&self, id: u32, counter: u32, fill: impl FnOnce(&mut [f32]), poses: &mut Poses) {
++    pub(super) fn run_with(
++        &self,
++        id: u32,
++        counter: u32,
++        fill: impl FnOnce(&mut [f32]),
++        poses: &mut Poses,
++    ) {
+         let preview = IN_GUI.get();
+         SLOTS.with_borrow_mut(|slots| {
+             slots.clear();

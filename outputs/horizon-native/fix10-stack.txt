@@ -56,3 +56,8 @@ fix9-13-keep-grid-items-on-shutdown-dead-mount-chest
 fix9-14-up-mesh-backlog
 fix9-15-up-cloud-reupload
 fix9-16-a-chunk-s-biome-missing-from-the-next-server
+fix9-17-optifine-ctm-matchtiles-and-connecttiles-tak
+fix9-18-connected-textures-a-texture-a-rule-names-ke
+fix9-19-connected-textures-tiles-chain-by-name-and-d
+fix9-20-custom-entity-models-this-is-the-entry-s-own
+fix9-21-block-sprites-make-the-mip-chains-on-several
