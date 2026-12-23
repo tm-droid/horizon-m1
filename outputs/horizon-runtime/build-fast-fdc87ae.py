@@ -48,6 +48,7 @@ MODS = [
     ("dynamiclights", "DeportedToHell__MCRE-Mods/dynamiclights/mixins/dynamiclights", "DeportedToHell/MCRE-Mods"),
     ("waypoints", "Nirokx__horizon-waypoints/mixins/waypoints", "Nirokx/horizon-waypoints@40c5644"),
     ("cem_alias", None, "local: outputs/horizon-native/cem-alias-fdc87ae"),
+    ("m1_comforts", None, "local: outputs/horizon-native/m1-comforts-fdc87ae"),
 ]
 
 
@@ -159,7 +160,7 @@ def main():
         for mid, sub, repo in MODS:
             if a.only and mid not in a.only.split(","):
                 continue
-            src = NATIVE / "cem-alias-fdc87ae" if sub is None else MODSRC / sub
+            src = NATIVE / f"{mid.replace('_', '-')}-fdc87ae" if sub is None else MODSRC / sub
             dst = bundles / mid
             shutil.copytree(src, dst)
             repin(dst / "horizon-mixin.toml", mid)
