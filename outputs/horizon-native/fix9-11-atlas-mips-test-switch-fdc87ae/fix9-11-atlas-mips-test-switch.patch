@@ -1,0 +1,17 @@
+diff --git a/crates/horizon-client-render/src/gfx/pack_post.rs b/crates/horizon-client-render/src/gfx/pack_post.rs
+index 5e87243..34bd427 100644
+--- a/crates/horizon-client-render/src/gfx/pack_post.rs
++++ b/crates/horizon-client-render/src/gfx/pack_post.rs
+@@ -3545,7 +3545,11 @@ impl PackPost {
+                 label: Some("Shader pack atlas"),
+                 address_mode_u: wgpu::AddressMode::Repeat,
+                 address_mode_v: wgpu::AddressMode::Repeat,
+-                mipmap_filter: wgpu::MipmapFilterMode::Linear,
++                // `HORIZON_ATLAS_MIPS=nearest` measures what blending two mip levels costs.
++                mipmap_filter: match std::env::var("HORIZON_ATLAS_MIPS") {
++                    Ok(v) if v == "nearest" => wgpu::MipmapFilterMode::Nearest,
++                    _ => wgpu::MipmapFilterMode::Linear,
++                },
+                 ..Default::default()
+             }),
+             buffer_sampler: device.create_sampler(&wgpu::SamplerDescriptor {

@@ -50,3 +50,4 @@ fix9-07-review-fixes-lava-models-tests-packs-without
 fix9-08-composite-overwrite-for-three-channel-buffer
 fix9-09-review-fixes-test-comment
 fix9-10-text-shader-samplers-arrays-sized-by-a-named
+fix9-11-atlas-mips-test-switch
