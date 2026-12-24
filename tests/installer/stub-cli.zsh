@@ -110,10 +110,18 @@ prune_old_versions: $PRUNE" ;;
         id=${2:?id}; [[ "$id" == horizon ]] && ISEL= || ISEL=$id; wr_inst ;;
       *) fail "unknown instance command" ;;
     esac ;;
-  versions) ;;
+  versions)   # like the launcher: a build without game files gets a copy of another version's
+    src=$(find "$L/versions" -mindepth 4 -maxdepth 4 -path '*/.local/horizon-client/26.3' 2>/dev/null | head -1)
+    if [[ -n "${HM1_STUB_MC:-}" && -n "$src" ]]; then
+      for v in "$L/versions/"*(N/); do [[ -d "$v/.local" ]] || cp -R "${src:h:h}" "$v/.local"; done
+    fi ;;
   prepare)
     shift; V=; while (( $# )); do [[ "$1" == --version ]] && V=$2; shift; done
     [[ -d "$L/versions/$V/.local/horizon-client/26.3" ]] && exit 0
+    if [[ -n "${HM1_STUB_MC:-}" ]]; then   # HM1_STUB_MC=<base>: Minecraft is there; the files go to the base release
+      mkdir -p "$L/versions/$HM1_STUB_MC/.local/horizon-client/26.3"; print x > "$L/versions/$HM1_STUB_MC/.local/horizon-client/26.3/horizon-resources.json"
+      print "$HM1_STUB_MC is prepared."; exit 0
+    fi
     fail "Minecraft Java 26.3 was not found (stub)" ;;
   account) fail "stub: no sign-in" ;;
   *) print -u2 "stub: refusing '$*'"; exit 99 ;;

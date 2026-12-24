@@ -541,6 +541,10 @@ rm -f $3.partial; print -u2 "   Failed: $2"; exit 1'
         "$CLI" settings minecraft-dir "$DIR" >/dev/null || print "That folder was refused."
       fi
     done
+    # `prepare` fills the base release this build is patched on; `versions` then copies the files to the build,
+    # as for an update above. Without that a first offline install could not start.
+    [[ -d "$LDIR/versions/$TAG/.local/horizon-client/26.3" ]] || "$CLI" versions >>"$M1DIR/prepare.log" 2>&1 || true
+    [[ -d "$LDIR/versions/$TAG/.local/horizon-client/26.3" ]] || die "The game files were prepared but did not reach this build (details: ${M1DIR/#$HOME/~}/prepare.log). Run this installer again."
     rm -f "$M1DIR/incomplete"
 
     say "Making the 'Horizon M1' app (you will find it in Launchpad)"

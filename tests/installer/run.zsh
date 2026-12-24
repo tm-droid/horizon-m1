@@ -54,6 +54,7 @@ want f && run_scenario "f concurrent install: second refuses on the lock" sc_f
 want g && run_scenario "g update old -> new via start.sh: pinned, pruned, player files untouched" sc_g
 want h && run_scenario "h uninstall after player edits: edits and worlds kept, rest restored" sc_h
 want i && run_scenario "i offline prepare without Minecraft: clean failure, no download" sc_i
+(( STUB )) && want j && run_scenario "j first offline install: the build gets the prepared game files" sc_j
 if [[ -n "${HM1_TEST_NET:-}" ]]; then want net && run_scenario "net latest release manifest (HM1_TEST_NET=1)" sc_net
 else print -r -- "--- net: skipped (set HM1_TEST_NET=1)"; fi
 

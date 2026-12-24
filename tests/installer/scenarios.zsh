@@ -259,6 +259,17 @@ sc_i() {
   EXTRA_PATH=
 }
 
+# ----- j) first offline install with Minecraft on the Mac: the launcher prepares the base release, and the build must
+# get those files too, or play-offline.sh cannot start it (daily7-fix5 had this fault)
+sc_j() {
+  local rc
+  mkclean j; export HM1_STUB_MC=$BASE
+  run_inst "$PN" HM1_PROFILE=instance; rc=$?
+  unset HM1_STUB_MC
+  check "j install exits 0 and says Done" all 'test $rc -eq 0' "logged 'Done.'"
+  check "j the build itself has the game files" test -d "$L/versions/$TAGN/.local/horizon-client/26.3"
+}
+
 # ----- optional: the published latest-release manifest is readable (needs the network: HM1_TEST_NET=1)
 sc_net() {
   local json out

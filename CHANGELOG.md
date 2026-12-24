@@ -23,11 +23,13 @@ release notes, so add the section before releasing.
 - Guards against stripping logs or breaking budding amethyst and ender chests by accident.
 - The picture is sharper when it is drawn below full resolution.
 - Three more packs in the full look: Clean Connected Glass, Clearer Slot Highlight and Fast Better Grass.
+  Updating adds them switched off: turn them on in Options > Resource Packs.
 
 Each new effect has its own switch in Options > Mods.
 
 **Fixed**
 
+- A first offline install could end with "Game files are not prepared yet". It now starts.
 - Items and entities under shaders no longer show their inner faces, such as flat cyan armour trims.
 - Sound comes back after the output device goes away.
 - Server packs with very large item textures load. Swords that a server lets you block with stay up.
