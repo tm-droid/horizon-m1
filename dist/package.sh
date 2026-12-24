@@ -1,6 +1,7 @@
 #!/bin/zsh
 # Build the friend-ready release zip from the live launcher + selected build. Never uploads.
 # Usage: dist/package.sh [TAG]   (default: the launcher's selected version)
+# HM1_SHADER=<pack.zip in the game's shaderpacks> ships that shader in place of the one picked in the live game.
 # Output: dist/out/Horizon-M1.zip, its .sha256 and horizon-m1.json (the manifest start.sh checks for updates).
 # Asset names never change, so releases/latest/download/<name> links always work.
 set -eu
@@ -53,7 +54,7 @@ for p in order:
         desc = ""
     clean = lambda s: re.sub(r"§.", "", s).replace("|", "/").replace("\n", " ").strip()
     rows.append(f"| {clean(name[:-4] if name.endswith('.zip') else name)} | {clean(desc)} |")
-shader = next(l.split(":", 1)[1].strip() for l in open(f"{gd}/horizon-graphics.txt") if l.startswith("pickedShaderPack:"))
+shader = os.environ.get("HM1_SHADER") or next(l.split(":", 1)[1].strip() for l in open(f"{gd}/horizon-graphics.txt") if l.startswith("pickedShaderPack:"))
 for f in (shader, shader + ".txt"):
     shutil.copy2(f"{gd}/shaderpacks/{f}", f"{x}/shaderpacks/{f}")
 # The author's own settings (video, controls, mod keys, mod configs). The pack list and the shader are

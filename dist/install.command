@@ -369,7 +369,7 @@ make_app() {
 
 # 6. The full look: resource packs + shader. Never overwrites pack files; keeps the player's own packs enabled.
 print ""
-print -P "%BInstall the full look (63 resource packs + MakeUp shader)?%b"
+print -P "%BInstall the full look (63 resource packs + MakeUp M1 shader)?%b"
 print "  1) Full look   all packs + shader (recommended, about 58 fps on an M1 Air)"
 print "  2) Plain       no packs, no shader (fastest)"
 REPLY="${HM1_LOOK:-}"
@@ -418,7 +418,11 @@ function run(argv) {
   const graphics = read(gd + '/horizon-graphics.txt');
   const picked = graphics === null ? undefined : graphics.split(/\r?\n/).find(l => l.startsWith('pickedShaderPack:'));
   if (keep != '1' || !line) put(gd + '/options.txt', 'resourcePacks', JSON.stringify(packs), ['incompatibleResourcePacks:[]']);
-  if (keep != '1' || picked === undefined) put(gd + '/horizon-graphics.txt', 'pickedShaderPack', shader, []);
+  // MakeUp M1 replaces the MakeUp that releases up to daily7-fix5 picked: the same look, faster. Any other
+  // shader, or none, is the player's choice and stays.
+  const was = picked === undefined ? undefined : picked.slice(17).trim();
+  const replaced = was === 'MakeUp-UltraFast-9.6.zip' && shader.startsWith('MakeUp-M1');
+  if (keep != '1' || picked === undefined || replaced) put(gd + '/horizon-graphics.txt', 'pickedShaderPack', shader, []);
   return '';
 }
 JS
