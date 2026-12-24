@@ -27,9 +27,9 @@ ownNameTag:false
 hideBlockParticles:false
 mouseTweaks:true
 mouseTweaksWheel:true
-sort:false
+sort:true
 sortKey:key.keyboard.unknown
-chatAnimation:false
+chatAnimation:true
 chatIndicator:true
 noAi:false
 agentControl:false
@@ -107,10 +107,10 @@ clearWater:false
 clearLava:false
 viewTime:off
 viewWeather:off
-chatTimestamps:false
-chatCompact:false
-chatCopy:false
-chatSearch:false
+chatTimestamps:true
+chatCompact:true
+chatCopy:true
+chatSearch:true
 combatFeel:modern
 combatIndicator:false
 combatSounds:false
