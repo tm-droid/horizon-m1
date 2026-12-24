@@ -61,7 +61,7 @@ The [one-line install](#install-with-one-line) skips steps 1 to 4 below and goes
 3. **Open the installer.** Inside the folder, Control-click `Install Horizon M1.command` (or click it with two fingers). Choose **Open**, then click **Open** again in the warning. A normal double-click does not work the first time.
 4. **If macOS blocks it** (macOS 15 or newer): click **Done**. Click the Apple menu, then **System Settings**, then **Privacy & Security**. Scroll to the bottom. Click **Open Anyway** next to the installer's name. Type your Mac password if it asks. Then open the installer again (step 3).
 5. **Answer two questions.** A Terminal window opens. This is a text window, and it is normal. It asks two questions. Type the number and press Return (the Enter key).
-   - "Install the full look?" Type `1`, `2` or `3`. Just pressing Return gives you `1`, the full look.
+   - "Install the full look?" Type `1` or `2`. Just pressing Return gives you `1`, the full look.
    - "How will you play?" Type `1` for a Microsoft account, or `2` for offline.
 
    When it says **Done**:
@@ -386,6 +386,8 @@ The one-line install checks the download by itself. For the zip: the release pag
 - Minecraft is a trademark of Mojang Studios / Microsoft. No Minecraft files are included.
 
 ## For developers
+
+Want to help? Start with [CONTRIBUTING.md](CONTRIBUTING.md).
 
 Tuning and mod work for Horizon (native Rust/Metal Minecraft 26.3 client) on a MacBook Air M1, 8 GB.
 

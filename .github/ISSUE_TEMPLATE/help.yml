@@ -44,8 +44,7 @@ body:
       label: Which look did you pick?
       options:
         - 1 Full look
-        - 2 Fast look
-        - 3 Plain
+        - 2 Plain
         - Not chosen yet
   - type: dropdown
     id: chip
