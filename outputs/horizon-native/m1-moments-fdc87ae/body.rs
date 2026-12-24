@@ -3,9 +3,11 @@
 
 /// The most particles in one tick, and what the budget gets back each tick.
 pub const MOST: usize = 6;
-const REFILL: usize = 2;
+const REFILL: usize = 3;
 /// How long the player drips after water, in ticks.
 const DRIPPING: u16 = 80;
+/// How far to the side of a cart's middle its sparks start.
+const WHEEL: f64 = 0.56;
 /// The slowest cart that sparks, in blocks a tick (a cart's top speed is 0.4).
 pub const FAST: f64 = 0.3;
 
@@ -111,6 +113,7 @@ impl Body {
         for cart in carts {
             if cart.fast() {
                 self.spark(cart, &mut out);
+                self.spark(cart, &mut out);
             }
         }
     }
@@ -185,12 +188,13 @@ impl Body {
         self.emit(Puff { kind: Kind::Drip, at, velocity: [0.0; 3] }, out);
     }
 
-    /// A spark from one of the cart's wheels, thrown back from where it's going.
+    /// A spark from one of the cart's wheels, thrown back from where it's going. It starts outside
+    /// the cart's body, half a block to each side: a spark lives 2 or 3 ticks and never leaves it.
     fn spark(&mut self, cart: Cart, out: &mut impl FnMut(Puff)) {
         let [mx, _, mz] = cart.moved;
         let speed = mx.hypot(mz);
         let (x, z) = (mx / speed, mz / speed);
-        let side = if self.roll() < 0.5 { -0.4 } else { 0.4 };
+        let side = if self.roll() < 0.5 { -WHEEL } else { WHEEL };
         let along = if self.roll() < 0.5 { -0.35 } else { 0.35 };
         let at = [
             cart.at[0] + x * along - z * side,
@@ -300,10 +304,10 @@ mod tests {
         assert!(run(&mut Body::new(), None, &[cart(0.1), cart(0.0), cart(50.0)], 50).is_empty());
         assert!(run(&mut Body::new(), None, &[cart(f64::NAN)], 50).is_empty());
         let sparks = run(&mut Body::new(), None, &[cart(0.4)], 50);
-        assert_eq!(sparks.len(), 50);
+        assert_eq!(sparks.len(), 100);
         for s in sparks {
             assert!(s.kind == Kind::Spark && s.velocity[0] < 0.0);
-            assert!((s.at[2].abs() - 0.4).abs() < 1.0e-9);
+            assert!((s.at[2].abs() - WHEEL).abs() < 1.0e-9);
         }
     }
 

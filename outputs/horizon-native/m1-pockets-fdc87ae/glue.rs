@@ -534,16 +534,17 @@ pub(super) fn primitives(game: &Game<'_>, partial: f32, primitives: &mut WorldPr
         for (found, count) in &search.marks {
             let [min, max] = found.bounds;
             // Faint through walls, clear where the box itself is in sight.
-            primitives.filled_box(min, max, pockets::argb(GOLD, strength * 0.16)).through_walls();
+            primitives.filled_box(min, max, pockets::argb(GOLD, strength * 0.22)).through_walls();
             primitives
-                .box_outline(min, max, pockets::argb(GOLD, strength * 0.8), 3.0)
+                .box_outline(min, max, pockets::argb(GOLD, strength), 4.0)
                 .through_walls();
-            primitives.box_outline(min, max, pockets::argb(GOLD, strength), 4.0);
-            let at = [(min[0] + max[0]) / 2.0, max[1] + 0.35, (min[2] + max[2]) / 2.0];
+            primitives.box_outline(min, max, pockets::argb(GOLD, strength), 5.0);
+            let at = [(min[0] + max[0]) / 2.0, max[1] + 0.5, (min[2] + max[2]) / 2.0];
             primitives
-                .text(at, count.as_str(), pockets::argb(0xFF_FFFF, strength), 2.0)
+                .text(at, count.as_str(), pockets::argb(0xFF_FFFF, strength), 3.0)
                 .through_walls()
-                .scale_with_distance();
+                .scale_with_distance()
+                .background();
         }
     });
 }

@@ -40,6 +40,11 @@ def stand(x, y, z, yaw=0, pitch=0):
     cmd(f"tp @s {x} {y} {z} {yaw} {pitch}"); time.sleep(0.6)
 
 
+def floor():
+    """The platform, whole again: the blast in storm() breaks it."""
+    cmd(f"fill {X-14} {Y-1} {Z-6} {X+14} {Y-1} {Z+16} smooth_stone"); cmd("kill @e[type=item]")
+
+
 def guards():
     cmd("gamemode survival"); cmd("effect give @s resistance infinite 4 true"); cmd("clear @s")
     cmd(f"setblock {X} {Y+1} {Z+3} oak_log"); cmd(f"setblock {X+1} {Y+1} {Z+3} budding_amethyst"); cmd(f"setblock {X+2} {Y+1} {Z+3} ender_chest")
@@ -229,7 +234,7 @@ with bench.heavy_lock():
         ctl("wait-ready", "240", timeout=245); cmd(f"fill {X-14} {Y-1} {Z-6} {X+14} {Y-1} {Z+16} smooth_stone"); cmd("gamemode creative")
         for f in ALL:
             if only and f.__name__ not in only: continue
-            t = time.time()
+            t = time.time(); floor()
             try: f()
             except Exception as e:
                 note(f.__name__, "ERROR", repr(e))

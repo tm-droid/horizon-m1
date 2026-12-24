@@ -84,7 +84,7 @@ pub fn pulse(age: f32) -> f32 {
     let left = MARK_TICKS as f32 - age;
     let fade = (age / 6.0).min(left / 20.0).clamp(0.0, 1.0);
     let wave = (age * std::f32::consts::TAU / 32.0).sin();
-    fade * (0.7 + 0.3 * wave)
+    fade * (0.88 + 0.12 * wave)
 }
 
 /// `rgb` as ARGB with `alpha`, 0 to 1.
