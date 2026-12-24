@@ -8,7 +8,7 @@ release notes, so add the section before releasing.
 **Faster**
 
 - The full look uses MakeUp M1, our own version of the MakeUp shader (LGPL 3.0). With no frame limit on an M1 Air
-  it flew at 63 fps instead of 50, and at 58 instead of 34 in heavy rain. It has no depth of field.
+  it flew at 64 fps instead of 50, and at 61 instead of 35 in heavy rain. It has no depth of field.
   If you still use the shader an earlier release picked, updating switches you to it. Any other choice stays.
 - The mouse is read later in each frame, so the view follows your hand about 8 ms sooner when the GPU is busy.
 
