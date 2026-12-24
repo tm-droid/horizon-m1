@@ -14,6 +14,7 @@ import bench, verify3  # noqa: E402
 ap = argparse.ArgumentParser()
 ap.add_argument("version"); ap.add_argument("out"); ap.add_argument("--only"); ap.add_argument("--env", action="append", default=[])
 ap.add_argument("--shader", help="a pack in the real shaderpacks folder, in place of the player's own")
+ap.add_argument("--all-mods", action="store_true", help="the mods the player turned off are on, as in the release")
 A = ap.parse_args()
 X, Y, Z = -527, 200, 57
 only = set(A.only.split(",")) if A.only else None
@@ -222,6 +223,16 @@ def alive():
     note("birds, stars, leaves, dust, foam", "LOOK", "alive-*.png")
 
 
+def mapkeys():
+    """M and N each open one screen. With --all-mods they are the world map's, else Waypoints'."""
+    stand(f"{X}.5", Y, f"{Z}.5", 0, 10); shot("map-none", 0.5)
+    for key in ("m", "n"):
+        tap(key); shot(f"map-{key}", 1.5); tap("esc"); time.sleep(0.4); shot(f"map-{key}-closed")
+    try: ctl("close")
+    except Exception: pass
+    note("M and N", "LOOK", "map-*.png")
+
+
 def screens():
     for page in ("controls", "keybinds", "key binds"):
         try: ctl("options", page); break
@@ -237,7 +248,7 @@ def screens():
         time.sleep(0.2)
 
 
-ALL = [guards, items, pockets, shader, pets, steps, storm, cart, breath, glide, screens, places, alive]
+ALL = [guards, items, pockets, shader, pets, steps, storm, cart, breath, glide, mapkeys, screens, places, alive]
 with bench.heavy_lock():
     rec["gate"] = str(bench.gate()); bench.BUILDS["T"] = A.version; bench.NAMES["T"] = "TEST"
     profile = bench.PROFILES / f"play-{A.out}-{int(time.time())}"; verify3.stage_user(profile)
@@ -247,6 +258,8 @@ with bench.heavy_lock():
             if src.exists(): (profile / "shaderpacks" / f).write_bytes(src.read_bytes())
         assert (profile / "shaderpacks" / A.shader).exists(), "no such shader pack"
         bench.override(profile / "horizon-graphics.txt", {"pickedShaderPack": A.shader})
+    if A.all_mods:
+        mods = profile / "horizon-mods.txt"; mods.write_text("".join(l for l in mods.read_text().splitlines(True) if not l.startswith("mod.")))
     idle = profile / "config/dynamic-fps-for-rust.json"
     if idle.exists(): idle.write_text(json.dumps({**json.loads(idle.read_text()), "enabled": False}, indent=2))
     bench.CUR_ENV.clear(); bench.CUR_ENV.update(dict(e.split("=", 1) for e in A.env))
