@@ -1,0 +1,23 @@
+diff --git a/crates/horizon-client-render/src/gfx.rs b/crates/horizon-client-render/src/gfx.rs
+index 102b01c..180459b 100644
+--- a/crates/horizon-client-render/src/gfx.rs
++++ b/crates/horizon-client-render/src/gfx.rs
+@@ -11838,7 +11838,7 @@ fn scaled_screenshot_factor(
+     let buffer = ((b * b + 4.0 * a * max_buffer as f64).sqrt() - b) / (2.0 * a);
+     wanted.min(side.min(buffer) as f32)
+ }
+-/// See `Renderer::catch_up_with_gpu`. `HORIZON_GPU_QUEUE=1` turns it on, and
++/// See `Renderer::catch_up_with_gpu`. `HORIZON_GPU_QUEUE=0` turns it off, and
+ /// `HORIZON_GPU_QUEUE_LOG=1` logs both waits' averages every 600 frames.
+ struct Pace {
+     on: bool,
+@@ -11854,7 +11854,8 @@ struct Pace {
+ impl Pace {
+     fn from_env() -> Self {
+         let set = |name| std::env::var_os(name).is_some_and(|v| v == "1");
+-        Self::new(set("HORIZON_GPU_QUEUE"), set("HORIZON_GPU_QUEUE_LOG"))
++        let off = std::env::var_os("HORIZON_GPU_QUEUE").is_some_and(|v| v == "0");
++        Self::new(!off, set("HORIZON_GPU_QUEUE_LOG"))
+     }
+     fn new(on: bool, log: bool) -> Self {
+         Self {

@@ -69,4 +69,4 @@ fix9-26-audio-a-dead-output-stream-is-opened-again-u
 fix9-27-servers-mobs-push-the-player-in-the-tick-ord
 fix9-28-servers-a-sword-or-item-the-server-makes-blo
 fix9-29-server-packs-whose-item-textures-overflow-th
-fix9-30-shader-packs-the-picture-is-enlarged-in-16-b
+fix9-30-the-wait-for-the-gpu-before-reading-the-mous
