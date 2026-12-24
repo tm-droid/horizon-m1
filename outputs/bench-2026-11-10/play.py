@@ -138,7 +138,9 @@ def cart():
     cmd(f"summon minecart {X-13}.5 {Y} {Z+5}.5 {{Motion:[1.0,0.0,0.0]}}"); seen = []
     for _ in range(25):
         found = re.search(r'"carts": ?(\[.*?\}\])', json.dumps(ctl("status")))
-        seen.append((round(time.time(), 3), json.loads(found.group(1))[0]["position"][0] if found else None)); time.sleep(0.04)
+        # Only the cart on the platform: the world has its own in mineshafts.
+        here = [c["position"][0] for c in json.loads(found.group(1)) if abs(c["position"][1] - Y) < 3] if found else []
+        seen.append((round(time.time(), 3), here[0] if here else None)); time.sleep(0.04)
     moved = [(a, x) for a, x in seen if x is not None]
     speed = (moved[-1][1] - moved[0][1]) / (moved[-1][0] - moved[0][0]) / 20 if len(moved) > 1 else None
     note("cart speed in blocks a tick", "INFO", f"{speed} from {moved[:3]} to {moved[-2:]}"); cmd("kill @e[type=minecart]")
@@ -148,6 +150,15 @@ def cart():
             for _ in range(3): cmd(f"particle {name} {X}.5 {Y+1} {Z+4}.5 0.5 0.3 0.1 0.2 12 force")
             shot(f"spark-{name}-{i}")
     note("minecart sparks", "LOOK", "cart-*.png, spark-*.png")
+
+
+def breath():
+    """Cold breath: the platform made snowy, seen from the front for longer than one breath's wait."""
+    cmd(f"fillbiome {X-14} {Y-2} {Z-6} {X+14} {Y+8} {Z+14} minecraft:snowy_plains"); stand(f"{X}.5", Y, f"{Z}.5", 0, 0); time.sleep(1.5)
+    tap("f5"); tap("f5")
+    for i in range(24): shot(f"breath-{i:02}", 0.05)
+    tap("f5"); note("cold breath", "LOOK", "breath-*.png")
+    cmd(f"fillbiome {X-14} {Y-2} {Z-6} {X+14} {Y+8} {Z+14} minecraft:plains")
 
 
 def glide():
@@ -226,7 +237,7 @@ def screens():
         time.sleep(0.2)
 
 
-ALL = [guards, items, pockets, shader, pets, steps, storm, cart, glide, screens, places, alive]
+ALL = [guards, items, pockets, shader, pets, steps, storm, cart, breath, glide, screens, places, alive]
 with bench.heavy_lock():
     rec["gate"] = str(bench.gate()); bench.BUILDS["T"] = A.version; bench.NAMES["T"] = "TEST"
     profile = bench.PROFILES / f"play-{A.out}-{int(time.time())}"; verify3.stage_user(profile)

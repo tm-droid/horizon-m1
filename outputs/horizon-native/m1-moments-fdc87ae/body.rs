@@ -189,7 +189,7 @@ impl Body {
     }
 
     /// A spark from one of the cart's wheels, thrown back from where it's going. It starts outside
-    /// the cart's body, half a block to each side: a spark lives 2 or 3 ticks and never leaves it.
+    /// the cart's body, half a block to each side, arcs up and is gone in half a second.
     fn spark(&mut self, cart: Cart, out: &mut impl FnMut(Puff)) {
         let [mx, _, mz] = cart.moved;
         let speed = mx.hypot(mz);

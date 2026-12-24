@@ -306,7 +306,8 @@ fn body_tick(game: &mut Game<'_>) {
             Kind::Breath => ParticleOptions::simple(ParticleType::WhiteSmoke),
             Kind::Wisp => ParticleOptions::dust([0.92, 0.95, 1.0], 0.35),
             Kind::Drip => ParticleOptions::simple(ParticleType::FallingWater),
-            Kind::Spark => ParticleOptions::simple(ParticleType::ElectricSpark),
+            // Not ElectricSpark: it lives 2 or 3 ticks and never showed in the game.
+            Kind::Spark => ParticleOptions::simple(ParticleType::Crit),
         };
         game.native_add_particle(&options, puff.at, puff.velocity);
     }
