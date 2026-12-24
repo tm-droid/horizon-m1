@@ -1,0 +1,5 @@
+# Packs the author plays with that are all rights reserved: package.sh leaves them out of the release.
+# One file name per line, as in the game's resourcepacks folder.
+Environmental Water 1.21.9-26.3.zip
+Enhanced Audio Ambience r2.zip
+Fish_Bucket_Variants_v2.3.1.zip

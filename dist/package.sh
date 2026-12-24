@@ -30,11 +30,12 @@ ditto "$D/LICENSES" "$ST/LICENSES"
 cp "$D/READ-ME-FIRST.txt" "$ST/READ ME FIRST.txt"
 # The look: every enabled resource pack (options.txt order) and the picked shader with its settings
 # sidecar, from the live game. The installer copies them only if the player picks a look.
-/usr/bin/python3 - "$HOME/Library/Application Support/horizon" "$ST/extras" "$ST/LICENSES/PACKS.md" <<'PY'
+/usr/bin/python3 - "$HOME/Library/Application Support/horizon" "$ST/extras" "$ST/LICENSES/PACKS.md" "$D/packs-not-shipped.txt" <<'PY'
 import json, os, re, shutil, sys, zipfile
-gd, x, credits = sys.argv[1:]
+gd, x, credits, skip = sys.argv[1:]
+skip = {l.strip() for l in open(skip, encoding="utf-8") if l.strip() and not l.startswith("#")}
 line = next(l for l in open(f"{gd}/options.txt", encoding="utf-8") if l.startswith("resourcePacks:"))
-order = json.loads(line.split(":", 1)[1])
+order = [p for p in json.loads(line.split(":", 1)[1]) if p.removeprefix("file/") not in skip]
 os.makedirs(f"{x}/resourcepacks"); os.makedirs(f"{x}/shaderpacks")
 json.dump(order, open(f"{x}/pack-order.json", "w"), ensure_ascii=False)
 def text(d):  # pack.mcmeta description: string, text component or list of them
