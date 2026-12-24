@@ -18,9 +18,11 @@ rm -rf "$OUT/stage" "$ZIP" "$ZIP.sha256" "$MAN"; mkdir -p "$ST/game"
 ditto --noextattr --noqtn /Applications/Horizon.app "$ST/Horizon.app"
 # The base release and the build, without .local/ (Mojang assets prepared on this Mac: never shipped) and without install markers.
 BASE=$(/usr/bin/python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["base"])' "$V/native-mods.json")
-[[ -x "$L/versions/$BASE/horizon-client" ]] || { echo "base $BASE not installed" >&2; exit 1; }
-for t in "$BASE" "$TAG"; do
-  rsync -a --exclude '/.local' --exclude '/.installed' --exclude '.DS_Store' "$L/versions/$t/" "$ST/game/$t/"
+# HM1_BASE_DIR=<folder>: the base release from elsewhere, such as an earlier Horizon-M1.zip, when the launcher no longer has it.
+BASEDIR="${HM1_BASE_DIR:-$L/versions/$BASE}"
+[[ "${BASEDIR:t}" == "$BASE" && -x "$BASEDIR/horizon-client" ]] || { echo "base $BASE not at $BASEDIR" >&2; exit 1; }
+for t in "$BASEDIR" "$V"; do
+  rsync -a --exclude '/.local' --exclude '/.installed' --exclude '.DS_Store' "$t/" "$ST/game/${t:t}/"
 done
 sed -e "s/__TAG__/$TAG/" -e "s/__BASE__/$BASE/" -e "s/__SHORT__/$SHORT/" "$D/install.command" > "$ST/Install Horizon M1.command"
 chmod +x "$ST/Install Horizon M1.command"
