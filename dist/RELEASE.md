@@ -34,9 +34,9 @@ Full guide: https://github.com/tm-droid/horizon-m1#readme
 
 ## Included
 
-Mods: AppleSkin, Zoom, FPS Overlay, Minimap Worldmap and Waypoints Reworked, Fullbright, Armor Status, Status Effect HUD, Toggle Sprint, Light Overlay, Chat Heads, Held Item Info, Jade, Dynamic FPS for Rust, Crosshair Indicator, Dynamic Lights, CEM Alias.
+Mods: AppleSkin, Zoom, FPS Overlay, Minimap Worldmap and Waypoints Reworked, Fullbright, Armor Status, Status Effect HUD, Toggle Sprint, Light Overlay, Chat Heads, Held Item Info, Jade, Dynamic FPS for Rust, Crosshair Indicator, Dynamic Lights, Waypoints, CEM Alias, and our own M1 Comforts, M1 Moments, M1 Handy, M1 Alive and M1 Pockets.
 
-Look: 63 resource packs (Fresh Animations family, 3D blocks and plants, Dramatic Skys, UI packs and Horizon compatibility packs) and the MakeUp Ultra Fast shader. Pack credits: `LICENSES/PACKS.md` in the zip.
+Look: 66 resource packs (Fresh Animations family, 3D blocks and plants, Dramatic Skys, UI packs and Horizon compatibility packs) and the MakeUp M1 shader, our version of MakeUp Ultra Fast. Pack credits: `LICENSES/PACKS.md` in the zip.
 
 Unofficial; not affiliated with Mojang Studios or Microsoft. No Minecraft assets are included.
 

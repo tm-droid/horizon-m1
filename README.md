@@ -2,7 +2,7 @@
 
 # Horizon M1: Minecraft for Apple Silicon Macs
 
-Horizon M1 plays Minecraft: Java Edition 26.3 on Apple Silicon Macs. [Horizon](https://github.com/horizon-rust/horizon) ([site](https://playhorizon.dev)) is an unofficial rewrite of the game in Rust, so it runs natively and smoother on an 8 GB M1. This build includes 16 mods and the author's full look (63 resource packs and the MakeUp shader). It has a one-click installer, and you do not need Java.
+Horizon M1 plays Minecraft: Java Edition 26.3 on Apple Silicon Macs. [Horizon](https://github.com/horizon-rust/horizon) ([site](https://playhorizon.dev)) is an unofficial rewrite of the game in Rust, so it runs natively and smoother on an 8 GB M1. This build includes 22 mods and the author's full look (66 resource packs and the MakeUp M1 shader). It has a one-click installer, and you do not need Java.
 
 You need your own Minecraft: Java Edition.
 
@@ -24,7 +24,7 @@ Prefer clicking? [Download Horizon-M1.zip](https://github.com/tm-droid/horizon-m
 | ![Moon and stars over the treeline at night](docs/images/night.jpg) | ![Playing with the HUD: FPS counter and minimap](docs/images/hud.jpg) |
 | ![Animated mobs from Fresh Animations: villager, pig, cow, chicken, horse and sheep](docs/images/mobs.jpg) | |
 
-*Taken on an 8 GB M1 MacBook Air with the full look (63 resource packs and the MakeUp shader).*
+*Taken on an 8 GB M1 MacBook Air with the full look (66 resource packs and the MakeUp M1 shader).*
 
 > Horizon M1 is not affiliated with, endorsed by, or connected to Mojang or Microsoft. It contains no Minecraft game files.
 
@@ -98,8 +98,8 @@ The folder `Horizon M1` holds `Install Horizon M1.command`, `Uninstall Horizon M
 First it asks which look you want:
 
 ```
-Install the full look (63 resource packs + MakeUp shader)?
-  1) Full look   all packs + shader (recommended, about 58 fps on an M1 Air)
+Install the full look (66 resource packs + MakeUp M1 shader)?
+  1) Full look   all packs + shader (recommended, about 60 fps on an M1 Air)
   2) Plain       no packs, no shader (fastest)
 Type 1 or 2 and press Return [1]:
 ```
@@ -169,6 +169,11 @@ Basic controls (the usual Minecraft ones):
 | Debug screen | F3 |
 | Pause menu | Esc |
 | Light level overlay | F7 |
+| New waypoint / waypoint list | N / M |
+| Find the item you hold in opened containers | H |
+| Lock an inventory slot | J |
+| Shader off or on | K |
+| Pet an animal | Y |
 
 Keys added by mods (zoom, minimap and so on) can be changed in **Options > Controls**.
 
@@ -268,6 +273,8 @@ Warning: the `horizon` folder holds your worlds. Back it up first if you want to
 | Held item info | Shows details of the item in your hand | [AltMugen](https://github.com/AltMugen) |
 | Jade | Look-at tooltip for blocks and mobs | [Joeypc6](https://github.com/Joeypc6) |
 | Dynamic FPS | Drops to 20 fps when the window is idle for 60 s, saving battery | [Lyvt-Dev](https://github.com/Lyvt-Dev) |
+| Waypoints | Waypoints with beams, and one where you died | [Nirokx](https://github.com/Nirokx) |
+| M1 Comforts, Moments, Handy, Alive, Pockets | Shulker preview, item finder, slot locks, biome names, late thunder, birds, beach foam and more | written for this build |
 | Dynamic lights | Held light sources light up their surroundings | [DeportedToHell/MCRE-Mods](https://github.com/DeportedToHell/MCRE-Mods) |
 
 Full credits and licenses: `LICENSES/CREDITS.md` inside the zip, or [dist/LICENSES/CREDITS.md](dist/LICENSES/CREDITS.md) in this repo.
@@ -278,7 +285,7 @@ The installer puts in the full look from the author's own game. Press Return for
 
 | Choice | What you get | FPS on an M1 Air (85% resolution) |
 |---|---|---|
-| 1. Full look | All 63 packs + MakeUp Ultra Fast shader | about 58 |
+| 1. Full look | All 66 packs + MakeUp M1 shader | about 60 |
 | 2. Plain | Vanilla textures, no shader | highest |
 
 What the packs do:
@@ -291,9 +298,9 @@ What the packs do:
 
 To switch the look in the game, go to **Options > Resource Packs** and **Options > Video Settings > Shader Packs**. The installer never overwrites pack files you already have, and packs you had enabled stay enabled. Pack authors and descriptions: `LICENSES/PACKS.md` in the zip.
 
-### Why only 16 mods?
+### Why only 22 mods?
 
-The original Java setup had 259 mod JARs. Horizon is written in Rust, so Java mods can't run in it. Mods have to be rewritten for Horizon, and the 16 in the table above are the ones that exist so far. Most of the old look came from resource packs and a shader, and those work in Horizon. The converter in `tools/horizon-convert.py` turned the rest into the compatibility packs. It needs a Java Minecraft instance to read from, so it is a developer tool: you get its output in the zip and don't need to run it.
+The original Java setup had 259 mod JARs. Horizon is written in Rust, so Java mods can't run in it. Mods have to be rewritten for Horizon, and the 22 in the table above are the ones in this build. Most of the old look came from resource packs and a shader, and those work in Horizon. The converter in `tools/horizon-convert.py` turned the rest into the compatibility packs. It needs a Java Minecraft instance to read from, so it is a developer tool: you get its output in the zip and don't need to run it.
 
 ## Advanced
 

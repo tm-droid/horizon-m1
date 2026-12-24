@@ -67,7 +67,9 @@ open(f"{x}/settings/options.txt", "w", encoding="utf-8").write("\n".join(opts) +
 gfx = ["pickedShaderPack:" if l.startswith("pickedShaderPack:") else l
        for l in open(f"{gd}/horizon-graphics.txt", encoding="utf-8").read().splitlines()]
 open(f"{x}/horizon-graphics.txt", "w", encoding="utf-8").write("\n".join(gfx) + "\n")
-shutil.copy2(f"{gd}/horizon-mods.txt", f"{x}/settings/horizon-mods.txt")
+# Key binds only: which mods are on (mod.<id>:) is the author's choice, and players get all of them.
+mods = [l for l in open(f"{gd}/horizon-mods.txt", encoding="utf-8").read().splitlines() if not l.startswith("mod.")]
+open(f"{x}/settings/horizon-mods.txt", "w", encoding="utf-8").write("\n".join(mods) + "\n")
 shutil.copytree(f"{gd}/config", f"{x}/settings/config")
 with open(credits, "w") as o:
     o.write("# Resource packs and shader\n\n"

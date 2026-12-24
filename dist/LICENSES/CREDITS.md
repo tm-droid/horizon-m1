@@ -23,6 +23,12 @@ Horizon M1 is an unofficial build of [Horizon](https://github.com/horizon-rust/h
 | Crosshair Indicator (`crosshair_indicator`) | PvP crosshair indicator | [CayMac97](https://github.com/CayMac97) | [crosshair-indicator @ c1a6d2a](https://github.com/CayMac97/crosshair-indicator/tree/c1a6d2ae1d15f579ca0e24b2d6e69dd01c823b23) | MIT |
 | Dynamic Lights (`dynamiclights`) | Held and dropped light sources emit light | [DeportedToHell](https://github.com/DeportedToHell) | [MCRE-Mods dynamiclights @ 93079e6](https://github.com/DeportedToHell/MCRE-Mods/tree/93079e68f019613a4351ac0072f9554f975a7a4d/dynamiclights) | MIT |
 | CEM Alias (`cem_alias`) | Entity model alias support, written for this build | [tm-droid](https://github.com/tm-droid) | [horizon-m1 outputs/horizon-native/cem-alias-fdc87ae](https://github.com/tm-droid/horizon-m1/tree/main/outputs/horizon-native/cem-alias-fdc87ae) | Part of this repo (LGPL-3.0, same as Horizon) |
+| Waypoints (`waypoints`) | Waypoints with beams, and one where you died; the beams were added for this build | [Nirokx](https://github.com/Nirokx) | [horizon-waypoints @ 40c5644](https://github.com/Nirokx/horizon-waypoints/tree/40c5644d395c1849cbc1587a971f8266afc7f6e4) | MIT |
+| M1 Comforts (`m1_comforts`) | Shulker box preview, sliding items, a smoother step up, a key for the shader; written for this build | [tm-droid](https://github.com/tm-droid) | [horizon-m1 outputs/horizon-native/m1-comforts-fdc87ae](https://github.com/tm-droid/horizon-m1/tree/main/outputs/horizon-native/m1-comforts-fdc87ae) | MIT |
+| M1 Moments (`m1_moments`) | Late thunder, blast effects, banking glides, biome names, petting, minecart sparks; written for this build | [tm-droid](https://github.com/tm-droid) | [horizon-m1 outputs/horizon-native/m1-moments-fdc87ae](https://github.com/tm-droid/horizon-m1/tree/main/outputs/horizon-native/m1-moments-fdc87ae) | MIT |
+| M1 Handy (`m1_handy`) | Guards against costly mistakes, full bundle tooltips, optional crafting and hotbar keys; written for this build | [tm-droid](https://github.com/tm-droid) | [horizon-m1 outputs/horizon-native/m1-handy-fdc87ae](https://github.com/tm-droid/horizon-m1/tree/main/outputs/horizon-native/m1-handy-fdc87ae) | MIT |
+| M1 Alive (`m1_alive`) | Foam on beaches, birds, shooting stars, cave dust, kicked-up leaves; written for this build | [tm-droid](https://github.com/tm-droid) | [horizon-m1 outputs/horizon-native/m1-alive-fdc87ae](https://github.com/tm-droid/horizon-m1/tree/main/outputs/horizon-native/m1-alive-fdc87ae) | MIT |
+| M1 Pockets (`m1_pockets`) | Remembers opened containers, finds items in them, locks slots; written for this build | [tm-droid](https://github.com/tm-droid) | [horizon-m1 outputs/horizon-native/m1-pockets-fdc87ae](https://github.com/tm-droid/horizon-m1/tree/main/outputs/horizon-native/m1-pockets-fdc87ae) | MIT |
 
 Jade is licensed CC BY-NC-SA 4.0: it is credited here, used noncommercially, and this release is free of charge.
 
@@ -39,9 +45,9 @@ When the world is drawn below the window's size, the picture is enlarged with a 
 The modified Horizon source for the shipped client is:
 
 - upstream Horizon at commit `fdc87aecdbd116bf1e08adcd062fcbaea8c2e2ca`, plus
-- the patches listed in [outputs/horizon-native/daily7-stack.txt](https://github.com/tm-droid/horizon-m1/blob/main/outputs/horizon-native/daily7-stack.txt). Each entry is a folder under `outputs/horizon-native/` holding a patch and a NOTES.md.
+- the patches listed in [outputs/horizon-native/fix15-stack.txt](https://github.com/tm-droid/horizon-m1/blob/main/outputs/horizon-native/fix15-stack.txt). Each entry is a folder under `outputs/horizon-native/` holding a patch and a NOTES.md.
 
-The client `native-fdc87ae-m1-daily7-73decc0fdc30` is built from these by `outputs/horizon-runtime/build-fast-fdc87ae.py`. Mod sources are pinned in `mods.lock.tsv` at the repo root. Everything is at https://github.com/tm-droid/horizon-m1.
+The client is built from these by `outputs/horizon-runtime/build-fast-fdc87ae.py`. Mod sources are pinned in `mods.lock.tsv` at the repo root. Everything is at https://github.com/tm-droid/horizon-m1.
 
 ## Disclaimer
 

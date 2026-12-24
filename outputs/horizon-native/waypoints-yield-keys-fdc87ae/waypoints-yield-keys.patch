@@ -1,0 +1,18 @@
+diff --git a/key.rs b/key.rs
+index 3bc109d..8c50d53 100644
+--- a/key.rs
++++ b/key.rs
+@@ -10,6 +10,13 @@ fn waypoints_key(game: &mut crate::game::Game<'_>, key: &str, pressed: bool) {
+     if key != create && key != list {
+         return;
+     }
++    // The world map mod has its own map and waypoints on the same default keys. While it is on, they
++    // are its keys: whichever screen opened first would shut the other out.
++    const MAP: &str = "minimap_worldmap_waypoints_reworked";
++    let map_key = |name: &str, default: &str| game.native_mod_key(MAP, name, default) == key;
++    if game.native_on(MAP) && (map_key("world_map", "key.keyboard.m") || map_key("waypoints", "key.keyboard.n")) {
++        return;
++    }
+     let Some(p) = game.native_player() else {
+         return;
+     };

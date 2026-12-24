@@ -3,6 +3,37 @@
 Each section is one Horizon M1 build. `dist/release.sh` copies the section of the build it publishes into the
 release notes, so add the section before releasing.
 
+## daily7-fix15
+
+**Faster**
+
+- The full look uses MakeUp M1, our own version of the MakeUp shader (LGPL 3.0). With no frame limit on an M1 Air
+  it flew at 63 fps instead of 50, and at 58 instead of 34 in heavy rain. It has no depth of field.
+  If you still use the shader an earlier release picked, updating switches you to it. Any other choice stays.
+- The mouse is read later in each frame, so the view follows your hand about 8 ms sooner when the GPU is busy.
+
+**New**
+
+- Shulker boxes show their contents as a grid. Items slide between slots. K turns the shader off and on.
+- H finds the item you hold in the containers you have opened, through walls. J locks an inventory slot.
+- Waypoints with beams, and one where you died.
+- Thunder that arrives late, dulled hearing after a blast, a view that banks while gliding, biome names, and
+  petting animals with Y.
+- Foam on beaches, flocks of birds, shooting stars, dust in caves, and leaves kicked up while sprinting.
+- Guards against stripping logs or breaking budding amethyst and ender chests by accident.
+- The picture is sharper when it is drawn below full resolution.
+- Three more packs in the full look: Clean Connected Glass, Clearer Slot Highlight and Fast Better Grass.
+
+Each new effect has its own switch in Options > Mods.
+
+**Fixed**
+
+- Items and entities under shaders no longer show their inner faces, such as flat cyan armour trims.
+- Sound comes back after the output device goes away.
+- Server packs with very large item textures load. Swords that a server lets you block with stay up.
+
+**On servers:** auto-reconnect and Mouse Tweaks can break a strict server's rules. If you switched them on, turn them off there.
+
 ## daily7-fix5
 
 Same game build as daily7-fix4; the installer, the uninstaller and the bundled launcher change.
