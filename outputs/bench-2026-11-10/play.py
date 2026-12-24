@@ -41,7 +41,8 @@ def stand(x, y, z, yaw=0, pitch=0):
 
 
 def floor():
-    """The platform, whole again: the blast in storm() breaks it."""
+    """The platform, whole again: the blast in storm() breaks it, earlier checks leave blocks on it."""
+    cmd(f"fill {X-14} {Y} {Z-6} {X+14} {Y+12} {Z+20} air")
     cmd(f"fill {X-14} {Y-1} {Z-6} {X+14} {Y-1} {Z+16} smooth_stone"); cmd("kill @e[type=item]")
 
 
@@ -134,7 +135,19 @@ def cart():
         cmd(f"summon minecart {X-13}.5 {Y} {Z+5}.5 {{Motion:[1.0,0.0,0.0]}}")
         for i in range(4): shot(f"cart-{k}-{i}", 0.12)
         cmd("kill @e[type=minecart]")
-    note("minecart sparks", "LOOK", "cart-*.png")
+    cmd(f"summon minecart {X-13}.5 {Y} {Z+5}.5 {{Motion:[1.0,0.0,0.0]}}"); seen = []
+    for _ in range(25):
+        found = re.search(r'"carts": ?(\[.*?\}\])', json.dumps(ctl("status")))
+        seen.append((round(time.time(), 3), json.loads(found.group(1))[0]["position"][0] if found else None)); time.sleep(0.04)
+    moved = [(a, x) for a, x in seen if x is not None]
+    speed = (moved[-1][1] - moved[0][1]) / (moved[-1][0] - moved[0][0]) / 20 if len(moved) > 1 else None
+    note("cart speed in blocks a tick", "INFO", f"{speed} from {moved[:3]} to {moved[-2:]}"); cmd("kill @e[type=minecart]")
+    # The same spark by command, beside others, so a missing one can be told from an invisible one.
+    for name in ("electric_spark", "small_flame", "firework", "crit"):
+        for i in range(3):
+            for _ in range(3): cmd(f"particle {name} {X}.5 {Y+1} {Z+4}.5 0.5 0.3 0.1 0.2 12 force")
+            shot(f"spark-{name}-{i}")
+    note("minecart sparks", "LOOK", "cart-*.png, spark-*.png")
 
 
 def glide():
